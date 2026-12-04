@@ -80,6 +80,7 @@ from gridplayer.widgets.cell_chrome import (
     paint_solid_outline,
 )
 from gridplayer.widgets.stacked_layout_floating import QStackedLayoutFloating
+from gridplayer.widgets.video_block_archive import ArchivePlayback
 from gridplayer.widgets.video_block_audio import AudioControl
 from gridplayer.widgets.video_block_bookmarker import Bookmarker
 from gridplayer.widgets.video_block_cell_size import CellSizeControl
@@ -341,6 +342,7 @@ class VideoBlock(QWidget):
         self.screenshot = ScreenshotControl(self)
         self.recovery = RecoveryControl(self)
         self.stream = StreamControl(self)
+        self.archive = ArchivePlayback(self)
         self.navigation = NavigationControl(self)
         self.cell_size = CellSizeControl(self)
         self.time_ahead = TimeAhead(self)
@@ -432,6 +434,7 @@ class VideoBlock(QWidget):
         self.video_driver.hide()
 
     def _destroy_video_driver(self):
+        self.archive.cancel_file_check()
         self._is_state_change_in_progress = False
         self._in_progress_timer.stop()
         self.time_ahead.forget_reports()
@@ -546,7 +549,9 @@ class VideoBlock(QWidget):
             self.installEventFilter(overlay)
 
         qt_connect(
-            (overlay.set_vid_pos, partial(self.manual_seek, "seek_percent")),
+            (overlay.set_vid_pos, self.archive.seek_from_bar),
+            (overlay.motion_requested, self.archive.jump_motion),
+            (overlay.day_requested, self.archive.jump_day),
             (overlay.set_volume, self.audio.set_volume),
             (overlay.exit_clicked, self.close),
             (overlay.play_pause_clicked, self.play_pause),
@@ -571,9 +576,11 @@ class VideoBlock(QWidget):
             (overlay.next_clicked, self.recovery.skip_now),
             (overlay.details_clicked, self.status.show_error_details),
             (self.time_change, overlay.set_position),
+            (self.time_change, self.archive.update_motion),
             (self.volume_change, overlay.set_volume_position),
             (self.label_change, overlay.set_label),
             (self.list_place_change, overlay.set_list_place),
+            (self.list_place_change, self.archive.update_bar),
             (self.color_change, overlay.set_color),
             (self.loop_start_change, overlay.set_loop_start),
             (self.loop_end_change, overlay.set_loop_end),
@@ -2018,10 +2025,16 @@ class VideoBlock(QWidget):
 
         self.navigation.is_waiting_for_list_read = False
 
+        if self.archive.check_file():
+            return
+
         if self.navigation.is_list_file_gone:
             self.navigation.go_on_from_gone_file()
             return
 
+        self._open_checked_video()
+
+    def _open_checked_video(self):
         self._sync_cell_background()
         self._ensure_video_driver()
 
@@ -2191,6 +2204,7 @@ class VideoBlock(QWidget):
             self.info_change.emit(notice)
 
         self.video_driver.adjust_view()
+        self.archive.warm_neighbors()
 
     def _picture_shape_changed(self, shape: float):
         if shape == self.picture_shape:
@@ -2313,11 +2327,14 @@ class VideoBlock(QWidget):
     def seek_shift_percent(self, shift_percent, aim=SeekAim.EXACT):
         seek_ms = int(shift_percent / 100 * self.video_driver.length)
 
-        self.seek_shift_ms(seek_ms, aim)
+        return self.seek_shift_ms(seek_ms, aim)
 
     @only_initialized
     @only_seekable
     def seek_shift_ms(self, seek_ms, aim=SeekAim.EXACT):
+        if self.archive.seek_across_boundary(seek_ms, aim):
+            return False
+
         seek_stretch = self.loop_end - self.loop_start
 
         if seek_ms > 0 and self.time + seek_ms > self.loop_end:
@@ -2356,7 +2373,7 @@ class VideoBlock(QWidget):
         """Seek by one of the playlist's steps, "short", "medium" or "long",
         forwards (direction 1) or back (-1)."""
 
-        self.seek_shift_ms(direction * seek_step_ms(slot), aim)
+        return self.seek_shift_ms(direction * seek_step_ms(slot), aim)
 
     @only_initialized
     @only_seekable

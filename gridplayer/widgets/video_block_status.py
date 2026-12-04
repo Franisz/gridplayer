@@ -60,7 +60,7 @@ class StatusControl(VideoBlockPart):
         media_lib = self._block.driver_class.media_lib
 
         if self._block.is_playing_file:
-            if not uri.exists():
+            if not self._block.archive.is_current_recording and not uri.exists():
                 return file_error(ReadErrorKind.MISSING, uri)
 
             return player_error(message, vlc_lines, media_lib=media_lib)

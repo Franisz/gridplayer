@@ -300,7 +300,9 @@ class NavigationControl(VideoBlockPart):
 
         self._show_list_state()
 
-    def play_list_item(self, index: int | None):
+    def play_list_item(
+        self, index: int | None, *, start_position: int | None = None, keep_pause=False
+    ):
         """Put an item of the cell's list in the cell, by its place on it."""
 
         media_list = self._block.media_list
@@ -329,7 +331,7 @@ class NavigationControl(VideoBlockPart):
         if file_key(item.uri) == file_key(self._block.video_params.uri):
             self.show_list_place()
 
-        self.switch_to(item.uri)
+        self.switch_to(item.uri, start_position=start_position, keep_pause=keep_pause)
 
     def show_list_window(self):
         """The List window on the cell's list, which item of it it plays
@@ -670,7 +672,13 @@ class NavigationControl(VideoBlockPart):
 
         self.switch_to(new_video)
 
-    def switch_to(self, new_video: Path | str):
+    def switch_to(
+        self,
+        new_video: Path | str,
+        *,
+        start_position: int | None = None,
+        keep_pause=False,
+    ):
         """Put another file or link in the cell's place, the one after
         this one or before it, in the folder or on the list; the cell's
         settings stay as they are."""
@@ -684,22 +692,35 @@ class NavigationControl(VideoBlockPart):
             return
 
         if new_video == self._block.video_params.uri:
-            if self._block.is_video_initialized:
-                self._block._seek_loop_start()
+            if start_position is None:
+                if self._block.is_video_initialized:
+                    self._block._seek_loop_start()
+                else:
+                    self._block._load_and_play()
                 return
-            self._block._load_and_play()
-            return
+            if (
+                self._block.is_video_initialized
+                and not self._block.video_params.is_stopped
+            ):
+                self._block.loop.reset()
+                last_ms = max(0, self._block.video_driver.length - 1)
+                self._block.seek(min(start_position, last_ms), can_wait=False)
+                if not keep_pause:
+                    self._block.set_pause(False)
+                return
 
         self._block.bookmarker.close_manager()
 
         self.cancel_steps()
 
+        self._block.archive.hold_frame_for(new_video)
         self._block.loop.reset()
-        self._block.video_params.current_position = 0
+        self._block.video_params.current_position = start_position or 0
         self._forget_files_of_previous_video()
         # its bookmarks, if it has any, come with the file: see bookmarks
         self._block.video_params.uri = new_video
-        self._block.video_params.playback_state = VideoInitialState.PLAYING
+        if not (keep_pause and self._block.video_params.is_paused):
+            self._block.video_params.playback_state = VideoInitialState.PLAYING
         self._block._title = None
         self._block._default_title = None
 

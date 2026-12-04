@@ -875,6 +875,7 @@ SECTIONS = MappingProxyType(
                 "Add - Clipboard",
                 "Add - Recent Videos",
             ),
+            "Archive",
             (
                 "Recently Closed",
                 "Reopen Closed Video",

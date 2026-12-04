@@ -1,4 +1,5 @@
 import sys
+from dataclasses import replace
 from enum import Enum, auto
 
 from PyQt6.QtCore import (
@@ -21,8 +22,10 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from gridplayer.models.seek_mark import SeekMarkKind
 from gridplayer.params import env
 from gridplayer.params.static import OVERLAY_ACTIVITY_EVENT
+from gridplayer.utils.camera_archive import DAY_MILLISECONDS
 from gridplayer.utils.compositor_linux import (
     is_compositor_running,
     should_make_overlay_opaque,
@@ -40,6 +43,7 @@ from gridplayer.widgets.video_overlay_buttons import (
     OverlayFitVideoButton,
     OverlayListPlaceButton,
     OverlayLockTileButton,
+    OverlayMotionButton,
     OverlayPlayPauseButton,
     OverlayTextButton,
     OverlayVolumeButton,
@@ -128,6 +132,8 @@ def is_layered_child_supported() -> bool:
 class OverlayBlock(QWidget):
     set_vid_pos = pyqtSignal(float)
     set_volume = pyqtSignal(float)
+    motion_requested = pyqtSignal(bool)
+    day_requested = pyqtSignal(bool)
 
     exit_clicked = pyqtSignal()
     play_pause_clicked = pyqtSignal()
@@ -170,6 +176,13 @@ class OverlayBlock(QWidget):
         self._mode = OverlayMode.VIDEO
         self._is_on_chrome = False
         self._last_position = (0, 0)
+        self._clip_position = (0, 0)
+        self._clip_marks = ()
+        self._clip_loop_start = 0.0
+        self._clip_loop_end = 100.0
+        self._archive_day = None
+        self._archive_offset = None
+        self._archive_marks = ()
         self._volume_button_wanted = True
         self._cell_size_wanted = False
         self._cell_size_picker_wanted = False
@@ -230,10 +243,15 @@ class OverlayBlock(QWidget):
             (self.progress_bar.mouse_left, self.floating_progress.on_mouse_left),
             (self.bookmark_markers.marker_over, self.floating_progress.on_marker_over),
             (self.bookmark_markers.marker_left, self.floating_progress.on_mouse_left),
-            (self.bookmark_markers.marker_clicked, self.bookmark_clicked),
+            (
+                self.bookmark_markers.marker_clicked,
+                lambda times: self.bookmark_clicked.emit(self._clip_times(times)),
+            ),
             (
                 self.bookmark_markers.marker_menu_requested,
-                self.bookmark_menu_requested,
+                lambda pos, times: self.bookmark_menu_requested.emit(
+                    pos, self._clip_times(times)
+                ),
             ),
             (self.exit_button.clicked, self.exit),
             (self.list_place_button.clicked, self.list_place_clicked),
@@ -244,6 +262,13 @@ class OverlayBlock(QWidget):
             (self.fit_video_button.clicked, self.fit_video_clicked),
             (self.lock_tile_button.clicked, self.lock_tile_clicked),
             (self.play_pause_button.clicked, self.play_pause),
+            (
+                self.previous_motion_button.clicked,
+                lambda: self.motion_requested.emit(False),
+            ),
+            (self.next_motion_button.clicked, lambda: self.motion_requested.emit(True)),
+            (self.previous_day_button.clicked, lambda: self.day_requested.emit(False)),
+            (self.next_day_button.clicked, lambda: self.day_requested.emit(True)),
             (self.progress_bar.position_changed, self.emit_position),
             (self.volume_button.clicked, self.mute_unmute),
             (self.volume_bar.position_changed, self.emit_volume_position),
@@ -348,10 +373,27 @@ class OverlayBlock(QWidget):
         self.right_bar.addWidget(self.volume_bar, 1)
 
         self.play_pause_button = OverlayPlayPauseButton(parent=self)
+        self.previous_motion_button = OverlayMotionButton(
+            forward=False,
+            label=translate("Camera Archive", "Previous Motion"),
+            parent=self,
+        )
+        self.next_motion_button = OverlayMotionButton(
+            forward=True, label=translate("Camera Archive", "Next Motion"), parent=self
+        )
         self.label_progress = OverlayShortLabel(parent=self)
         self.progress_bar = OverlayProgressBar(parent=self)
         self.progress_bar_placeholder = QWidget(parent=self)
         self.volume_button = OverlayVolumeButton(parent=self)
+        self.previous_day_button = OverlayTextButton(text="<", parent=self)
+        self.archive_day_label = OverlayShortLabel(parent=self)
+        self.next_day_button = OverlayTextButton(text=">", parent=self)
+        for button, label in (
+            (self.previous_day_button, translate("Camera Archive", "Previous Day")),
+            (self.next_day_button, translate("Camera Archive", "Next Day")),
+        ):
+            button.setAccessibleName(label)
+            button.setToolTip(label)
 
         self.play_button = OverlayTextButton(
             text=translate("Overlay", "Play"), sign=draw_play, parent=self
@@ -374,6 +416,8 @@ class OverlayBlock(QWidget):
         )
 
         self.bottom_bar.addWidget(self.play_pause_button)
+        self.bottom_bar.addWidget(self.previous_motion_button)
+        self.bottom_bar.addWidget(self.next_motion_button)
         self.bottom_bar.addWidget(self.play_button)
         self.bottom_bar.addWidget(self.stop_button)
         self.bottom_bar.addWidget(self.retry_button)
@@ -381,6 +425,9 @@ class OverlayBlock(QWidget):
         self.bottom_bar.addWidget(self.label_progress)
         self.bottom_bar.addWidget(self.progress_bar, 1)
         self.bottom_bar.addWidget(self.progress_bar_placeholder, 1)
+        self.bottom_bar.addWidget(self.previous_day_button)
+        self.bottom_bar.addWidget(self.archive_day_label)
+        self.bottom_bar.addWidget(self.next_day_button)
         self.bottom_bar.addWidget(self.next_button)
         self.bottom_bar.addWidget(self.volume_button)
 
@@ -476,6 +523,15 @@ class OverlayBlock(QWidget):
 
     @pyqtSlot(MILLISECONDS, MILLISECONDS)
     def set_position(self, position, length):
+        _, clip_length = self._clip_position
+        self._clip_position = (position, length)
+        archive = self._archive_offset is not None and length > 0
+        if archive:
+            if length != clip_length:
+                self.set_loop_start(self._clip_loop_start)
+                self.set_loop_end(self._clip_loop_end)
+            position = min(DAY_MILLISECONDS, self._archive_offset + position)
+            length = DAY_MILLISECONDS
         position = max(0, position)
         _, last_length = self._last_position
         self._last_position = (position, length)
@@ -493,8 +549,12 @@ class OverlayBlock(QWidget):
             return
 
         position_percent = position / length
-        position_txt = get_time_txt(position // 1000, length // 1000)
-        length_txt = get_time_txt(length // 1000)
+        length_txt = "24:00:00" if archive else get_time_txt(length // 1000)
+        position_txt = (
+            length_txt
+            if archive and position == length
+            else get_time_txt(position // 1000, length // 1000)
+        )
 
         self.floating_progress.length = length
         self.floating_progress.on_position(position)
@@ -505,14 +565,73 @@ class OverlayBlock(QWidget):
 
     @pyqtSlot(float)
     def set_loop_start(self, position):
-        self.progress_bar.loop_start = position
+        self._clip_loop_start = position
+        self.progress_bar.loop_start = self._day_fraction(position) if position else 0
 
     @pyqtSlot(float)
     def set_loop_end(self, position):
-        self.progress_bar.loop_end = position
+        self._clip_loop_end = position
+        self.progress_bar.loop_end = (
+            self._day_fraction(position) if position < 100 else 100
+        )
+
+    def _day_fraction(self, fraction):
+        if self._archive_offset is None:
+            return fraction
+        position = self._archive_offset + fraction * self._clip_position[1]
+        return min(1, max(0, position / DAY_MILLISECONDS))
+
+    def _clip_times(self, times):
+        if self._archive_offset is None:
+            return times
+        return tuple(time - self._archive_offset for time in times)
+
+    def set_archive_day(self, day, offset, marks):
+        marks = () if offset is None else marks
+        if (
+            day == self._archive_day
+            and offset == self._archive_offset
+            and marks == self._archive_marks
+        ):
+            return
+        day_mode_changed = (offset is None) != (self._archive_offset is None)
+        self._archive_day = day
+        self._archive_offset = offset
+        self._archive_marks = marks
+        self.archive_day_label.text = day.isoformat() if day is not None else ""
+        self.progress_bar.seek_on_release = offset is not None
+        self.progress_bar.setAccessibleName(
+            translate("Camera Archive", "24-hour timeline")
+            if offset is not None
+            else ""
+        )
+        self.set_position(*self._clip_position)
+        self.set_seek_marks(self._clip_marks)
+        self.set_loop_start(self._clip_loop_start)
+        self.set_loop_end(self._clip_loop_end)
+        if day_mode_changed:
+            self._sync_bottom_bar()
+
+    def set_motion_navigation(self, has_previous: bool, has_next: bool):
+        self.previous_motion_button.is_available = has_previous
+        self.next_motion_button.is_available = has_next
+
+    def set_day_navigation_available(self, available: bool):
+        self.previous_day_button.is_available = available
+        self.next_day_button.is_available = available
 
     @pyqtSlot(tuple)
     def set_seek_marks(self, marks):
+        self._clip_marks = marks
+        offset = self._archive_offset
+        if offset is not None:
+            markers = tuple(
+                replace(mark, time_ms=offset + mark.time_ms)
+                for mark in marks
+                if mark.kind == SeekMarkKind.BOOKMARK
+                and 0 <= offset + mark.time_ms < DAY_MILLISECONDS
+            )
+            marks = (*self._archive_marks, *markers)
         self.progress_bar.marks = marks
         self.floating_progress.marks = marks
         self.bookmark_markers.set_marks(marks)
@@ -768,6 +887,7 @@ class OverlayBlock(QWidget):
 
         _, length = self._last_position
         has_bar = is_video and length > 0
+        has_day_bar = has_bar and self._archive_offset is not None
 
         self.progress_bar.setEnabled(length > 0)
 
@@ -775,6 +895,11 @@ class OverlayBlock(QWidget):
         self._wanted.update(
             (
                 (self.play_pause_button, is_video),
+                (self.previous_motion_button, has_day_bar),
+                (self.next_motion_button, has_day_bar),
+                (self.previous_day_button, has_day_bar),
+                (self.archive_day_label, has_day_bar),
+                (self.next_day_button, has_day_bar),
                 (self.progress_bar, has_bar),
                 (self.play_button, mode is OverlayMode.STOPPED),
                 (self.stop_button, mode is OverlayMode.LOADING),
@@ -867,6 +992,8 @@ class OverlayBlock(QWidget):
             (self.details_button,),
             (self.next_button,),
             self._info_row(),
+            (self.previous_day_button, self.archive_day_label, self.next_day_button),
+            (self.previous_motion_button, self.next_motion_button),
             (self.progress_bar,),
             (self.label_text,),
         ]
@@ -906,12 +1033,17 @@ class OverlayBlock(QWidget):
     def _bottom_row(self) -> tuple[QWidget, ...]:
         return (
             self.play_pause_button,
+            self.previous_motion_button,
+            self.next_motion_button,
             self.play_button,
             self.stop_button,
             self.retry_button,
             self.details_button,
             self.label_progress,
             self.progress_bar,
+            self.previous_day_button,
+            self.archive_day_label,
+            self.next_day_button,
             self.next_button,
             self.volume_button,
         )

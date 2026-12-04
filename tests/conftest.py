@@ -53,6 +53,7 @@ COOKIE_LIFETIME_SEC = 10000
 def _block_parts():
     """A VideoBlock's parts, by the name the block keeps each under."""
 
+    from gridplayer.widgets.video_block_archive import ArchivePlayback
     from gridplayer.widgets.video_block_audio import AudioControl
     from gridplayer.widgets.video_block_bookmarker import Bookmarker
     from gridplayer.widgets.video_block_cell_size import CellSizeControl
@@ -69,6 +70,7 @@ def _block_parts():
     from gridplayer.widgets.video_block_view import ViewControl
 
     return {
+        "archive": ArchivePlayback,
         "audio": AudioControl,
         "bookmarker": Bookmarker,
         "cell_size": CellSizeControl,

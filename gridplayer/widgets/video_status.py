@@ -20,6 +20,7 @@ from PyQt6.QtGui import (
     QPainter,
     QPainterPath,
     QPen,
+    QPixmap,
 )
 from PyQt6.QtWidgets import QGraphicsOpacityEffect, QSizePolicy, QWidget
 
@@ -216,6 +217,10 @@ class VideoStatus(QWidget):
         self._countdown_told_at = 0.0
 
         self._started_at = time.monotonic()
+        self._held_frame = QPixmap()
+        self._frame_timer = QTimer(self)
+        self._frame_timer.setSingleShot(True)
+        self._frame_timer.timeout.connect(self._clear_frame)
 
         # the fonts and colours it says it in, worked out again only once
         # the font, the size or the palette it has them from is another
@@ -240,6 +245,8 @@ class VideoStatus(QWidget):
         a picture of its own."""
 
         self._icon_name = icon
+        if icon != "processing":
+            self._clear_frame()
 
         if icon == "processing":
             # a load begun, over again maybe at the stage the one before it
@@ -369,6 +376,7 @@ class VideoStatus(QWidget):
         self._countdown_told_at = time.monotonic()
 
     def show_error(self, error: ShownError, note: str = ""):
+        self._clear_frame()
         self._mode = StatusMode.ERROR
         self._icon_name = error.icon
         self._text = error.title
@@ -390,11 +398,23 @@ class VideoStatus(QWidget):
 
     # --- painting
 
+    def hold_frame(self, frame: QPixmap, duration_ms: int):
+        self._held_frame = frame
+        self._frame_timer.start(duration_ms)
+        self.update()
+
+    def _clear_frame(self):
+        if not self._held_frame.isNull():
+            self._held_frame = QPixmap()
+            self._frame_timer.stop()
+            self.update()
+
     def showEvent(self, event):
         self._sync_ticker()
 
     def hideEvent(self, event):
         self._ticker.stop()
+        self._clear_frame()
 
     def _tick(self):
         # what moves is inside the frame: the frame left be, and the overlay
@@ -411,6 +431,9 @@ class VideoStatus(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
+        if self._is_content_shown and not self._held_frame.isNull():
+            painter.drawPixmap(self.rect(), self._held_frame)
+            return
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
         if self._is_framed:

@@ -71,6 +71,7 @@ class ScanRules:
     # limit: a few videos among a whole drive's files are still a whole
     # drive to go through
     max_entries: int = 0
+    excluded_folders: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -281,7 +282,11 @@ def _folder_entries(
                     continue
 
                 if is_recursive and _is_folder_to_enter(entry, seen):
-                    subfolders.append(entry.name)
+                    if (
+                        not rules.excluded_folders
+                        or entry.name.casefold() not in rules.excluded_folders
+                    ):
+                        subfolders.append(entry.name)
                 elif is_media_file_name(entry.name) and _is_file(entry):
                     files.append(entry.name)
     except OSError:

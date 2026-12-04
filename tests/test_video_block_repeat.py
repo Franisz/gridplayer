@@ -633,6 +633,7 @@ def test_seek_marks_itself_before_it_is_made(mocker):
 
 def _shift_block(mocker, end_action, time=9950, length=10000, **video_kwargs):
     block = _block(mocker, end_action=end_action, **video_kwargs)
+    block.archive.seek_across_boundary.return_value = False
     block.is_video_initialized = True
     block.is_live = False
     block.time = time

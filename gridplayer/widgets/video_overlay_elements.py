@@ -1464,6 +1464,7 @@ class OverlayProgressBar(OverlayBar):
         self._loop_end = 100
         self._marks = ()
         self.progress_select_x = None
+        self.seek_on_release = False
 
         # the video's length in ms, which the marks are placed against;
         # kept up to date along with the position, and repainted with it
@@ -1506,7 +1507,8 @@ class OverlayProgressBar(OverlayBar):
         self.mouse_over.emit(top_edge, mouse_position, self.width())
 
         if QGuiApplication.mouseButtons() == Qt.MouseButton.LeftButton:
-            self._update_position(self.progress_select_x)
+            if not self.seek_on_release:
+                self._update_position(self.progress_select_x)
             event.accept()
 
             # Send activity event to keep overlay visible
@@ -1518,12 +1520,17 @@ class OverlayProgressBar(OverlayBar):
         """Consume mouse release to avoid pausing from parent event"""
 
         if event.button() == Qt.MouseButton.LeftButton:
+            if self.seek_on_release:
+                self._update_position(self._get_x_within_bounds(event.pos().x()))
             event.accept()
         else:
             event.ignore()
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
+            if self.seek_on_release:
+                event.accept()
+                return
             self._update_position(event.pos().x())
 
         event.ignore()
@@ -1626,10 +1633,10 @@ class OverlayProgressBar(OverlayBar):
                 highlights.append(mark)
                 continue
 
-            if mark.kind != SeekMarkKind.SEGMENT:
+            if mark.kind != SeekMarkKind.SEGMENT or mark.time_ms >= self.length:
                 continue
 
-            left = self._x_at(mark.time_ms)
+            left = min(self.width() - 1, self._x_at(mark.time_ms))
             right = self._x_at(min(mark.end_ms, self.length))
 
             # one too short for a pixel of its own is still there

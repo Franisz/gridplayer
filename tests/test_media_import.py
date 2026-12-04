@@ -79,6 +79,14 @@ class TestReadingWhatIsAdded:
         assert expanded.groups == ()
         assert expanded.failed == ((str(tmp_path / "empty"), "no media files"),)
 
+    def test_a_camera_folder_plays_dav_but_not_its_sidecars(self, tmp_path):
+        videos = _touch(tmp_path, "dav/01/a.dav", "dav/02/b.DAV")
+        _touch(tmp_path, "dav/01/a.idx", "jpg/snapshot.jpg")
+
+        (group,) = _expand([tmp_path]).groups
+
+        assert [item.uri for item in group.items] == videos
+
     def test_a_list_file_is_its_list(self, tmp_path):
         path = tmp_path / "shows.m3u"
         path.write_text("#PLAYLIST:Shows\na.mp4\nb.mp4\n", encoding="utf-8")

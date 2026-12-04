@@ -9,6 +9,8 @@ PLAYLIST_ATTRS: MappingProxyType[str, str] = MappingProxyType(
         "playlist/save_position": "save_position",
         "playlist/save_state": "save_state",
         "playlist/save_paths_relative": "save_paths_relative",
+        "playlist/archive_folder": "archive_folder",
+        "playlist/archive_latest_on_open": "archive_latest_on_open",
         "playlist/save_all_settings": "save_all_settings",
         "playlist/pause_background_videos": "pause_background_videos",
         "playlist/single_mode_strip": "single_mode_strip",

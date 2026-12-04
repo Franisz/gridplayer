@@ -20,8 +20,10 @@ from gridplayer.dialogs.add_choice import (
     many_cells_txt,
 )
 from gridplayer.dialogs.add_urls import QAddURLsDialog
+from gridplayer.dialogs.camera_archive import CameraArchiveDialog
 from gridplayer.models.media_list import (
     ItemShape,
+    ListItem,
     MediaList,
     item_of_video,
     list_step_action,
@@ -37,6 +39,7 @@ from gridplayer.params.extensions import (
 from gridplayer.params.static import (
     MANY_CELLS,
     AddMode,
+    ListEndAction,
     ListSourceKind,
     VideoEndAction,
     is_crop_unpicked,
@@ -399,6 +402,9 @@ class AddVideosManager(ManagerBase):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 
+        self._archive_dialog: CameraArchiveDialog | None = None
+        self._archive_video_id = None
+        self._archive_list_id = None
         self._reader = _Reader(self)
         self._reader.progress.connect(self._tell_reading)
         self._reader.done.connect(self._read)
@@ -442,6 +448,7 @@ class AddVideosManager(ManagerBase):
         return {
             "add_videos": self.cmd_add_videos,
             "add_folder": self.cmd_add_folder,
+            "open_archive": self.cmd_open_archive,
             "add_urls": self.cmd_add_urls,
             "add_from_clipboard": self.cmd_add_from_clipboard,
             "is_clipboard_full": self.is_clipboard_full,
@@ -469,6 +476,76 @@ class AddVideosManager(ManagerBase):
 
         if folder:
             self.add_media([folder])
+
+    def cmd_open_archive(self):
+        if self._archive_dialog is None:
+            dialog = CameraArchiveDialog(
+                PlaylistSettings().get("playlist/archive_folder"), self.parent()
+            )
+            dialog.folder_loaded.connect(self._remember_archive_folder)
+            dialog.play_requested.connect(self._play_archive)
+            dialog.finished.connect(self._archive_closed)
+            self._archive_dialog = dialog
+        self._archive_dialog.show()
+        self._archive_dialog.raise_()
+        self._archive_dialog.activateWindow()
+
+    def close_archive(self):
+        if self._archive_dialog is not None:
+            self._archive_dialog.close()
+        self._archive_video_id = None
+        self._archive_list_id = None
+
+    def _archive_closed(self):
+        self._archive_dialog = None
+
+    def _remember_archive_folder(self, folder):
+        Settings().set("playlist/archive_folder", folder)
+        PlaylistSettings().set("playlist/archive_folder", folder)
+
+    def _play_archive(self, name, day, recordings, index, position):
+        block = self._ctx.video_blocks.by_video_id(self._archive_video_id)
+        if block is not None and block.video_params.list_id != self._archive_list_id:
+            block = None
+
+        video = _video(
+            recordings[index].path,
+            current_position=position,
+            end_action=VideoEndAction.NEXT_FILE,
+            list_end_action=ListEndAction.STOP,
+        )
+        if video is None:
+            self._archive_dialog.show_unavailable()
+            return
+
+        media_list = None if block is None else block.media_list
+        if (
+            media_list is None
+            or media_list.archive_day != day
+            or tuple(item.uri for item in media_list.items)
+            != tuple(clip.path for clip in recordings)
+        ):
+            items = tuple(ListItem(uri=clip.path) for clip in recordings)
+            media_list = self._ctx.lists.add(
+                MediaList(name=name, items=items, archive_day=day)
+            )
+            self._tell_added(media_list)
+
+        if block is None:
+            video.list_id = media_list.id
+            video.list_index = index
+            self._put_in_cells([video], None)
+            block = self._ctx.video_blocks.by_video_id(video.id)
+            if block is None:
+                return
+        else:
+            if block.video_params.list_id != media_list.id:
+                block.navigation.take_list(media_list.id, index)
+            block.navigation.play_list_item(index, start_position=position)
+
+        self._archive_video_id = block.video_params.id
+        self._archive_list_id = media_list.id
+        self._archive_dialog.follow_playback(block)
 
     def cmd_add_urls(self):
         urls = QAddURLsDialog.get_urls(

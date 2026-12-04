@@ -72,6 +72,7 @@ SUPPORTED_VIDEO_EXT = frozenset(
         "avi",
         "bik",
         "crf",
+        "dav",
         "divx",
         "drc",
         "dv",

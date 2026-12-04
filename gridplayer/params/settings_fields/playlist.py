@@ -7,6 +7,7 @@ from gridplayer.params.settings_fields.kinds import (
     ComboField,
     FlagsField,
     FloatSpinField,
+    PathField,
     SettingField,
     SpinField,
     When,
@@ -92,6 +93,21 @@ PLAYLIST_FIELDS: tuple[SettingField, ...] = (
     CheckboxField(
         settings_key="playlist/pause_background_videos",
         label=translate("Playlist Settings", "Pause background videos on single mode"),
+    ),
+    PathField(
+        settings_key="playlist/archive_folder",
+        label=translate("SettingsDialog", "Camera archive folder"),
+        browse_title=translate("SettingsDialog", "Select the camera archive folder"),
+    ),
+    CheckboxField(
+        settings_key="playlist/archive_latest_on_open",
+        label=translate(
+            "SettingsDialog", "Open camera archives on the latest recorded day"
+        ),
+        tooltip=translate(
+            "SettingsDialog",
+            "Choose the most recent date with recordings for every camera in the playlist.",
+        ),
     ),
     ComboField(
         settings_key="playlist/single_mode_strip",

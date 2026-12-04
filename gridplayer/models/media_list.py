@@ -10,6 +10,7 @@ import itertools
 import logging
 import threading
 import weakref
+from datetime import date
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -408,6 +409,7 @@ class MediaList(BaseModel):
     name: str = ""
     items: tuple[ListItem, ...] = ()
     source: ListSource | None = None
+    archive_day: date | None = None
 
     # what was taken off the list by hand of what its source has, for
     # reading the source again not to put it back

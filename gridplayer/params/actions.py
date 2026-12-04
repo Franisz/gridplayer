@@ -3376,6 +3376,11 @@ ACTIONS = MappingProxyType(
             "icon": "add-folder",
             "func": "add_folder",
         },
+        "Archive": {
+            "title": translate("Actions", "Archive…"),
+            "icon": "add-folder",
+            "func": "open_archive",
+        },
         "Add - URL(s)": {
             "title": translate("Actions", "Add URL(s)"),
             "key": "Ctrl+U",

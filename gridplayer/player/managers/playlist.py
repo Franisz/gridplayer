@@ -1,6 +1,7 @@
 import weakref
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from PyQt6.QtCore import QDir, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
@@ -25,7 +26,9 @@ from gridplayer.playlist_settings import (
     overrides_from_playlist,
 )
 from gridplayer.settings import Settings
+from gridplayer.utils.archive_playlist import open_latest_archive_day
 from gridplayer.utils.files import get_playlist_path
+from gridplayer.utils.off_thread import OffThread
 from gridplayer.utils.qt import is_modal_open, translate
 from gridplayer.version import __display_name__
 
@@ -112,6 +115,10 @@ class PlaylistManager(ManagerBase):
         self._arguments_timer = QTimer(self)
         self._arguments_timer.setInterval(_ARGUMENTS_WAIT_MS)
         self._arguments_timer.timeout.connect(self._process_waiting_arguments)
+        self._archive_loader = OffThread(self)
+        self._archive_loader.done.connect(self._archive_playlist_ready)
+        self._pending_archive = None
+        self._ready_archive = None
 
     def init(self):
         self._set_saved_playlist(None)
@@ -293,6 +300,8 @@ class PlaylistManager(ManagerBase):
         that it can go off screen before the video players are torn down, and
         asking again here would prompt twice after a Discard.
         """
+        self._pending_archive = None
+        self._ready_archive = None
         self.playlist_closed.emit()
         self._reset_playlist_session()
         self._set_saved_playlist(None)
@@ -370,11 +379,17 @@ class PlaylistManager(ManagerBase):
         self._arguments_timer.stop()
 
         waiting, self._waiting_arguments = self._waiting_arguments, []
+        if self._ready_archive is not None:
+            path, playlist = self._ready_archive
+            self._ready_archive = None
+            self._finish_playlist_file(path, playlist)
 
         for argv in waiting:
             self.process_arguments(argv)
 
     def load_playlist_file(self, playlist_file: Path):
+        self._pending_archive = None
+        self._ready_archive = None
         try:
             playlist = Playlist.read(playlist_file)
         except UnsupportedPlaylistVersion as e:
@@ -402,7 +417,41 @@ class PlaylistManager(ManagerBase):
                 "{}\n\n{}".format(translate("Error", "File not found!"), playlist_file)
             )
             return
+        except OSError as e:
+            self._log.error(f"Playlist read error: {e}")
+            self.error.emit(
+                "{}\n\n{}".format(
+                    translate("Error", "Could not read the playlist."), playlist_file
+                )
+            )
+            return
 
+        latest = playlist.archive_latest_on_open
+        if latest is None:
+            latest = Settings().get("playlist/archive_latest_on_open")
+        if latest and playlist.lists and playlist.videos:
+            request = uuid4().hex
+            self._pending_archive = (request, playlist_file, playlist)
+            self._archive_loader.run(request, open_latest_archive_day, playlist)
+            return
+
+        self._finish_playlist_file(playlist_file, playlist)
+
+    def _archive_playlist_ready(self, request, result, error):
+        if self._pending_archive is None or request != self._pending_archive[0]:
+            return
+        _, path, saved = self._pending_archive
+        self._pending_archive = None
+        if error is not None:
+            self._log.warning(f"Could not read latest camera archive day: {error}")
+        playlist = saved if result is None else result
+        if is_modal_open():
+            self._ready_archive = (path, playlist)
+            self._arguments_timer.start()
+            return
+        self._finish_playlist_file(path, playlist)
+
+    def _finish_playlist_file(self, playlist_file: Path, playlist: Playlist):
         if not self.load_playlist(playlist):
             return
 

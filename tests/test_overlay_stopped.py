@@ -1,3 +1,4 @@
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -599,7 +600,9 @@ def test_start_load_keeps_overlay(mocker):
     )
     block.size_tuple = (100, 100)
     block._ctx.lists.is_waiting.return_value = False
+    block.archive.check_file.return_value = False
     block.navigation.is_list_file_gone = False
+    block._open_checked_video = partial(VideoBlock._open_checked_video, block)
     mocker.patch("gridplayer.widgets.video_block.MediaInput")
 
     VideoBlock._start_load(block)

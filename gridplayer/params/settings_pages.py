@@ -57,6 +57,8 @@ PLAYLIST_PAGE = (
         "playlist/folder_skip_hidden",
         "playlist/folder_max_entries",
         "playlist/shuffle_avoid_open",
+        "playlist/archive_folder",
+        "playlist/archive_latest_on_open",
     ),
     Section(
         translate("SettingsDialog", "Sync"),

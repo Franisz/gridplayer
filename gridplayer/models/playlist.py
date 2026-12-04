@@ -44,6 +44,7 @@ from gridplayer.params.static import (
     WindowState,
 )
 from gridplayer.settings import Settings
+from gridplayer.utils.camera_archive import archive_list_day
 from gridplayer.utils.list_refresh import linked_items, uri_key
 
 logger = logging.getLogger(__name__)
@@ -174,6 +175,8 @@ class Playlist(BaseModel):
     save_position: bool | None = None
     save_state: bool | None = None
     save_paths_relative: bool | None = None
+    archive_folder: str | None = None
+    archive_latest_on_open: bool | None = None
     save_all_settings: bool | None = None
     drop_action_internal: DropAction | None = None
     drop_action_external: DropAction | None = None
@@ -591,17 +594,29 @@ def _video_on_its_list(video_args: dict, lists: dict) -> Video:
     items cells play until it is read again.
     """
 
+    uri = video_args.get("uri")
+    media = lists.get(str(video_args.get("list_id")))
+    if media is not None and isinstance(uri, Path) and uri.suffix.lower() == ".dav":
+        archive = archive_list_day(
+            (item.uri for item in media.items), media.archive_day
+        )
+        if archive is not None and any(clip.path == uri for _, clip in archive[2]):
+            # Archive playback checks whether the recording exists off the UI thread.
+            return _video_from_unchecked_path(video_args, uri)
+
     try:
         return Video(**video_args)
-    except ValidationError:
-        uri = video_args.get("uri")
-
-        if not isinstance(uri, Path) or str(video_args.get("list_id")) not in lists:
+    except (ValidationError, OSError):
+        if not isinstance(uri, Path) or media is None:
             raise
 
         logger.warning(f"Not found, going on along its list: {uri}")
 
     # checked as any other but for being there
+    return _video_from_unchecked_path(video_args, uri)
+
+
+def _video_from_unchecked_path(video_args: dict, uri: Path) -> Video:
     video = Video(**{**video_args, "uri": str(uri)})
     video.uri = uri
 

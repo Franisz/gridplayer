@@ -25,6 +25,7 @@ from gridplayer.widgets.video_overlay_icons import (
     draw_pause,
     draw_play,
     draw_shrink,
+    draw_skip,
     draw_spin_circle,
     draw_volume_off,
     draw_volume_on,
@@ -256,6 +257,20 @@ class OverlayPlayPauseButton(OverlayButtonDynamic):
 
     def icon_off(self, rect, painter, color_fg, color_bg):
         return draw_pause(rect, painter, color_fg, color_bg)
+
+
+class OverlayMotionButton(OverlayButton):
+    def __init__(self, *, forward: bool, label: str, **kwargs):
+        super().__init__(**kwargs)
+        self._forward = forward
+        self.setAccessibleName(label)
+        self.setToolTip(label)
+        self.is_available = False
+
+    def icon(self, rect, painter, color_fg, color_bg):
+        draw_skip(rect, painter, color_fg, forward=self._forward)
+
+    def icon_off(self, rect, painter, color_fg, color_bg): ...
 
 
 class OverlayVolumeButton(OverlayButton):

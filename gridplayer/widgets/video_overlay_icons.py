@@ -45,6 +45,24 @@ def draw_play(rect, painter, color_fg, color_bg):
     painter.fillPath(path, QBrush(color_fg))
 
 
+def draw_skip(rect, painter, color, *, forward):
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    if not forward:
+        painter.translate(rect.width(), 0)
+        painter.scale(-1, 1)
+
+    left = rect.left() + 5
+    right = rect.right() - 4
+    top = rect.top() + 5
+    bottom = rect.bottom() - 4
+    path = QPainterPath(QPointF(left, top))
+    path.lineTo(right - 2, (top + bottom) / 2)
+    path.lineTo(left, bottom)
+    path.closeSubpath()
+    painter.fillPath(path, color)
+    painter.fillRect(right - 1, top, 2, bottom - top, color)
+
+
 def draw_pause(rect, painter, color_fg, color_bg):
     painter.fillRect(rect.x() + 5, rect.y() + 4, 5, rect.height() - 8, color_fg)
     painter.fillRect(rect.width() - 5 - 5, rect.y() + 4, 5, rect.height() - 8, color_fg)

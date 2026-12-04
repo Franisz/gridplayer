@@ -303,6 +303,7 @@ class Player(QWidget, ManagersManager):
                 ("window_state.closing", "cleanup"),
             ],
             "add_videos": [
+                ("playlist.playlist_closed", "close_archive"),
                 ("videos_added", "grid.add_videos_to_layout"),
                 ("videos_added", "window_state.activate_window"),
                 ("error", "dialogs.error"),

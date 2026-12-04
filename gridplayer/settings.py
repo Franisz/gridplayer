@@ -185,6 +185,8 @@ _default_settings = {
     # on Windows 11, the title bar in the theme's colour, not that one
     "playlist/background_title_bar_theme": False,
     "playlist/save_paths_relative": False,
+    "playlist/archive_folder": "",
+    "playlist/archive_latest_on_open": False,
     # every setting written into the playlist, not only those it changes
     "playlist/save_all_settings": False,
     "playlist/save_position": False,
