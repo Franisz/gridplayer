@@ -1852,7 +1852,9 @@ def _track_of(block) -> int | None:
 
     track_id = block.video_params.video_track_id
     if track_id is None:
-        return next(iter(block.video_tracks), None)
+        tracks = block.video_tracks
+        current = block.video_driver.cur_video_track_id if tracks else None
+        return current if current in tracks else next(iter(tracks), None)
     return track_id
 
 

@@ -118,6 +118,13 @@ def latest_shared_recording_day(
     return None
 
 
+def latest_recording_day(camera: Path) -> tuple[date, list[Recording]] | None:
+    if latest := latest_shared_recording_day((camera,)):
+        day, recordings = latest
+        return day, recordings[camera]
+    return None
+
+
 def shared_playback_start(
     recordings: Iterable[Sequence[Recording]], day: date
 ) -> datetime:

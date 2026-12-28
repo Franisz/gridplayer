@@ -16,6 +16,7 @@ from gridplayer.utils.camera_archive import (
     archive_list_day,
     day_intervals,
     finalized_recording,
+    latest_recording_day,
     motion_neighbors,
     playback_at,
     recordings_for_day,
@@ -169,7 +170,7 @@ class ArchivePlayback(VideoBlockPart):
                 for clip in self._recordings
             ]
             media = block.media_list
-            block._ctx.lists.put(
+            block._ctx.lists.put_archive_refresh(
                 media.model_copy(
                     update={"items": archive_items(recordings, media.items)}
                 )
@@ -226,7 +227,9 @@ class ArchivePlayback(VideoBlockPart):
                 media.items,
             )
             if items != media.items:
-                block._ctx.lists.put(media.model_copy(update={"items": items}))
+                block._ctx.lists.put_archive_refresh(
+                    media.model_copy(update={"items": items})
+                )
 
         if self._waiting_at_tail is not None:
             self._resume_tail()
@@ -512,6 +515,20 @@ class ArchivePlayback(VideoBlockPart):
             forward,
         )
 
+    @only_initialized
+    def jump_latest(self):
+        if self._midnight is None or self._pending_day is not None:
+            return
+        block = self._block
+        self._pending_day = (
+            block.video_params.list_id,
+            self._camera,
+            self._midnight,
+            None,
+        )
+        block.overlay.set_day_navigation_available(False)
+        self._day_reader.run("archive-latest", latest_recording_day, self._camera)
+
     def _day_loaded(self, _what, result, error):
         list_id, camera, midnight_at_request, elapsed = self._pending_day
         self._pending_day = None
@@ -535,19 +552,64 @@ class ArchivePlayback(VideoBlockPart):
             )
             return
         if result is None:
-            block.info_change.emit(
-                translate(
+            message = (
+                translate("Camera Archive", "No recordings found.")
+                if elapsed is None
+                else translate(
                     "Camera Archive", "No recordings on another day in this direction."
                 )
             )
+            block.info_change.emit(message)
             return
 
         day, recordings = result
         midnight = datetime.combine(day, time.min)
-        requested = midnight + timedelta(milliseconds=elapsed)
-        index, offset = playback_at(recordings, requested) or playback_at(
-            recordings, midnight
-        )
+        latest = elapsed is None
+        if latest:
+            index = max(
+                range(len(recordings)), key=lambda index: (recordings[index].end, index)
+            )
+            clip = recordings[index]
+            floor = max(0, int((midnight - clip.start) / timedelta(milliseconds=1)))
+            offset = max(floor, clip.duration_ms - START_BEFORE_EOF_MS)
+            self._waiting_at_tail = None
+            self._tail_continuation = None if clip.is_active else clip.path
+            media = block.media_list
+            old_day = midnight_at_request.date()
+            if day == old_day or not any(
+                other is not block and other.media_list is media
+                for other in block._ctx.video_blocks
+            ):
+                items = archive_items(recordings, media.items)
+                if day == old_day:
+                    refreshed = {item.key: item for item in items}
+                    items = tuple(
+                        refreshed.pop(item.key, item) for item in media.items
+                    ) + tuple(refreshed.values())
+                    index = next(
+                        i for i, item in enumerate(items) if item.uri == clip.path
+                    )
+                if items != media.items or day != media.archive_day:
+                    name = media.name
+                    suffix = f" · {old_day}"
+                    if name.endswith(suffix):
+                        name = f"{name.removesuffix(suffix)} · {day}"
+                    block._ctx.lists.put_archive_refresh(
+                        media.model_copy(
+                            update={"items": items, "archive_day": day, "name": name}
+                        )
+                    )
+                if clip.path == block.video_params.uri:
+                    block.loop.reset()
+                    if self.seek_past_snapshot(offset, keep_pause=False):
+                        return
+                block.navigation.play_list_item(index, start_position=offset)
+                return
+        else:
+            requested = midnight + timedelta(milliseconds=elapsed)
+            index, offset = playback_at(recordings, requested) or playback_at(
+                recordings, midnight
+            )
         title = block.video_params.title
         end_action = block.video_params.end_action
         media = block._ctx.lists.add(

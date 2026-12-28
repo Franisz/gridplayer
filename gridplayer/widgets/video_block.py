@@ -338,7 +338,7 @@ class VideoBlock(QWidget):
 
         # the picture switched off while the player is in the tray, to be
         # switched back on as it comes back; see set_video_decoding_stopped
-        self._is_video_stopped_in_tray = False
+        self._video_track_before_tray = None
 
         # shared with other cells, the bookmarks may change in any of them
         self._ctx.bookmarks.changed.connect(self.update_seek_marks)
@@ -674,6 +674,7 @@ class VideoBlock(QWidget):
             (overlay.set_vid_pos, self.archive.seek_from_bar),
             (overlay.motion_requested, self.archive.jump_motion),
             (overlay.day_requested, self.archive.jump_day),
+            (overlay.latest_requested, self.archive.jump_latest),
             (overlay.set_volume, self.audio.set_volume),
             (overlay.exit_clicked, self.close),
             (overlay.controls_pressed, self.hover.pressed),
@@ -1380,12 +1381,14 @@ class VideoBlock(QWidget):
         with no sound to play instead.
         """
 
-        if not self.is_video_initialized or not self.video_tracks:
-            self._is_video_stopped_in_tray = False
+        tracks = self.video_tracks
+        if not self.is_video_initialized or not tracks:
+            self._video_track_before_tray = None
             return
 
+        track_id = self.video_params.video_track_id
         if is_stopped:
-            if self._is_video_stopped_in_tray or self.video_params.is_paused:
+            if self._video_track_before_tray is not None or self.video_params.is_paused:
                 return
 
             if not self.audio.tracks or isinstance(
@@ -1393,21 +1396,22 @@ class VideoBlock(QWidget):
             ):
                 return
 
-            if self.video_params.video_track_id == DISABLED_TRACK:
+            if track_id == DISABLED_TRACK:
                 return
 
-            self._is_video_stopped_in_tray = True
+            if track_id is None:
+                current = self.video_driver.cur_video_track_id
+                track_id = current if current in tracks else min(tracks)
+            self._video_track_before_tray = track_id
             self.video_driver.set_video_track(DISABLED_TRACK)
             return
 
-        if not self._is_video_stopped_in_tray:
+        if self._video_track_before_tray is None:
             return
 
-        self._is_video_stopped_in_tray = False
-
-        track_id = self.video_params.video_track_id
         if track_id is None:
-            track_id = min(self.video_tracks)
+            track_id = self._video_track_before_tray
+        self._video_track_before_tray = None
 
         self.video_driver.set_video_track(track_id)
 
@@ -2663,12 +2667,13 @@ class VideoBlock(QWidget):
 
         self.stream.set_reload_timer(self.video_params.auto_reload_timer_min)
 
-        self.video_params.video_track_id = self.video_driver.cur_video_track_id
+        if not self.is_live and not self.archive.is_current_recording:
+            self.video_params.video_track_id = self.video_driver.cur_video_track_id
 
         self._send_picture_changed_while_opening()
 
         # a fresh player shows the picture, loaded in the tray it is not to
-        self._is_video_stopped_in_tray = False
+        self._video_track_before_tray = None
         if getattr(self._ctx, "is_video_decoding_stopped", False):
             self.set_video_decoding_stopped(True)
 

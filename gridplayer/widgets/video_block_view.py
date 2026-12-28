@@ -267,7 +267,9 @@ class ViewControl(VideoBlockPart):
         tracks = block.video_tracks or {}
         track = tracks.get(block.video_params.video_track_id)
         if track is None and tracks:
-            track = next(iter(tracks.values()))
+            track = tracks.get(block.video_driver.cur_video_track_id) or next(
+                iter(tracks.values())
+            )
 
         if track is None:
             return (0, 0), (1.0, 1.0)

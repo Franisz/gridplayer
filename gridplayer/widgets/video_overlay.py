@@ -211,6 +211,7 @@ class OverlayBlock(QWidget):
     set_volume = pyqtSignal(float)
     motion_requested = pyqtSignal(bool)
     day_requested = pyqtSignal(bool)
+    latest_requested = pyqtSignal()
 
     exit_clicked = pyqtSignal()
     play_pause_clicked = pyqtSignal()
@@ -403,6 +404,7 @@ class OverlayBlock(QWidget):
             (self.next_motion_button.clicked, lambda: self.motion_requested.emit(True)),
             (self.previous_day_button.clicked, lambda: self.day_requested.emit(False)),
             (self.next_day_button.clicked, lambda: self.day_requested.emit(True)),
+            (self.latest_archive_button.clicked, self.latest_requested.emit),
             (self.progress_bar.position_changed, self.emit_position),
             (self.seek_line.position_changed, self.emit_position),
             (self.volume_button.clicked, self.mute_unmute),
@@ -505,6 +507,10 @@ class OverlayBlock(QWidget):
         self.title_bar.addStretch()
         for button in self._cell_size_buttons():
             self.title_bar.addWidget(button)
+        self.latest_archive_button = OverlayTextButton(
+            text=translate("Camera Archive", "Latest"), parent=self
+        )
+        self.title_bar.addWidget(self.latest_archive_button)
         self.title_bar.addWidget(self.parameters_button)
         self.title_bar.addWidget(self.exit_button)
 
@@ -558,6 +564,10 @@ class OverlayBlock(QWidget):
         for button, label in (
             (self.previous_day_button, translate("Camera Archive", "Previous Day")),
             (self.next_day_button, translate("Camera Archive", "Next Day")),
+            (
+                self.latest_archive_button,
+                translate("Camera Archive", "Jump to Latest Recording"),
+            ),
         ):
             button.setAccessibleName(label)
             button.setToolTip(label)
@@ -891,6 +901,7 @@ class OverlayBlock(QWidget):
     def set_day_navigation_available(self, available: bool):
         self.previous_day_button.is_available = available
         self.next_day_button.is_available = available
+        self.latest_archive_button.is_available = available
 
     @pyqtSlot(tuple)
     def set_seek_marks(self, marks):
@@ -1504,6 +1515,7 @@ class OverlayBlock(QWidget):
                 (self.previous_day_button, has_day_bar),
                 (self.archive_day_label, has_day_bar),
                 (self.next_day_button, has_day_bar),
+                (self.latest_archive_button, has_day_bar),
                 (
                     self.play_pause_button,
                     is_over_video
@@ -1632,6 +1644,7 @@ class OverlayBlock(QWidget):
             self._info_row(),
             (self.previous_day_button, self.archive_day_label, self.next_day_button),
             (self.previous_motion_button, self.next_motion_button),
+            (self.latest_archive_button,),
             (self.progress_bar,),
             (self.label_text,),
         ]
@@ -1647,6 +1660,7 @@ class OverlayBlock(QWidget):
             self.list_place_button,
             self.label_text,
             *cell_size,
+            self.latest_archive_button,
             self.parameters_button,
         )
 
@@ -1676,6 +1690,7 @@ class OverlayBlock(QWidget):
             self.list_place_button,
             self.label_text,
             *cell_size,
+            self.latest_archive_button,
             self.parameters_button,
             self.exit_button,
         )

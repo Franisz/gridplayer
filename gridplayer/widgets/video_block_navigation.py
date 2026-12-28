@@ -466,9 +466,16 @@ class NavigationControl(VideoBlockPart):
         if not length or length <= 0:
             return
 
-        self._block._ctx.lists.update_item(
-            self._block.video_params.list_id, item.key, duration_ms=int(length)
-        )
+        lists = self._block._ctx.lists
+        if self._block.archive.is_current_recording:
+            media = self._block.media_list
+            lists.put_archive_refresh(
+                media.with_fields({item.key: {"duration_ms": int(length)}})
+            )
+        else:
+            lists.update_item(
+                self._block.video_params.list_id, item.key, duration_ms=int(length)
+            )
 
     def learn_item_details(self, details: ItemDetails | None):
         """What the site said of the item as it was looked up to be played:

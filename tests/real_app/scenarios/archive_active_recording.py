@@ -5,6 +5,9 @@ from datetime import UTC, datetime, time, timedelta
 from shutil import copyfile
 from struct import pack
 
+from PyQt6.QtCore import Qt
+from PyQt6.QtTest import QTest
+
 from gridplayer.models.media_list import ListItem, MediaList
 from gridplayer.models.playlist import Playlist
 from gridplayer.models.video import Video
@@ -159,6 +162,28 @@ def scenario(d):
     if not d.wait_until(
         lambda: tile.list_item.duration_ms >= 12_000,
         "the timeline extends as the camera appends data",
+    ):
+        return
+    tile.loop.set_end_time(7_000)
+    latest = tile.overlay.latest_archive_button
+    QTest.mouseClick(latest, Qt.MouseButton.LeftButton, pos=latest.rect().center())
+    if not d.wait_until(
+        lambda: (
+            tile.is_playable
+            and tile.video_params.uri == active
+            and not tile.video_params.is_paused
+            and 10_400 <= tile.time <= 11_600
+        ),
+        "Latest starts playing the freshly appended footage",
+    ):
+        return
+    d.check(
+        "Latest clears the old loop when reopening the growing clip",
+        tile.video_params.loop_end is None,
+    )
+    tile.set_pause(True)
+    if not d.wait_until(
+        lambda: tile.video_params.is_paused, "pause after Latest starts playback"
     ):
         return
     seek(10)

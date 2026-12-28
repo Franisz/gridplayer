@@ -141,6 +141,7 @@ def mock_block_parts(block):
         setattr(block, name, Mock(spec=part))
 
     block.archive.wait_at_tail.return_value = False
+    block.archive.is_current_recording = False
     return block
 
 

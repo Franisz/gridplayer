@@ -32,6 +32,7 @@ from gridplayer.params.static import (
     VideoInitialState,
     VideoTransform,
 )
+from gridplayer.player.managers.lists import MediaListsRegistry
 from gridplayer.player.managers.playlist import PlaylistManager
 from gridplayer.playlist_settings import PlaylistSettings, grid_overrides_from_state
 from gridplayer.settings import Settings, _default_settings
@@ -1029,6 +1030,7 @@ class _NoBlocks(list):
 
 def _ctx_with_grid(live_grid, commands=None):
     return SimpleNamespace(
+        lists=MediaListsRegistry(),
         grid_state=live_grid,
         window_state=None,
         snapshots={},

@@ -119,6 +119,7 @@ class PlaylistManager(ManagerBase):
         self._ready_archive = None
 
     def init(self):
+        self._ctx.lists.archive_refreshed.connect(self._archive_list_refreshed)
         self._set_saved_playlist(None)
         self._title_timer.start()
 
@@ -581,16 +582,41 @@ class PlaylistManager(ManagerBase):
         lists = tuple(playlist.lists_as_saved())
 
         linked = {media_list.id for media_list in lists if media_list.is_linked}
-        videos = [
-            video.model_copy(update={"list_index": None})
-            if video.list_id in linked
-            else video
-            for video in playlist.videos or []
-        ]
+        archives = {
+            media_list.id: media_list for media_list in lists if media_list.archive_day
+        }
+        videos = []
+        for video in playlist.videos or ():
+            archive = archives.get(video.list_id)
+            if archive is not None and _plays_archive_item(video, archive):
+                # Playback moves through a camera's clips while the preset stays put.
+                video = video.model_copy(
+                    update={
+                        "uri": "",
+                        "list_index": None,
+                        "current_position": 0,
+                        "playback_state": None,
+                    }
+                )
+            elif video.list_id in linked:
+                video = video.model_copy(update={"list_index": None})
+            videos.append(video)
 
         rest = playlist.model_copy(update={"lists": None, "videos": videos}).dumps()
 
         return hash(rest), lists
+
+    def _archive_list_refreshed(self, previous, refreshed):
+        if self._saved_playlist_state is None:
+            return
+        rest, lists = self._saved_playlist_state
+        self._saved_playlist_state = (
+            rest,
+            tuple(
+                weakref.ref(refreshed) if _is_same_list(previous, saved) else saved
+                for saved in lists
+            ),
+        )
 
     def _save_playlist_via_dialog(self, playlist: Playlist) -> bool:
         if self._saved_playlist_path is not None:
@@ -796,6 +822,17 @@ def _is_same_state(one: tuple, other: tuple) -> bool:
         and len(lists) == len(other_lists)
         and all(_is_same_list(a, b) for a, b in zip(lists, other_lists, strict=True))
     )
+
+
+def _plays_archive_item(video, archive) -> bool:
+    index = video.list_index
+    if (
+        index is not None
+        and 0 <= index < len(archive.items)
+        and archive.items[index].uri == video.uri
+    ):
+        return True
+    return any(item.uri == video.uri for item in archive.items)
 
 
 def _held_lightly(state: tuple) -> tuple:

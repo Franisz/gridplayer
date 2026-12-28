@@ -61,6 +61,8 @@ class MediaListsRegistry(QObject):
 
     # the id of the list that changed
     changed = pyqtSignal(object)
+    # The old and new list, after background recording or duration discovery.
+    archive_refreshed = pyqtSignal(object, object)
 
     # another playlist's, or none, in place of those there were
     replaced = pyqtSignal()
@@ -152,6 +154,12 @@ class MediaListsRegistry(QObject):
         self._lists[media_list.id] = media_list
 
         self.changed.emit(media_list.id)
+
+    def put_archive_refresh(self, media_list: MediaList) -> None:
+        previous = self.get(media_list.id)
+        if previous is not None and previous is not media_list:
+            self.put(media_list)
+            self.archive_refreshed.emit(previous, media_list)
 
     def rename_item(self, list_id: UUID, key: int, title: str | None) -> None:
         """An item given a name by the viewer, or its own back for None:

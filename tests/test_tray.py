@@ -753,7 +753,7 @@ def _block(is_paused=False, track_id=0, audio=True, tracks=(0,)):
     block.is_video_initialized = True
     block.is_live = False
     block.time = 5000
-    block._is_video_stopped_in_tray = False
+    block._video_track_before_tray = None
     block.video_params = Video(uri=URI, is_paused=is_paused, video_track_id=track_id)
     block.video_tracks = dict.fromkeys(tracks)
     block.audio.tracks = {1: None} if audio else {}
@@ -816,6 +816,16 @@ class TestPictureOff:
         VideoBlock.set_video_decoding_stopped(block, False)
 
         block.video_driver.set_video_track.assert_called_with(2)
+
+    def test_driver_selected_track_returns_without_becoming_a_saved_selection(self):
+        block = _block(track_id=None, tracks=(2, 4))
+        block.video_driver.cur_video_track_id = 4
+        VideoBlock.set_video_decoding_stopped(block, True)
+        block.video_driver.cur_video_track_id = DISABLED_TRACK
+        VideoBlock.set_video_decoding_stopped(block, False)
+
+        block.video_driver.set_video_track.assert_called_with(4)
+        assert block.video_params.video_track_id is None
 
     def test_paused_meanwhile_shows_where_it_is(self):
         block = _block()
