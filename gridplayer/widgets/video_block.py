@@ -1805,6 +1805,9 @@ class VideoBlock(QWidget):
             self._loop_wrapped()
             return
 
+        if self.archive.wait_at_tail(new_time):
+            return
+
         # 100ms headspace for slow callbacks
         if self.time < self.loop_start - 100:
             self._seek_loop_start()
@@ -2011,6 +2014,8 @@ class VideoBlock(QWidget):
         end_action = self.video_params.end_action
 
         if self._hold_end_for_bookmarks():
+            return
+        if self.archive.wait_at_tail():
             return
 
         if self._step_at_end(end_action):
@@ -2498,7 +2503,7 @@ class VideoBlock(QWidget):
 
         self._open_checked_video()
 
-    def _open_checked_video(self):
+    def _open_checked_video(self, opened_uri=None):
         self._sync_cell_background()
         self._ensure_video_driver()
 
@@ -2534,7 +2539,7 @@ class VideoBlock(QWidget):
             self.status.show_resolving_link()
             self.url_resolver.resolve(str(self.video_params.uri), self._item_headers)
         else:
-            self._open(self.video_params.uri)
+            self._open(opened_uri or self.video_params.uri)
 
     def _link_read(self, link: Path | str):
         """The link in the .strm file the cell is on: resolved on, or, for

@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
 
 from gridplayer.utils.camera_archive import (
     archive_dates,
+    archive_list_day,
     day_intervals,
     motion_neighbors,
     playback_at,
@@ -230,25 +231,30 @@ class CameraArchiveDialog(QDialog):
         self.time.setEnabled(False)
         self.play.setEnabled(False)
 
-    def _show_clips(self, recordings):
+    def _show_clips(self, recordings, requested=None):
         self._recordings = recordings
         if not recordings:
             self.status.setText(
-                translate("Camera Archive", "No completed recordings on this date.")
+                translate("Camera Archive", "No recordings on this date.")
             )
             return
         self._recording_rows = {clip.path: row for row, clip in enumerate(recordings)}
-        self.clips.addItems(
-            [
-                f"{clip.start:%H:%M:%S} - {clip.end:%H:%M:%S}"
-                + ("  [M]" if clip.is_motion else "")
-                for clip in recordings
-            ]
-        )
+        with QSignalBlocker(self.clips):
+            self.clips.clear()
+            self.clips.addItems(
+                [
+                    f"{clip.start:%H:%M:%S} - {clip.end:%H:%M:%S}"
+                    + ("  [M]" if clip.is_motion else "")
+                    for clip in recordings
+                ]
+            )
         self.timeline.set_intervals(day_intervals(recordings, self.day.currentData()))
         self.timeline.setEnabled(True)
         self.time.setEnabled(True)
-        self._select_clip(0)
+        if requested is None:
+            self._select_clip(0)
+        else:
+            self._show_choice(requested, playback_at(recordings, requested))
 
     def _select_clip(self, row):
         if row >= 0:
@@ -324,6 +330,7 @@ class CameraArchiveDialog(QDialog):
             self._detach_block()
             self._block = block
             block.time_change.connect(self._show_playback_time)
+            block.list_place_change.connect(self._follow_recordings)
             block.closing.connect(self._detach_block)
         self._following = True
         self.play.setText(translate("Camera Archive", "Play from Time"))
@@ -331,10 +338,26 @@ class CameraArchiveDialog(QDialog):
     def _detach_block(self):
         if self._block is not None:
             self._block.time_change.disconnect(self._show_playback_time)
+            self._block.list_place_change.disconnect(self._follow_recordings)
             self._block.closing.disconnect(self._detach_block)
             self._block = None
         self._following = False
         self.play.setText(translate("Camera Archive", "Play in New Tile"))
+
+    def _follow_recordings(self, _place):
+        day = self.day.currentData()
+        media = self._block.media_list
+        folder = self._cameras.get(self.camera.currentText(), {}).get(day)
+        if media is None or folder is None:
+            return
+        archive = archive_list_day(media.items, media.archive_day)
+        if archive is None or archive[:2] != (folder.parent, day):
+            return
+        recordings = [clip for _, clip in archive[2]]
+        if recordings != self._recordings:
+            requested = datetime.combine(day, self.time.time().toPyTime())
+            self._show_clips(recordings, requested)
+            self._show_playback_time(self._block.time, 0)
 
     def _show_playback_time(self, position, _length):
         if (

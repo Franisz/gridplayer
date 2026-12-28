@@ -1,6 +1,6 @@
-from gridplayer.models.media_list import ListItem
 from gridplayer.models.playlist import Playlist
 from gridplayer.utils.camera_archive import (
+    archive_items,
     archive_list_day,
     latest_shared_recording_day,
     playback_at,
@@ -15,9 +15,7 @@ def open_latest_archive_day(playlist: Playlist) -> Playlist:
     cameras = {}
     for media in playlist.lists or ():
         if media.id in in_use and (
-            archive := archive_list_day(
-                (item.uri for item in media.items), media.archive_day
-            )
+            archive := archive_list_day(media.items, media.archive_day)
         ):
             cameras[media.id] = archive[:2]
 
@@ -34,9 +32,13 @@ def open_latest_archive_day(playlist: Playlist) -> Playlist:
         if media.id in cameras:
             camera, previous_day = cameras[media.id]
             clips = recordings[camera]
+            items = archive_items(clips, media.items)
             if day == previous_day:
+                existing = {item.key: item.uri for item in media.items}
                 same_day_indexes[media.id] = {
-                    clip.path: index for index, clip in enumerate(clips)
+                    existing[item.key]: (index, item.uri)
+                    for index, item in enumerate(items)
+                    if item.key in existing
                 }
             index, offset = playback_at(clips, requested)
             starts[media.id] = {
@@ -46,7 +48,6 @@ def open_latest_archive_day(playlist: Playlist) -> Playlist:
                 "loop_start": None,
                 "loop_end": None,
             }
-            existing = {item.uri: item for item in media.items}
             name = media.name
             old_suffix = f" · {previous_day}"
             if name.endswith(old_suffix):
@@ -55,10 +56,7 @@ def open_latest_archive_day(playlist: Playlist) -> Playlist:
                 update={
                     "name": name,
                     "archive_day": day,
-                    "items": tuple(
-                        existing.get(clip.path) or ListItem(uri=clip.path)
-                        for clip in clips
-                    ),
+                    "items": items,
                     "sort": None,
                     "is_reversed": False,
                 }
@@ -67,9 +65,10 @@ def open_latest_archive_day(playlist: Playlist) -> Playlist:
 
     videos = []
     for video in playlist.videos or ():
-        resume_index = same_day_indexes.get(video.list_id, {}).get(video.uri)
-        if resume_index is not None and "current_position" in video.model_fields_set:
-            video = video.model_copy(update={"list_index": resume_index})
+        resume = same_day_indexes.get(video.list_id, {}).get(video.uri)
+        if resume is not None and "current_position" in video.model_fields_set:
+            index, uri = resume
+            video = video.model_copy(update={"list_index": index, "uri": uri})
         elif video.list_id in starts:
             video = video.model_copy(update=starts[video.list_id])
         videos.append(video)

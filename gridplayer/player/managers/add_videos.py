@@ -23,7 +23,6 @@ from gridplayer.dialogs.add_urls import QAddURLsDialog
 from gridplayer.dialogs.camera_archive import CameraArchiveDialog
 from gridplayer.models.media_list import (
     ItemShape,
-    ListItem,
     MediaList,
     item_of_video,
     list_step_action,
@@ -48,6 +47,7 @@ from gridplayer.params.static import (
 from gridplayer.player.managers.base import ManagerBase
 from gridplayer.playlist_settings import PlaylistSettings
 from gridplayer.settings import Settings
+from gridplayer.utils.camera_archive import archive_items
 from gridplayer.utils.drop_zone import DropZone, adds_to_list
 from gridplayer.utils.files import extract_mime_uris
 from gridplayer.utils.folder_navigator import scan_rules
@@ -526,7 +526,7 @@ class AddVideosManager(ManagerBase):
             or tuple(item.uri for item in media_list.items)
             != tuple(clip.path for clip in recordings)
         ):
-            items = tuple(ListItem(uri=clip.path) for clip in recordings)
+            items = archive_items(recordings)
             media_list = self._ctx.lists.add(
                 MediaList(name=name, items=items, archive_day=day)
             )
@@ -542,7 +542,12 @@ class AddVideosManager(ManagerBase):
         else:
             if block.video_params.list_id != media_list.id:
                 block.navigation.take_list(media_list.id, index)
-            block.navigation.play_list_item(index, start_position=position)
+            if recordings[
+                index
+            ].path != block.video_params.uri or not block.archive.seek_past_snapshot(
+                position, keep_pause=False
+            ):
+                block.navigation.play_list_item(index, start_position=position)
 
         self._archive_video_id = block.video_params.id
         self._archive_list_id = media_list.id

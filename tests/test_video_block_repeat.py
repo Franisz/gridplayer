@@ -36,6 +36,7 @@ def _isolated_settings(tmp_path):
 
 def _block(mocker, **video_kwargs):
     block = mocker.Mock()
+    block.archive.wait_at_tail.return_value = False
     block.video_params = Video(uri="http://example.com/a.mp4", **video_kwargs)
     # no bookmarks being edited to hold the video where it is
     block.bookmarker.is_editing = False
@@ -541,6 +542,7 @@ def test_wrapped_stop_acts(mocker):
 
 def _playing_block(mocker, is_wrapped):
     block = mocker.Mock()
+    block.archive.wait_at_tail.return_value = False
     block.is_video_initialized = True
     block.is_live = False
     block.is_stopped = False

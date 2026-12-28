@@ -77,6 +77,7 @@ NEEDS_LIBMPV = {
 
 # the scenarios written for VLC that the MPV drivers are held to as well
 ALSO_ON_MPV = (
+    "archive_active_recording",
     "aspect_ratio",
     "click_events_off",
     "cookies",

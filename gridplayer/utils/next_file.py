@@ -85,6 +85,7 @@ class ScanRules:
     # through, a folder always gives every kind.
     kinds: FolderKinds = FolderKinds.SAME
     excluded_folders: frozenset[str] = frozenset()
+    extra_suffixes: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -344,7 +345,10 @@ def _folder_entries(
                         or entry.name.casefold() not in rules.excluded_folders
                     ):
                         subfolders.append(entry.name)
-                elif is_media_file_name(entry.name) and _is_file(entry):
+                elif (
+                    is_media_file_name(entry.name)
+                    or Path(entry.name).suffix.lower() in rules.extra_suffixes
+                ) and _is_file(entry):
                     files.append(entry.name)
     except OSError:
         return [], []

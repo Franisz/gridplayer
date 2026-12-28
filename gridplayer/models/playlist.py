@@ -656,10 +656,12 @@ def _video_on_its_list(video_args: dict, lists: dict) -> Video:
 
     uri = video_args.get("uri")
     media = lists.get(str(video_args.get("list_id")))
-    if media is not None and isinstance(uri, Path) and uri.suffix.lower() == ".dav":
-        archive = archive_list_day(
-            (item.uri for item in media.items), media.archive_day
-        )
+    if (
+        media is not None
+        and isinstance(uri, Path)
+        and uri.suffix.lower() in {".dav", ".dav_"}
+    ):
+        archive = archive_list_day(media.items, media.archive_day)
         if archive is not None and any(clip.path == uri for _, clip in archive[2]):
             # Archive playback checks whether the recording exists off the UI thread.
             return _video_from_unchecked_path(video_args, uri)

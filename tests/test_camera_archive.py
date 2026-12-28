@@ -1,5 +1,6 @@
 from datetime import date, datetime, time
 from os import SEEK_END
+from struct import pack
 from unittest.mock import call
 
 from gridplayer.models.media_list import ListItem, MediaList
@@ -13,6 +14,7 @@ from gridplayer.utils.archive_playlist import open_latest_archive_day
 from gridplayer.utils.camera_archive import (
     adjacent_recording_day,
     archive_dates,
+    archive_items,
     archive_list_day,
     day_intervals,
     motion_neighbors,
@@ -70,6 +72,37 @@ def test_archive_folder_round_trips_in_a_playlist():
     playlist = Playlist(videos=[], **playlist_kwargs_from_overrides(settings))
 
     assert overrides_from_playlist(Playlist.parse(playlist.dumps())) == settings
+
+
+def test_active_recording_uses_complete_frames_and_keeps_its_place_at_rollover(
+    tmp_path,
+):
+    day = date(2025, 12, 2)
+    folder = tmp_path / "Front" / day.isoformat() / "dav"
+    folder.mkdir(parents=True)
+    active = folder / "08.00.00-08.00.00[M].dav_"
+    completed = folder / "08.00.00-08.00.09[M].dav"
+
+    def frame(second):
+        stamp = (25 << 26) | (12 << 22) | (2 << 17) | (8 << 12) | second
+        return pack("<4sB3xIII4x4sI", b"DHAV", 0xFD, 0, 32, stamp, b"dhav", 32)
+
+    active.write_bytes(frame(0) + frame(4) + frame(8)[:-3])
+    recordings = recordings_for_day({day: folder.parent}, day)
+    assert len(recordings) == 1
+    assert recordings[0].is_active
+    assert recordings[0].duration_ms == 4_000
+    assert playback_at(recordings, datetime.combine(day, time(8, 0, 3))) == (0, 3_000)
+    assert playback_at(recordings, datetime.combine(day, time(8, 0, 5))) is None
+
+    items = archive_items(recordings)
+    assert archive_list_day(items, day)[2][0][1] == recordings[0]
+    completed.touch()
+    recordings = recordings_for_day({day: folder.parent}, day)
+    assert [clip.path for clip in recordings] == [completed]
+    finished = archive_items(recordings, items)
+    assert finished[0].uri == completed
+    assert finished[0].key == items[0].key
 
 
 def test_prefetch_reads_only_the_neighbor_edges(mocker):

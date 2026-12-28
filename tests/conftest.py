@@ -140,6 +140,7 @@ def mock_block_parts(block):
     for name, part in _block_parts().items():
         setattr(block, name, Mock(spec=part))
 
+    block.archive.wait_at_tail.return_value = False
     return block
 
 

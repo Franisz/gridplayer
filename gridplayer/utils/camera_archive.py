@@ -1,14 +1,18 @@
 import re
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from os import scandir
 from pathlib import Path
 
+from gridplayer.models.media_list import ListItem
+from gridplayer.utils.active_dav import active_dav_end
 from gridplayer.utils.next_file import ScanRules, scan_folder
 
 _TIMES = re.compile(r"^(\d{2}\.\d{2}\.\d{2})-(\d{2}\.\d{2}\.\d{2})(?=\[|$)")
-_ARCHIVE_SCAN = ScanRules(excluded_folders=frozenset({"jpg"}))
+_ARCHIVE_SCAN = ScanRules(
+    excluded_folders=frozenset({"jpg"}), extra_suffixes=frozenset({".dav_"})
+)
 DAY_SECONDS = 24 * 60 * 60
 DAY_MILLISECONDS = DAY_SECONDS * 1000
 
@@ -19,6 +23,50 @@ class Recording:
     start: datetime
     end: datetime
     is_motion: bool = False
+
+    @property
+    def is_active(self):
+        return self.path.suffix.lower() == ".dav_"
+
+    @property
+    def duration_ms(self):
+        return int((self.end - self.start) / timedelta(milliseconds=1))
+
+    @property
+    def segment(self):
+        return self.path.parent, self.start, self.is_motion
+
+
+def archive_items(recordings, existing=()):
+    by_path = {item.uri: item for item in existing}
+    active = {
+        clip.segment: item
+        for item in existing
+        if isinstance(item.uri, Path) and item.uri.suffix.lower() == ".dav_"
+        if (clip := _list_recording(item)) is not None and clip.is_active
+    }
+    items = []
+    for clip in recordings:
+        old = by_path.get(clip.path) or active.get(clip.segment)
+        if clip.is_active or (old is not None and old.uri != clip.path):
+            fields = {"uri": clip.path, "duration_ms": clip.duration_ms}
+            item = ListItem(**fields) if old is None else old.model_copy(update=fields)
+        else:
+            item = old or ListItem(uri=clip.path)
+        items.append(item)
+    return tuple(items)
+
+
+def finalized_recording(clip):
+    for path in clip.path.parent.glob(f"{clip.start:%H.%M.%S}-*"):
+        finished = _recording(path, clip.start.date())
+        if (
+            finished is not None
+            and not finished.is_active
+            and finished.segment == clip.segment
+        ):
+            return finished
+    return None
 
 
 def archive_dates(root: Path) -> dict[str, dict[date, Path]]:
@@ -102,13 +150,25 @@ def recordings_for_day(days: dict[date, Path], day: date) -> list[Recording]:
                 pass
         for path in scan.files:
             clip = _recording(path, recorded_day)
+            if clip is not None and clip.is_active:
+                end = active_dav_end(path, clip.start)
+                clip = None if end is None else replace(clip, end=end)
             if clip is not None and day_start < clip.end <= now:
                 recordings.append(clip)
-    return sorted(recordings, key=lambda clip: (clip.start, clip.path))
+    completed = {clip.segment for clip in recordings if not clip.is_active}
+    return sorted(
+        (
+            clip
+            for clip in recordings
+            if not clip.is_active or clip.segment not in completed
+        ),
+        key=lambda clip: (clip.start, clip.path),
+    )
 
 
 def _recording(path: Path, day: date) -> Recording | None:
-    match = _TIMES.match(path.stem) if path.suffix.lower() == ".dav" else None
+    suffix = path.suffix.lower()
+    match = _TIMES.match(path.stem) if suffix in {".dav", ".dav_"} else None
     if match is None:
         return None
     try:
@@ -118,7 +178,7 @@ def _recording(path: Path, day: date) -> Recording | None:
         )
     except ValueError:
         return None
-    if end == start:
+    if (end == start) != (suffix == ".dav_"):
         return None
     if end < start:
         if day == date.max:
@@ -129,8 +189,32 @@ def _recording(path: Path, day: date) -> Recording | None:
     )
 
 
+def _list_recording(item: ListItem | Path | str) -> Recording | None:
+    path = item.uri if isinstance(item, ListItem) else item
+    if not isinstance(path, Path):
+        return None
+    for folder in path.parents:
+        try:
+            day = date.fromisoformat(folder.name)
+        except ValueError:
+            continue
+        if folder.name == day.isoformat():
+            clip = _recording(path, day)
+            if clip is None or not clip.is_active:
+                return clip
+            if (
+                isinstance(item, ListItem)
+                and 0 < (item.duration_ms or 0) <= DAY_MILLISECONDS
+            ):
+                return replace(
+                    clip, end=clip.start + timedelta(milliseconds=item.duration_ms)
+                )
+            return None
+    return None
+
+
 def archive_list_day(
-    paths: Iterable[Path | str],
+    paths: Iterable[ListItem | Path | str],
     day: date | None = None,
 ) -> tuple[Path, date, list[tuple[int, Recording]]] | None:
     """Recognize a saved list for one camera and day without reading the NAS."""
@@ -138,21 +222,14 @@ def archive_list_day(
     indexed = []
     cameras = set()
     dates = set()
-    for index, path in enumerate(paths):
-        if not isinstance(path, Path) or path.suffix.lower() != ".dav":
-            return None
-        for folder in path.parents:
-            try:
-                recorded_day = date.fromisoformat(folder.name)
-            except ValueError:
-                continue
-            if folder.name == recorded_day.isoformat():
-                break
-        else:
-            return None
-        clip = _recording(path, recorded_day)
+    for index, item in enumerate(paths):
+        clip = _list_recording(item)
         if clip is None:
             return None
+        recorded_day = clip.start.date()
+        folder = next(
+            p for p in clip.path.parents if p.name == recorded_day.isoformat()
+        )
         cameras.add(folder.parent)
         dates.add(recorded_day)
         indexed.append((index, clip))
