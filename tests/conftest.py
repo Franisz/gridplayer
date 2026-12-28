@@ -4,7 +4,8 @@ from threading import Thread
 from types import MappingProxyType, SimpleNamespace
 
 import pytest
-from PyQt6.QtCore import QLocale
+from PyQt6.QtCore import QLocale, QPoint, QPointF, Qt
+from PyQt6.QtGui import QWheelEvent
 from PyQt6.QtWidgets import QApplication
 from requests.cookies import RequestsCookieJar
 
@@ -56,16 +57,23 @@ def _block_parts():
     from gridplayer.widgets.video_block_archive import ArchivePlayback
     from gridplayer.widgets.video_block_audio import AudioControl
     from gridplayer.widgets.video_block_bookmarker import Bookmarker
+    from gridplayer.widgets.video_block_buffering import BufferingControl
     from gridplayer.widgets.video_block_cell_size import CellSizeControl
     from gridplayer.widgets.video_block_chapters import ChapterControl
+    from gridplayer.widgets.video_block_hover import OverlayHover
     from gridplayer.widgets.video_block_loop import LoopControl
+    from gridplayer.widgets.video_block_marks import CellMarks
     from gridplayer.widgets.video_block_navigation import NavigationControl
+    from gridplayer.widgets.video_block_picture import PictureControl
     from gridplayer.widgets.video_block_recovery import RecoveryControl
     from gridplayer.widgets.video_block_screenshot import ScreenshotControl
+    from gridplayer.widgets.video_block_short_time import ShortTimeControl
     from gridplayer.widgets.video_block_sponsorblock import SponsorBlockControl
     from gridplayer.widgets.video_block_status import StatusControl
+    from gridplayer.widgets.video_block_still import StillControl
     from gridplayer.widgets.video_block_stream import StreamControl
     from gridplayer.widgets.video_block_subtitles import SubtitleControl
+    from gridplayer.widgets.video_block_sync import SyncControl
     from gridplayer.widgets.video_block_time_ahead import TimeAhead
     from gridplayer.widgets.video_block_view import ViewControl
 
@@ -73,19 +81,41 @@ def _block_parts():
         "archive": ArchivePlayback,
         "audio": AudioControl,
         "bookmarker": Bookmarker,
+        "buffering": BufferingControl,
         "cell_size": CellSizeControl,
         "chapters": ChapterControl,
+        "hover": OverlayHover,
         "loop": LoopControl,
+        "marks": CellMarks,
         "navigation": NavigationControl,
+        "picture": PictureControl,
         "recovery": RecoveryControl,
         "screenshot": ScreenshotControl,
         "sponsorblock": SponsorBlockControl,
         "status": StatusControl,
+        "short_time": ShortTimeControl,
+        "still": StillControl,
         "stream": StreamControl,
         "subtitles": SubtitleControl,
+        "sync": SyncControl,
         "time_ahead": TimeAhead,
         "view": ViewControl,
     }
+
+
+def menu_item_names() -> set[str]:
+    """Every action the menus offer, by name, submenus' too."""
+
+    from gridplayer.params.menu import SECTIONS
+
+    def items(menu):
+        for item in menu:
+            if isinstance(item, tuple):
+                yield from items(item)
+            else:
+                yield item
+
+    return {name for section in SECTIONS.values() for name in items(section)}
 
 
 def is_block_command(command: str) -> bool:
@@ -128,6 +158,35 @@ class FakeSettings:
 
     def sync_get(self, key):
         return self._values[key]
+
+
+class AtOnce:
+    """OffThread, done at once rather than on a thread: patched in as the
+    class. What it was asked to run with is in ran."""
+
+    def __init__(self, parent=None):
+        self.done = _Signal()
+        self.ran = []
+
+    def run(self, what, function, *args):
+        self.ran.append(args)
+        try:
+            result, error = function(*args), None
+        except Exception as e:
+            result, error = None, e
+        self.done.emit(what, result, error)
+
+
+class _Signal:
+    def __init__(self):
+        self._slots = []
+
+    def connect(self, slot):
+        self._slots.append(slot)
+
+    def emit(self, *args):
+        for slot in self._slots:
+            slot(*args)
 
 
 class FakeStreamlinkSession:
@@ -223,6 +282,20 @@ def _no_real_network_settings(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_real_ytdlp_downloads(tmp_path, monkeypatch):
+    """And away from the yt-dlp the user had GridPlayer download: the
+    Settings dialog and the Checkup ask which one is in use."""
+
+    from gridplayer.utils import ytdlp_update
+
+    root = tmp_path / "yt-dlp"
+
+    monkeypatch.setattr(ytdlp_update, "root_dir", lambda: root)
+
+    return root
+
+
+@pytest.fixture(autouse=True)
 def _no_real_cache(tmp_path, monkeypatch):
     """And away from the cache the user has: the Settings dialog measures
     it as it opens, and its Clear button empties it."""
@@ -293,3 +366,23 @@ def local_login(_no_real_cookies, monkeypatch):
     )
 
     return values
+
+
+def wheel_over(widget, turn: int, pos: QPointF | None = None) -> QWheelEvent:
+    """The wheel turned over a widget, in its middle or at pos, as Qt gives
+    it: its filters first. The event, to see whether it was taken."""
+
+    if pos is None:
+        pos = QPointF(widget.rect().center())
+    wheel = QWheelEvent(
+        pos,
+        QPointF(widget.mapToGlobal(pos)),
+        QPoint(),
+        QPoint(0, turn),
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.NoScrollPhase,
+        False,
+    )
+    QApplication.sendEvent(widget, wheel)
+    return wheel

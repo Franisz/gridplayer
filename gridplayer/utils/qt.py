@@ -1,6 +1,6 @@
 from abc import ABCMeta
 
-from PyQt6.QtCore import QCoreApplication, QLocale, QObject, Qt
+from PyQt6.QtCore import QCoreApplication, QLocale, QObject, Qt, QTimer
 from PyQt6.QtGui import QGuiApplication, QScreen
 from PyQt6.QtWidgets import QApplication, QWidget
 
@@ -8,6 +8,9 @@ from PyQt6.QtWidgets import QApplication, QWidget
 MIN_REFRESH_HZ = 30
 # see paint_interval_s: 120 swaps a second at 120 Hz with it, 105 without
 PAINT_SLACK_S = 0.001
+
+# how long something to show waits for a dialog in the way to be closed
+BUSY_RETRY_MS = 5000
 
 QT_LOG_IGNORED = ("requestActivate() called for",)
 
@@ -34,6 +37,17 @@ class QABC(type(QObject), ABCMeta):
 
 def is_modal_open():
     return bool(QApplication.activeModalWidget() or QApplication.activePopupWidget())
+
+
+def when_no_modal(show) -> None:
+    """show() now, or once no dialog or popup is in the way: a notice
+    nobody asked for doesn't come up over one."""
+
+    if is_modal_open():
+        QTimer.singleShot(BUSY_RETRY_MS, lambda: when_no_modal(show))
+        return
+
+    show()
 
 
 def detach_modal_dialog(dialog: QWidget):
@@ -103,16 +117,25 @@ def bold(widget: QWidget) -> None:
     widget.setFont(font)
 
 
-def topmost(widgets) -> QWidget | None:
-    """Of these widgets, all of one parent, the one in front of the
-    others: the last of its parent's children, which raise_() puts last."""
+def stacking_order(widgets) -> list[QWidget]:
+    """These widgets, all of one parent, back to front: in the order of
+    their parent's children, which raise_() puts last."""
 
     widgets = list(widgets)
-    if len(widgets) < 2:
-        return widgets[0] if widgets else None
+    parent = widgets[0].parent() if widgets else None
+    if parent is None:
+        return widgets
 
-    order = {id(child): at for at, child in enumerate(widgets[0].parent().children())}
-    return max(widgets, key=lambda widget: order.get(id(widget), -1))
+    order = {id(child): at for at, child in enumerate(parent.children())}
+    return sorted(widgets, key=lambda widget: order.get(id(widget), -1))
+
+
+def topmost(widgets) -> QWidget | None:
+    """Of these widgets, all of one parent, the one in front of the
+    others."""
+
+    widgets = stacking_order(widgets)
+    return widgets[-1] if widgets else None
 
 
 def refresh_interval_s(screen: QScreen | None) -> float:

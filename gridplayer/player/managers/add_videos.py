@@ -32,6 +32,7 @@ from gridplayer.models.video import Video
 from gridplayer.models.video_uri import URL_ALLOWED_SCHEMES
 from gridplayer.params.extensions import (
     SUPPORTED_AUDIO_EXT,
+    SUPPORTED_IMAGE_EXT,
     SUPPORTED_MEDIA_EXT,
     SUPPORTED_STRM_EXT,
     SUPPORTED_VIDEO_EXT,
@@ -1095,10 +1096,7 @@ class AddVideosManager(ManagerBase):
         is_added, is_warned_again = ManyCellsDialog.ask(cells, self.parent())
 
         if is_added and not is_warned_again:
-            Settings().set("playlist/warn_many_cells", False)
-
-            if PlaylistSettings().is_overridden("playlist/warn_many_cells"):
-                PlaylistSettings().set("playlist/warn_many_cells", False)
+            PlaylistSettings().set_from_now_on("playlist/warn_many_cells", False)
 
         return is_added
 
@@ -1515,9 +1513,14 @@ def _list_icon(group: ListInput) -> str:
 def media_name_filters() -> list[str]:
     ext_types = [
         {
-            #: a kind of file in the open window: videos, audio and playlists
+            #: a kind of file in the open window: videos, audio, pictures and playlists
             "name": translate("Dialog - Add Files", "Media", "File formats"),
-            "extensions": SUPPORTED_MEDIA_EXT | LIST_FILE_EXT | SUPPORTED_STRM_EXT,
+            "extensions": (
+                SUPPORTED_MEDIA_EXT
+                | SUPPORTED_IMAGE_EXT
+                | LIST_FILE_EXT
+                | SUPPORTED_STRM_EXT
+            ),
         },
         {
             "name": translate("Dialog - Add Files", "Video", "File formats"),
@@ -1526,6 +1529,10 @@ def media_name_filters() -> list[str]:
         {
             "name": translate("Dialog - Add Files", "Audio", "File formats"),
             "extensions": SUPPORTED_AUDIO_EXT,
+        },
+        {
+            "name": translate("Dialog - Add Files", "Pictures", "File formats"),
+            "extensions": SUPPORTED_IMAGE_EXT,
         },
         {
             #: a kind of file in the open window: playlist files

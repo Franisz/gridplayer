@@ -60,6 +60,14 @@
       <translation>翻译</translation>
     </message>
     <message>
+      <source>{VERSION}, downloaded by GridPlayer</source>
+      <extracomment>VERSION is yt-dlp's, as &quot;2026.12.20&quot;</extracomment>
+      <translation type="unfinished">{VERSION}，由 GridPlayer 下载</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90405</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Licensed under</source>
       <translation>许可证: </translation>
     </message>
@@ -401,6 +409,79 @@
       <extra-gp-crowdin>63467</extra-gp-crowdin>
     </message>
     <message>
+      <source>Parameters</source>
+      <extracomment>menu item: opens the window with the video's settings</extracomment>
+      <translation type="unfinished">参数</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83249</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Brighter</source>
+      <extracomment>menu item: the video's picture made a step brighter</extracomment>
+      <translation type="unfinished">调亮</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83251</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Brightness Up</source>
+      <translation type="unfinished">提高亮度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83255</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Darker</source>
+      <extracomment>menu item: the video's picture made a step darker</extracomment>
+      <translation type="unfinished">调暗</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83253</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Brightness Down</source>
+      <translation type="unfinished">降低亮度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83257</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>More Contrast</source>
+      <translation type="unfinished">增加对比度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83261</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Contrast Up</source>
+      <translation type="unfinished">提高对比度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83259</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Less Contrast</source>
+      <translation type="unfinished">减少对比度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83263</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Contrast Down</source>
+      <translation type="unfinished">降低对比度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83265</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset Picture</source>
+      <translation type="unfinished">重置画面</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83267</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Take Screenshot</source>
       <translation type="unfinished">截图</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
@@ -421,6 +502,124 @@
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>63471</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Offset</source>
+      <translation type="unfinished">偏移</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90411</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Set Sync Offset</source>
+      <translation type="unfinished">设置同步偏移</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90409</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>+1 Frame</source>
+      <extracomment>in the Sync Offset menu: the video a frame on, the others staying</extracomment>
+      <translation type="unfinished">+1 帧</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90407</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync Offset +1 Frame</source>
+      <translation type="unfinished">同步偏移 +1 帧</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90417</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>-1 Frame</source>
+      <extracomment>in the Sync Offset menu: the video a frame back, the others staying</extracomment>
+      <translation type="unfinished">-1 帧</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90413</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync Offset -1 Frame</source>
+      <translation type="unfinished">同步偏移 -1 帧</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90415</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>+0.1 s</source>
+      <extracomment>in the Sync Offset menu; &quot;s&quot; is short for seconds</extracomment>
+      <translation type="unfinished">+0.1 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90419</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync Offset +0.1 s</source>
+      <translation type="unfinished">同步偏移 +0.1 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90423</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>-0.1 s</source>
+      <extracomment>in the Sync Offset menu; &quot;s&quot; is short for seconds</extracomment>
+      <translation type="unfinished">-0.1 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90421</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync Offset -0.1 s</source>
+      <translation type="unfinished">同步偏移 -0.1 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90425</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>+1 s</source>
+      <extracomment>in the Sync Offset menu; &quot;s&quot; is short for seconds</extracomment>
+      <translation type="unfinished">+1 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90427</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync Offset +1 s</source>
+      <translation type="unfinished">同步偏移 +1 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90429</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>-1 s</source>
+      <extracomment>in the Sync Offset menu; &quot;s&quot; is short for seconds</extracomment>
+      <translation type="unfinished">-1 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90431</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync Offset -1 s</source>
+      <translation type="unfinished">同步偏移 -1 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90433</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset</source>
+      <translation type="unfinished">复位</translation>
+      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
+      <extra-gp-crowdin>63483</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset Sync Offset</source>
+      <translation type="unfinished">重置同步偏移</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90435</extra-gp-crowdin>
     </message>
     <message>
       <source>Stream Quality</source>
@@ -471,18 +670,25 @@
       <extra-gp-crowdin>63479</extra-gp-crowdin>
     </message>
     <message>
-      <source>Reset</source>
-      <translation type="unfinished">复位</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>63483</extra-gp-crowdin>
-    </message>
-    <message>
       <source>Subtitle Track</source>
       <translation type="unfinished">字幕轨道</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>63485</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Night Mode</source>
+      <translation type="unfinished">夜间模式</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83269</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Custom Equalizer</source>
+      <translation type="unfinished">自定义均衡器</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83271</extra-gp-crowdin>
     </message>
     <message>
       <source>Copy File Name</source>
@@ -504,6 +710,13 @@
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>63491</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Delete File</source>
+      <translation type="unfinished">删除文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83273</extra-gp-crowdin>
     </message>
     <message>
       <source>Copy URL</source>
@@ -529,6 +742,14 @@
     <message>
       <source>Rename</source>
       <translation>视频重命名</translation>
+    </message>
+    <message>
+      <source>Duplicate</source>
+      <extracomment>a verb: the video again, in a new cell</extracomment>
+      <translation type="unfinished">创建副本</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83275</extra-gp-crowdin>
     </message>
     <message>
       <source>Reload</source>
@@ -1115,6 +1336,14 @@
       <translation>旋转视频</translation>
     </message>
     <message>
+      <source>Picture</source>
+      <extracomment>submenu: the video's brightness, contrast and the rest</extracomment>
+      <translation type="unfinished">画面</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83277</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Deinterlace</source>
       <translation type="unfinished">去隔行</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
@@ -1169,6 +1398,13 @@
       <translation>同步其他</translation>
     </message>
     <message>
+      <source>Sync Offset</source>
+      <translation type="unfinished">同步偏移</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90439</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Percent</source>
       <translation>百分比</translation>
     </message>
@@ -1194,6 +1430,27 @@
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>63647</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Maximum Volume</source>
+      <translation type="unfinished">最大音量</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83279</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Even Out Volume</source>
+      <translation type="unfinished">音量均衡</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83281</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Equalizer</source>
+      <translation type="unfinished">均衡器</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83283</extra-gp-crowdin>
     </message>
     <message>
       <source>Subtitles</source>
@@ -1251,14 +1508,6 @@
       <translation>禁用视频</translation>
     </message>
     <message>
-      <source>{} (not connected)</source>
-      <extracomment>an audio device picked but not plugged in; {} is its name</extracomment>
-      <translation type="unfinished">{}（未连接）</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>63659</extra-gp-crowdin>
-    </message>
-    <message>
       <source>Add External Audio...</source>
       <translation type="unfinished">添加外部音频...</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
@@ -1280,6 +1529,13 @@
       <extra-gp-crowdin>63665</extra-gp-crowdin>
     </message>
     <message>
+      <source>Auto-Translated...</source>
+      <translation type="unfinished">自动翻译...</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83285</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Add External Subtitles...</source>
       <translation type="unfinished">添加外部字幕...</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
@@ -1299,13 +1555,6 @@
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>63671</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>System Default</source>
-      <translation type="unfinished">系统默认</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>63673</extra-gp-crowdin>
     </message>
     <message>
       <source>Languages</source>
@@ -2177,20 +2426,44 @@ One per video: every video gets its own cell, even inside folders and playlists.
     </message>
   </context>
   <context>
-    <name>Aspect Ratio</name>
+    <name>Ask Before Auto-Arranging</name>
     <message>
-      <source>The list's</source>
-      <translation type="unfinished">使用列表设置</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>63871</extra-gp-crowdin>
+      <source>Ask Before Auto-Arranging</source>
+      <translation type="unfinished">自动排列前询问</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83287</extra-gp-crowdin>
     </message>
+    <message>
+      <source>Ask before auto-arranging</source>
+      <translation type="unfinished">自动排列前询问</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83289</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Ask before arranging all tiles when new videos, or the tiles Make Room moves, don't fit.</source>
+      <translation type="unfinished">当新视频或“腾出空间”移动的视频块放不下时，先询问再重新排列所有视频块。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83291</extra-gp-crowdin>
+    </message>
+  </context>
+  <context>
+    <name>Aspect Ratio</name>
     <message>
       <source>Default</source>
       <translation type="unfinished">默认</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>63875</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The list's</source>
+      <translation type="unfinished">使用列表设置</translation>
+      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
+      <extra-gp-crowdin>63871</extra-gp-crowdin>
     </message>
     <message>
       <source>{RATIO} (list)</source>
@@ -2279,13 +2552,6 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>63885</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Preferred</source>
-      <translation type="unfinished">首选</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>63887</extra-gp-crowdin>
     </message>
   </context>
   <context>
@@ -2463,6 +2729,13 @@ One per video: every video gets its own cell, even inside folders and playlists.
   <context>
     <name>Crop</name>
     <message>
+      <source>Off</source>
+      <translation type="unfinished">关闭</translation>
+      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
+      <extra-gp-crowdin>63931</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Custom…</source>
       <translation type="unfinished">自定义…</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
@@ -2475,13 +2748,6 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>63927</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Off</source>
-      <translation type="unfinished">关闭</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>63931</extra-gp-crowdin>
     </message>
     <message>
       <source>Margins</source>
@@ -2604,6 +2870,107 @@ One per video: every video gets its own cell, even inside folders and playlists.
     </message>
   </context>
   <context>
+    <name>Delete File</name>
+    <message>
+      <source>Delete File</source>
+      <translation type="unfinished">删除文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83293</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The file isn't there.</source>
+      <translation type="unfinished">文件不存在。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83295</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Delete {NAME} permanently?</source>
+      <extracomment>NAME is the file's name, as &quot;film.mp4&quot;</extracomment>
+      <translation type="unfinished">永久删除 {NAME}？</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83297</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Delete Permanently</source>
+      <translation type="unfinished">永久删除</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83299</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Delete {NAME}?</source>
+      <extracomment>NAME is the file's name, as &quot;film.mp4&quot;</extracomment>
+      <translation type="unfinished">删除 {NAME}？</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83301</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation type="unfinished">删除</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83303</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Delete it permanently? This can't be undone.</source>
+      <translation type="unfinished">要永久删除吗？此操作无法撤销。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83305</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Couldn't delete {NAME}</source>
+      <extracomment>NAME is the file's name, as &quot;film.mp4&quot;</extracomment>
+      <translation type="unfinished">无法删除 {NAME}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83307</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>This can't be undone.</source>
+      <translation type="unfinished">此操作无法撤销。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83309</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>It goes to the Recycle Bin.</source>
+      <extracomment>Windows only</extracomment>
+      <translation type="unfinished">文件将移至回收站。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83311</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>It goes to the Trash.</source>
+      <extracomment>macOS and Linux only</extracomment>
+      <translation type="unfinished">文件将移至废纸篓。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83313</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Couldn't move {NAME} to the Recycle Bin</source>
+      <extracomment>Windows only; NAME is the file's name, as &quot;film.mp4&quot;</extracomment>
+      <translation type="unfinished">无法将 {NAME} 移至回收站</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83315</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Couldn't move {NAME} to the Trash</source>
+      <extracomment>macOS and Linux only; NAME is the file's name, as &quot;film.mp4&quot;</extracomment>
+      <translation type="unfinished">无法将 {NAME} 移至废纸篓</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83317</extra-gp-crowdin>
+    </message>
+  </context>
+  <context>
     <name>Dialog</name>
     <message>
       <source>Copy</source>
@@ -2631,7 +2998,7 @@ One per video: every video gets its own cell, even inside folders and playlists.
     <message>
       <source>Media</source>
       <comment>File formats</comment>
-      <extracomment>a kind of file in the open window: videos, audio and playlists</extracomment>
+      <extracomment>a kind of file in the open window: videos, audio, pictures and playlists</extracomment>
       <translation>媒体</translation>
     </message>
     <message>
@@ -2643,6 +3010,14 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <source>Audio</source>
       <comment>File formats</comment>
       <translation>音频</translation>
+    </message>
+    <message>
+      <source>Pictures</source>
+      <comment>File formats</comment>
+      <translation type="unfinished">图片</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90437</extra-gp-crowdin>
     </message>
     <message>
       <source>Playlists</source>
@@ -2757,6 +3132,30 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>63981</extra-gp-crowdin>
+    </message>
+  </context>
+  <context>
+    <name>Dialog - Auto-translated subtitles</name>
+    <message>
+      <source>Auto-Translated Subtitles</source>
+      <translation type="unfinished">自动翻译字幕</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83319</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation type="unfinished">搜索</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83321</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Machine translated from the automatic captions. Some sites only give them to signed-in users.</source>
+      <translation type="unfinished">由自动字幕机器翻译而来。部分网站仅向已登录用户提供。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83323</extra-gp-crowdin>
     </message>
   </context>
   <context>
@@ -3108,6 +3507,13 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>64077</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Don't ask again</source>
+      <translation type="unfinished">不再询问</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83325</extra-gp-crowdin>
     </message>
     <message>
       <source>No room for the tiles it covers.</source>
@@ -5311,80 +5717,6 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>64653</extra-gp-crowdin>
     </message>
-    <message>
-      <source>Video</source>
-      <translation type="unfinished">视频</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>64651</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Cropped</source>
-      <extracomment>the size after cropping, as &quot;Video: 1920x1080 | Cropped: 1280x720&quot;</extracomment>
-      <translation type="unfinished">裁剪后</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>64655</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>{}% of the original frame retained</source>
-      <translation type="unfinished">保留原画面的 {}%</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>64657</extra-gp-crowdin>
-    </message>
-  </context>
-  <context>
-    <name>Dialog - Set Position</name>
-    <message>
-      <source>Set Position</source>
-      <translation type="unfinished">设置位置</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>64659</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Alignment</source>
-      <translation type="unfinished">对齐方式</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>64661</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Offset (px)</source>
-      <translation type="unfinished">偏移量 (px)</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>64663</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Horizontal</source>
-      <translation type="unfinished">水平</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>64665</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Vertical</source>
-      <translation type="unfinished">垂直</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>64667</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Allow moving past the edges</source>
-      <translation type="unfinished">允许移出边界</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>64669</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Reset</source>
-      <translation type="unfinished">复位</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>64671</extra-gp-crowdin>
-    </message>
   </context>
   <context>
     <name>Dialog - Set audio delay</name>
@@ -5570,6 +5902,24 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>64713</extra-gp-crowdin>
+    </message>
+  </context>
+  <context>
+    <name>Dialog - Set sync offset</name>
+    <message>
+      <source>Set sync offset</source>
+      <comment>Header</comment>
+      <translation type="unfinished">设置同步偏移</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90441</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>+ = things happen later in this video</source>
+      <translation type="unfinished">+ = 此视频中的内容较晚出现</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90443</extra-gp-crowdin>
     </message>
   </context>
   <context>
@@ -5891,6 +6241,158 @@ One per video: every video gets its own cell, even inside folders and playlists.
     </message>
   </context>
   <context>
+    <name>Equalizer</name>
+    <message>
+      <source>Off</source>
+      <extracomment>the equalizer turned off</extracomment>
+      <translation type="unfinished">关</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83327</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Flat</source>
+      <translation type="unfinished">平坦</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83329</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Classical</source>
+      <translation type="unfinished">古典</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83331</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Club</source>
+      <translation type="unfinished">俱乐部</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83333</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Dance</source>
+      <translation type="unfinished">舞曲</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83335</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Full bass</source>
+      <translation type="unfinished">全低音</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83337</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Full bass and treble</source>
+      <translation type="unfinished">全低音和高音</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83339</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Full treble</source>
+      <translation type="unfinished">全高音</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83341</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Headphones</source>
+      <translation type="unfinished">耳机</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83343</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Large hall</source>
+      <translation type="unfinished">大厅</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83345</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Live</source>
+      <translation type="unfinished">现场</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83349</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Party</source>
+      <translation type="unfinished">派对</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83347</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pop</source>
+      <translation type="unfinished">流行</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83351</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reggae</source>
+      <translation type="unfinished">雷鬼</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83353</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Rock</source>
+      <translation type="unfinished">摇滚</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83355</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Ska</source>
+      <translation type="unfinished">斯卡</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83357</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Soft</source>
+      <translation type="unfinished">柔和</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83359</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Soft rock</source>
+      <translation type="unfinished">软摇滚</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83361</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Techno</source>
+      <translation type="unfinished">电子</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83363</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Custom</source>
+      <extracomment>the equalizer's bands as the viewer set them, no preset's</extracomment>
+      <translation type="unfinished">自定义</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83365</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Custom…</source>
+      <translation type="unfinished">自定义…</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83367</extra-gp-crowdin>
+    </message>
+  </context>
+  <context>
     <name>Error</name>
     <message>
       <source>VLC or MPV is needed</source>
@@ -6127,6 +6629,33 @@ One per video: every video gets its own cell, even inside folders and playlists.
     </message>
   </context>
   <context>
+    <name>Even Out Volume</name>
+    <message>
+      <source>Off</source>
+      <extracomment>the effect turned off</extracomment>
+      <translation type="unfinished">关</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83369</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Light</source>
+      <extracomment>how much the volume is evened out: a little</extracomment>
+      <translation type="unfinished">轻度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83373</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Strong</source>
+      <extracomment>how much the volume is evened out: a lot</extracomment>
+      <translation type="unfinished">强</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83371</extra-gp-crowdin>
+    </message>
+  </context>
+  <context>
     <name>ExceptionDialog</name>
     <message>
       <source>Unhandled Exception</source>
@@ -6201,6 +6730,13 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>64861</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>No other files to play here</source>
+      <translation type="unfinished">此处没有其他可播放的文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90445</extra-gp-crowdin>
     </message>
   </context>
   <context>
@@ -7339,6 +7875,30 @@ One per video: every video gets its own cell, even inside folders and playlists.
     </message>
   </context>
   <context>
+    <name>Maximum Volume</name>
+    <message>
+      <source>100%</source>
+      <translation type="unfinished">100%</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83375</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>150%</source>
+      <translation type="unfinished">150%</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83379</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>200%</source>
+      <translation type="unfinished">200%</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83377</extra-gp-crowdin>
+    </message>
+  </context>
+  <context>
     <name>Media Keys</name>
     <message>
       <source>Videos: {}</source>
@@ -7879,6 +8439,163 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>65305</extra-gp-crowdin>
     </message>
+    <message>
+      <source>Live</source>
+      <extracomment>tag on a cell: the video is a live stream</extracomment>
+      <translation type="unfinished">直播</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90447</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Zoom {FACTOR}</source>
+      <extracomment>tag on a cell: its picture zoomed, FACTOR as &quot;2x&quot;</extracomment>
+      <translation type="unfinished">缩放 {FACTOR}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90449</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Loop</source>
+      <extracomment>tag on a cell: it plays a part of the video over and over</extracomment>
+      <translation type="unfinished">循环</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90451</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>+{COUNT}</source>
+      <extracomment>on a cell's tag: how many more there are than are shown</extracomment>
+      <translation type="unfinished">+{COUNT}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90453</extra-gp-crowdin>
+    </message>
+  </context>
+  <context>
+    <name>Picture Scaling</name>
+    <message>
+      <source>Picture Scaling</source>
+      <translation type="unfinished">图片缩放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90455</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Smooth</source>
+      <translation type="unfinished">平滑</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90457</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pixelated</source>
+      <translation type="unfinished">像素化</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90459</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Picture scaling</source>
+      <translation type="unfinished">图片缩放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90461</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>How a picture is drawn bigger than it is. Pixelated keeps hard edges, for pixel art and screenshots.</source>
+      <translation type="unfinished">图片放大显示的方式。像素化会保留锐利的边缘，适合像素画和截图。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90463</extra-gp-crowdin>
+    </message>
+  </context>
+  <context>
+    <name>Play From Folder</name>
+    <message>
+      <source>Videos</source>
+      <translation type="unfinished">视频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90465</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Music</source>
+      <translation type="unfinished">音乐</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90467</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pictures</source>
+      <translation type="unfinished">图片</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90469</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Same Kind</source>
+      <translation type="unfinished">同类型</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90471</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Everything</source>
+      <translation type="unfinished">全部</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90473</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Play From Folder</source>
+      <translation type="unfinished">从文件夹播放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90475</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Same kind</source>
+      <translation type="unfinished">同类型</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90477</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Videos and music</source>
+      <translation type="unfinished">视频和音乐</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90479</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Videos and pictures</source>
+      <translation type="unfinished">视频和图片</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90481</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Music and pictures</source>
+      <translation type="unfinished">音乐和图片</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90483</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Play from folder</source>
+      <translation type="unfinished">从文件夹播放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90485</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Which files next, previous and random files come from, and which files an added folder brings. Same kind: videos after a video, songs after a song, pictures after a picture. An added folder brings every kind.</source>
+      <translation type="unfinished">下一个、上一个和随机文件从哪些文件中选取，以及添加文件夹时会带入哪些文件。同类型：视频之后是视频，歌曲之后是歌曲，图片之后是图片。添加的文件夹会带入所有类型。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90487</extra-gp-crowdin>
+    </message>
   </context>
   <context>
     <name>Playlist Settings</name>
@@ -7918,6 +8635,13 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65313</extra-gp-crowdin>
     </message>
     <message>
+      <source>Hide overlay after timeout</source>
+      <translation type="unfinished">超时后隐藏叠加层</translation>
+      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
+      <extra-gp-crowdin>65325</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Pause background videos on single mode</source>
       <translation type="unfinished">单一模式下暂停后台视频</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
@@ -7932,11 +8656,11 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65319</extra-gp-crowdin>
     </message>
     <message>
-      <source>Show overlay border for active video</source>
-      <translation type="unfinished">显示当前视频的叠加层边框</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65321</extra-gp-crowdin>
+      <source>Border on active video</source>
+      <translation type="unfinished">当前视频显示边框</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90489</extra-gp-crowdin>
     </message>
     <message>
       <source>Show grid lines on hover</source>
@@ -7946,11 +8670,11 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65323</extra-gp-crowdin>
     </message>
     <message>
-      <source>Hide overlay after timeout</source>
-      <translation type="unfinished">超时后隐藏叠加层</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65325</extra-gp-crowdin>
+      <source>Overlay</source>
+      <translation type="unfinished">叠加层</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90491</extra-gp-crowdin>
     </message>
     <message>
       <source>Strip Mode</source>
@@ -8114,13 +8838,6 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65371</extra-gp-crowdin>
     </message>
     <message>
-      <source>Disable overlay</source>
-      <translation type="unfinished">禁用叠加层</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65373</extra-gp-crowdin>
-    </message>
-    <message>
       <source>Shuffle on load</source>
       <translation type="unfinished">加载时随机排列</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
@@ -8282,6 +8999,13 @@ One per video: every video gets its own cell, even inside folders and playlists.
   </context>
   <context>
     <name>SettingsDialog</name>
+    <message>
+      <source>Cookies</source>
+      <translation type="unfinished">cookies</translation>
+      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
+      <extra-gp-crowdin>65597</extra-gp-crowdin>
+    </message>
     <message>
       <source>Reset</source>
       <translation type="unfinished">复位</translation>
@@ -8600,6 +9324,35 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65497</extra-gp-crowdin>
     </message>
     <message>
+      <source>Checking...</source>
+      <extracomment>on the Check Now button while it asks</extracomment>
+      <translation type="unfinished">正在检查...</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90493</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Check Now</source>
+      <translation type="unfinished">立即检查</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90495</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Couldn't reset yt-dlp</source>
+      <translation type="unfinished">无法重置 yt-dlp</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90497</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Restart GridPlayer to use the bundled yt-dlp.</source>
+      <translation type="unfinished">重启 GridPlayer 以使用内置的 yt-dlp。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90499</extra-gp-crowdin>
+    </message>
+    <message>
       <source>&lt;table cellspacing='0' cellpadding='4'&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;b&gt;Frames go&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;b&gt;CPU&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;b&gt;VRAM&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;b&gt;Resizing&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Copy&lt;/b&gt;&lt;/td&gt;&lt;td&gt;OpenGL &amp;rarr; RAM &amp;rarr; GridPlayer&lt;/td&gt;&lt;td&gt;more&lt;/td&gt;&lt;td&gt;high&lt;/td&gt;&lt;td&gt;smooth&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Shared&lt;/b&gt;&lt;/td&gt;&lt;td&gt;OpenGL &amp;rarr; GridPlayer&lt;/td&gt;&lt;td&gt;depends on GPU&lt;/td&gt;&lt;td&gt;high&lt;/td&gt;&lt;td&gt;smooth&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Direct&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Direct3D 11 &amp;rarr; own window&lt;/td&gt;&lt;td&gt;least&lt;/td&gt;&lt;td&gt;least&lt;/td&gt;&lt;td&gt;edges flicker&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p&gt;OpenGL costs more to decode on the GPU: &amp;asymp;150 MB more VRAM per video on NVIDIA, a CPU copy per frame on AMD and Intel.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Use Direct.&lt;/b&gt; For smooth resizing: Copy, or Shared where it's lighter (not on NVIDIA).&lt;/p&gt;</source>
       <translation type="unfinished">&lt;table cellspacing='0' cellpadding='4'&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;b&gt;帧的去向&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;b&gt;CPU&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;b&gt;VRAM&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;b&gt;调整大小&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;复制&lt;/b&gt;&lt;/td&gt;&lt;td&gt;OpenGL &amp;rarr; RAM &amp;rarr; GridPlayer&lt;/td&gt;&lt;td&gt;较多&lt;/td&gt;&lt;td&gt;高&lt;/td&gt;&lt;td&gt;平滑&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;共享&lt;/b&gt;&lt;/td&gt;&lt;td&gt;OpenGL &amp;rarr; GridPlayer&lt;/td&gt;&lt;td&gt;取决于 GPU&lt;/td&gt;&lt;td&gt;高&lt;/td&gt;&lt;td&gt;平滑&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;直连&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Direct3D 11 &amp;rarr; 独立窗口&lt;/td&gt;&lt;td&gt;最少&lt;/td&gt;&lt;td&gt;最少&lt;/td&gt;&lt;td&gt;边缘闪烁&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p&gt;用 OpenGL 进行 GPU 解码的开销更大。NVIDIA 显卡上每个视频多占 &amp;asymp;150 MB 显存，AMD 和 Intel 显卡上每帧都要通过 CPU 复制一次。&lt;/p&gt;&lt;p&gt;&lt;b&gt;建议使用直连。&lt;/b&gt; 要平滑调整大小，可选复制，或在共享开销较低的显卡上选共享（NVIDIA 除外）。&lt;/p&gt;</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
@@ -8813,6 +9566,13 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65555</extra-gp-crowdin>
     </message>
     <message>
+      <source>Overlay look</source>
+      <translation type="unfinished">叠加层外观</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90501</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Grid</source>
       <translation>网格</translation>
     </message>
@@ -8831,13 +9591,6 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65559</extra-gp-crowdin>
     </message>
     <message>
-      <source>Subtitles</source>
-      <translation type="unfinished">字幕</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65563</extra-gp-crowdin>
-    </message>
-    <message>
       <source>Video</source>
       <translation>视频</translation>
     </message>
@@ -8846,25 +9599,32 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <translation>流视频</translation>
     </message>
     <message>
-      <source>Text</source>
-      <translation type="unfinished">文本</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
+      <source>Subtitles</source>
+      <translation type="unfinished">字幕</translation>
+      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65561</extra-gp-crowdin>
+      <extra-gp-crowdin>65563</extra-gp-crowdin>
     </message>
     <message>
-      <source>Effects</source>
-      <translation type="unfinished">效果</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65565</extra-gp-crowdin>
+      <source>Subtitle Look</source>
+      <translation type="unfinished">字幕外观</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83381</extra-gp-crowdin>
     </message>
     <message>
-      <source>Position</source>
-      <translation type="unfinished">位置</translation>
+      <source>Applies to text subtitles. ASS and SSA subtitles keep their own style, except the position.</source>
+      <translation type="unfinished">适用于文本字幕。ASS 和 SSA 字幕仅调整位置，保留原有样式。</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65567</extra-gp-crowdin>
+      <extra-gp-crowdin>65583</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Subtitle Effects</source>
+      <translation type="unfinished">字幕效果</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83383</extra-gp-crowdin>
     </message>
     <message>
       <source>General</source>
@@ -8873,6 +9633,13 @@ One per video: every video gets its own cell, even inside folders and playlists.
     <message>
       <source>Player</source>
       <translation>播放器</translation>
+    </message>
+    <message>
+      <source>File Operations</source>
+      <translation type="unfinished">文件操作</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83385</extra-gp-crowdin>
     </message>
     <message>
       <source>Tray</source>
@@ -8895,6 +9662,13 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>65573</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Updates</source>
+      <translation type="unfinished">更新</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90503</extra-gp-crowdin>
     </message>
     <message>
       <source>Timeouts</source>
@@ -8920,20 +9694,6 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>65577</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Subtitle Style</source>
-      <translation type="unfinished">字幕样式</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65581</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Applies to text subtitles. ASS and SSA subtitles keep their own style, except the position.</source>
-      <translation type="unfinished">适用于文本字幕。ASS 和 SSA 字幕仅调整位置，保留原有样式。</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65583</extra-gp-crowdin>
     </message>
     <message>
       <source>Shortcuts</source>
@@ -8994,11 +9754,11 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65595</extra-gp-crowdin>
     </message>
     <message>
-      <source>Cookies</source>
-      <translation type="unfinished">cookies</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65597</extra-gp-crowdin>
+      <source>From browser</source>
+      <translation type="unfinished">来自浏览器</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83387</extra-gp-crowdin>
     </message>
     <message>
       <source>Stored cookies</source>
@@ -9084,6 +9844,13 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <translation>日志级别</translation>
     </message>
     <message>
+      <source>VLC Hardware needs a compositor, and none is running.</source>
+      <translation type="unfinished">VLC 硬解需要窗口合成器，但当前没有运行的合成器。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90507</extra-gp-crowdin>
+    </message>
+    <message>
       <source>VLC Hardware needs an X server (Xwayland), which this session doesn't have.</source>
       <translation type="unfinished">VLC 硬解需要 X 服务器（Xwayland），当前会话没有可用的 X 服务器。</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
@@ -9125,6 +9892,13 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>65627</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>VLC Hardware and MPV Direct: need a compositor.</source>
+      <translation type="unfinished">VLC 硬解和 MPV 直连：需要窗口合成器。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90505</extra-gp-crowdin>
     </message>
     <message>
       <source>VLC Hardware: needs X11.</source>
@@ -9271,10 +10045,6 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65667</extra-gp-crowdin>
     </message>
     <message>
-      <source>Opaque overlay (fix black screen)</source>
-      <translation>非透明叠加层 (修复黑屏)</translation>
-    </message>
-    <message>
       <source>Fake overlay invisibility (fix overlay on top of other windows)</source>
       <translation>虚拟叠加层隐身(修复其他窗口顶部的叠加层)</translation>
     </message>
@@ -9364,6 +10134,15 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>65685</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Not available in this MPV</source>
+      <extracomment>why a setting is greyed out: the MPV library in use can't do it</extracomment>
+      <translation type="unfinished">此版本的 MPV 无法使用</translation>
+      <extra-gp-rejected>[&quot;当前 MPV 不支持&quot;]</extra-gp-rejected>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83389</extra-gp-crowdin>
     </message>
     <message>
       <source>Copy</source>
@@ -9491,6 +10270,30 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65719</extra-gp-crowdin>
     </message>
     <message>
+      <source>Recycle Bin</source>
+      <extracomment>Windows only: a choice of where Delete File puts the file</extracomment>
+      <translation type="unfinished">回收站</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83391</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Trash</source>
+      <extracomment>macOS and Linux only: a choice of where Delete File puts the file</extracomment>
+      <translation type="unfinished">废纸篓</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83393</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Permanent</source>
+      <extracomment>a choice of what Delete File does: the file deleted for good, not moved to the Recycle Bin or the Trash</extracomment>
+      <translation type="unfinished">永久删除</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83395</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Titles</source>
       <translation type="unfinished">标题</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
@@ -9510,14 +10313,6 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>65723</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Not available in this MPV</source>
-      <extracomment>why a choice is greyed out: the MPV library in use can't do it</extracomment>
-      <translation type="unfinished">当前 MPV 不支持</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65727</extra-gp-crowdin>
     </message>
     <message>
       <source>Playing</source>
@@ -9591,6 +10386,21 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65745</extra-gp-crowdin>
     </message>
     <message>
+      <source>Theme</source>
+      <extracomment>value of Background: the color scheme's own color</extracomment>
+      <translation type="unfinished">主题</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83397</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation type="unfinished">自定义</translation>
+      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
+      <extra-gp-crowdin>65751</extra-gp-crowdin>
+    </message>
+    <message>
       <source>On disk</source>
       <translation type="unfinished">存到磁盘</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
@@ -9605,11 +10415,44 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65749</extra-gp-crowdin>
     </message>
     <message>
-      <source>Custom</source>
-      <translation type="unfinished">自定义</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65751</extra-gp-crowdin>
+      <source>Daily</source>
+      <extracomment>how often to check for updates</extracomment>
+      <translation type="unfinished">每天</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90509</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Weekly</source>
+      <extracomment>how often to check for updates</extracomment>
+      <translation type="unfinished">每周</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90511</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Monthly</source>
+      <extracomment>how often to check for updates</extracomment>
+      <translation type="unfinished">每月</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90513</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Stable</source>
+      <extracomment>yt-dlp's releases, about monthly</extracomment>
+      <translation type="unfinished">稳定版</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90515</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Nightly</source>
+      <extracomment>yt-dlp's builds made each day it changes</extracomment>
+      <translation type="unfinished">每夜版</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90519</extra-gp-crowdin>
     </message>
     <message>
       <source>Skip</source>
@@ -9640,6 +10483,14 @@ One per video: every video gets its own cell, even inside folders and playlists.
     <message>
       <source>Dummy</source>
       <translation>虚拟</translation>
+    </message>
+    <message>
+      <source>Needs a compositor</source>
+      <extracomment>why VLC Hardware is greyed out on Linux: X11 with nothing to compose windows, so the controls would hide the video</extracomment>
+      <translation type="unfinished">需要窗口合成器</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90517</extra-gp-crowdin>
     </message>
     <message>
       <source>Needs X11</source>
@@ -9767,6 +10618,41 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-crowdin>65787</extra-gp-crowdin>
     </message>
     <message>
+      <source>Show the video's name in the window title</source>
+      <translation type="unfinished">在窗口标题中显示视频名称</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83401</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>When only one video is shown.</source>
+      <translation type="unfinished">仅在只显示一个视频时。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83399</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Delete File</source>
+      <translation type="unfinished">删除文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83403</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>What Delete File in a video's menu does.</source>
+      <translation type="unfinished">视频菜单中的“删除文件”会做什么。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83405</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Ask before deleting</source>
+      <translation type="unfinished">删除前询问</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83407</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Show icon in the tray</source>
       <translation type="unfinished">在托盘显示图标</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
@@ -9872,6 +10758,34 @@ One per video: every video gets its own cell, even inside folders and playlists.
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>65815</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Check for updates</source>
+      <translation type="unfinished">检查更新</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90523</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Ask GitHub on startup whether a new version is out.</source>
+      <translation type="unfinished">启动时向 GitHub 查询是否有新版本。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90521</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>How often</source>
+      <translation type="unfinished">频率</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90525</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Include development builds</source>
+      <translation type="unfinished">包括开发版本</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90527</extra-gp-crowdin>
     </message>
     <message>
       <source>Video initialization timeout</source>
@@ -10179,11 +11093,11 @@ Off: each cell has its own, removed when the cell closes.</source>
       <extra-gp-crowdin>65893</extra-gp-crowdin>
     </message>
     <message>
-      <source>Overlay timeout</source>
-      <translation type="unfinished">隐藏叠加层的超时时间</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65895</extra-gp-crowdin>
+      <source>A key that acts on a video shows its overlay, as moving the mouse does.</source>
+      <translation type="unfinished">作用于视频的按键会像移动鼠标一样显示其叠加层。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83411</extra-gp-crowdin>
     </message>
     <message>
       <source>Grid mode</source>
@@ -10216,6 +11130,34 @@ Off: each cell has its own, removed when the cell closes.</source>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>65903</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Background</source>
+      <translation type="unfinished">背景</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83415</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Around and between the videos, and in cells with no picture. Black bars inside a video stay black.</source>
+      <translation type="unfinished">视频周围和之间，以及没有画面的单元格。视频内部的黑边仍保持黑色。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83413</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation type="unfinished">颜色</translation>
+      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
+      <extra-gp-crowdin>65977</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Keep title bar in theme color</source>
+      <translation type="unfinished">标题栏保持主题颜色</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83417</extra-gp-crowdin>
     </message>
     <message>
       <source>In-window drag</source>
@@ -10302,6 +11244,13 @@ Off: each cell has its own, removed when the cell closes.</source>
       <extra-gp-crowdin>65927</extra-gp-crowdin>
     </message>
     <message>
+      <source>Update it with pip, or with your system.</source>
+      <translation type="unfinished">请通过 pip 或系统包管理器更新它。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90529</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Use Streamlink for HLS streams when possible</source>
       <translation>尽可能在 HLS 流中使用 Streamlink</translation>
     </message>
@@ -10324,11 +11273,40 @@ Off: each cell has its own, removed when the cell closes.</source>
       <extra-gp-crowdin>65931</extra-gp-crowdin>
     </message>
     <message>
-      <source>Use stored cookies</source>
-      <translation type="unfinished">使用已保存的 cookies</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65933</extra-gp-crowdin>
+      <source>Update automatically</source>
+      <translation type="unfinished">自动更新</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90531</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Download a newer yt-dlp when one is out. YouTube changes often, and an old yt-dlp stops working.</source>
+      <translation type="unfinished">有新版 yt-dlp 时自动下载。YouTube 经常变化，旧版 yt-dlp 会失效。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90533</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Builds</source>
+      <extracomment>which of yt-dlp's builds to update to: Stable or Nightly</extracomment>
+      <translation type="unfinished">版本类型</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90535</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Nightly builds get YouTube fixes days or weeks sooner, and are tested less.</source>
+      <translation type="unfinished">每夜版会提前几天或几周获得 YouTube 修复，但测试较少。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90537</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Use cookies</source>
+      <translation type="unfinished">使用 cookies</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83419</extra-gp-crowdin>
     </message>
     <message>
       <source>Send the stored cookies when resolving and streaming links</source>
@@ -10338,11 +11316,11 @@ Off: each cell has its own, removed when the cell closes.</source>
       <extra-gp-crowdin>65935</extra-gp-crowdin>
     </message>
     <message>
-      <source>Let yt-dlp refresh stored cookies</source>
-      <translation type="unfinished">允许 yt-dlp 更新已保存的 cookies</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65937</extra-gp-crowdin>
+      <source>Save new cookies from sites</source>
+      <translation type="unfinished">保存网站发送的新 cookies</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83421</extra-gp-crowdin>
     </message>
     <message>
       <source>Save new cookies that sites send while you watch. Keeps logins working longer, but rewrites the cookies file often.</source>
@@ -10482,13 +11460,6 @@ Custom: use the proxy address you enter.</source>
       <extra-gp-crowdin>65975</extra-gp-crowdin>
     </message>
     <message>
-      <source>Color</source>
-      <translation type="unfinished">颜色</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>65977</extra-gp-crowdin>
-    </message>
-    <message>
       <source>Bold</source>
       <translation type="unfinished">加粗</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
@@ -10617,6 +11588,55 @@ Custom: use the proxy address you enter.</source>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>66013</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Maximum volume</source>
+      <translation type="unfinished">最大音量</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83423</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Past 100%, quiet videos get louder and loud ones distort</source>
+      <translation type="unfinished">超过 100% 时，安静的视频会变响，响亮的视频会失真</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83425</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Even out volume</source>
+      <translation type="unfinished">音量均衡</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83427</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Every video about as loud as the others</source>
+      <translation type="unfinished">让每个视频的音量大致相同</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83431</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Night mode</source>
+      <translation type="unfinished">夜间模式</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83429</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sudden loud sounds quieter, speech easier to hear</source>
+      <translation type="unfinished">降低突然的巨响，让人声更清晰</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83433</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Equalizer</source>
+      <translation type="unfinished">均衡器</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83435</extra-gp-crowdin>
     </message>
     <message>
       <source>Muted</source>
@@ -10977,6 +11997,94 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-crowdin>66101</extra-gp-crowdin>
     </message>
     <message>
+      <source>Matches the site's name only.</source>
+      <translation type="unfinished">只匹配网站名称。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83437</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>youtube.com only</source>
+      <translation type="unfinished">仅 youtube.com</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83439</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>youtube.com and its subdomains</source>
+      <translation type="unfinished">youtube.com 及其子域名</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83443</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Its subdomains only</source>
+      <translation type="unfinished">仅其子域名</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83441</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Matches the whole link, so start it with *.</source>
+      <extracomment>* is the wildcard character: keep it as it is</extracomment>
+      <translation type="unfinished">匹配整个链接，因此请以 * 开头。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83445</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>YouTube live streams</source>
+      <translation type="unfinished">YouTube 直播</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83447</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Links to .m3u8 playlists</source>
+      <translation type="unfinished">指向 .m3u8 列表的链接</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83449</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Matches anywhere in the link, and case matters. Use ^ and $ to tie it to the start or the end.</source>
+      <extracomment>^ and $ are regex characters: keep them as they are</extracomment>
+      <translation type="unfinished">匹配链接中的任意位置，区分大小写。用 ^ 和 $ 将其固定到开头或结尾。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83451</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>YouTube live streams and Shorts</source>
+      <translation type="unfinished">YouTube 直播和 Shorts</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83455</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Past Twitch broadcasts</source>
+      <translation type="unfinished">Twitch 往期直播</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83453</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>In a wildcard, * stands for any text, ? for any one character, and case doesn't matter.</source>
+      <extracomment>* and ? are wildcard characters: keep them as they are</extracomment>
+      <translation type="unfinished">在通配符中，* 代表任意文本，? 代表任意单个字符，不区分大小写。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83457</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Try out a regex at {SITE}.</source>
+      <extracomment>SITE is a link to regex101.com</extracomment>
+      <translation type="unfinished">在 {SITE} 上试用正则表达式。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83459</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Pattern</source>
       <translation>格式</translation>
     </message>
@@ -11003,20 +12111,19 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-crowdin>66107</extra-gp-crowdin>
     </message>
     <message>
-      <source>Wildcard syntax</source>
-      <translation>通配符语法</translation>
+      <source>Pattern examples</source>
+      <translation type="unfinished">模式示例</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83461</extra-gp-crowdin>
     </message>
     <message>
-      <source>&lt;p&gt;&lt;b&gt;The asterisk&lt;/b&gt; * matches zero or more characters.&lt;br&gt;
-&lt;b&gt;The question mark&lt;/b&gt; ? matches exactly one character.&lt;/p&gt;
-&lt;p&gt;&lt;i&gt;For Host Wildcard only:&lt;/i&gt;&lt;br&gt;
-*.example.com will match both example.com and www.example.com&lt;br&gt;
-**.example.com will match subdomains &lt;b&gt;only&lt;/b&gt;&lt;/p&gt;</source>
-      <translation>&lt;p&gt;&lt;b&gt;星号&lt;/b&gt; *匹配零或更多字符。&lt;br&gt;
-&lt;b&gt;问题标记&lt;/b&gt; ? 只匹配一个字符。&lt;/p&gt;
-&lt;p&gt;&lt;i&gt;仅限主机野生动植物卡：&lt;/i&gt;&lt;br&gt;
-*.example.com 将匹配两个例子。 om 和 www.example.com&lt;br&gt;
-**.example.com 将只匹配子域 &lt;b&gt;&lt;/b&gt;&lt;/p&gt;</translation>
+      <source>This regex doesn't work: {ERROR}</source>
+      <extracomment>ERROR is Python's own message, in English, as &quot;missing ), unterminated subpattern at position 0&quot;</extracomment>
+      <translation type="unfinished">此正则表达式无效：{ERROR}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83463</extra-gp-crowdin>
     </message>
     <message>
       <source>All</source>
@@ -11047,6 +12154,94 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>66113</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Updated</source>
+      <extracomment>a tag beside the yt-dlp version: one newer than GridPlayer's own</extracomment>
+      <translation type="unfinished">已更新</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90539</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Bundled</source>
+      <extracomment>a tag beside the yt-dlp version: the one GridPlayer came with</extracomment>
+      <translation type="unfinished">内置</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90541</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Restart GridPlayer to use {VERSION}.</source>
+      <extracomment>VERSION is yt-dlp's, as &quot;2026.12.20&quot;</extracomment>
+      <translation type="unfinished">重启 GridPlayer 以使用 {VERSION}。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90543</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Updating...</source>
+      <extracomment>on the Update Now button while it downloads</extracomment>
+      <translation type="unfinished">正在更新...</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90545</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Update Now</source>
+      <translation type="unfinished">立即更新</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90547</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset to Bundled</source>
+      <translation type="unfinished">恢复内置版本</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90549</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Delete the downloaded yt-dlp and use the one GridPlayer came with</source>
+      <translation type="unfinished">删除已下载的 yt-dlp，改用 GridPlayer 自带的版本</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90551</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Open the downloads folder</source>
+      <translation type="unfinished">打开下载文件夹</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90553</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Bundled: {VERSION}</source>
+      <extracomment>VERSION is yt-dlp's, as &quot;2026.12.20&quot;: the one GridPlayer came with</extracomment>
+      <translation type="unfinished">内置：{VERSION}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90555</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Opaque overlay (fix black screen)</source>
+      <translation type="vanished">非透明叠加层 (修复黑屏)</translation>
+    </message>
+    <message>
+      <source>Wildcard syntax</source>
+      <translation type="vanished">通配符语法</translation>
+    </message>
+    <message>
+      <source>&lt;p&gt;&lt;b&gt;The asterisk&lt;/b&gt; * matches zero or more characters.&lt;br&gt;
+&lt;b&gt;The question mark&lt;/b&gt; ? matches exactly one character.&lt;/p&gt;
+&lt;p&gt;&lt;i&gt;For Host Wildcard only:&lt;/i&gt;&lt;br&gt;
+*.example.com will match both example.com and www.example.com&lt;br&gt;
+**.example.com will match subdomains &lt;b&gt;only&lt;/b&gt;&lt;/p&gt;</source>
+      <translation type="vanished">&lt;p&gt;&lt;b&gt;星号&lt;/b&gt; *匹配零或更多字符。&lt;br&gt;
+&lt;b&gt;问题标记&lt;/b&gt; ? 只匹配一个字符。&lt;/p&gt;
+&lt;p&gt;&lt;i&gt;仅限主机野生动植物卡：&lt;/i&gt;&lt;br&gt;
+*.example.com 将匹配两个例子。 om 和 www.example.com&lt;br&gt;
+**.example.com 将只匹配子域 &lt;b&gt;&lt;/b&gt;&lt;/p&gt;</translation>
     </message>
     <message>
       <source>Fit</source>
@@ -11208,6 +12403,142 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
   <context>
     <name>SettingsDialog - Cookies</name>
     <message>
+      <source>Import from Browser</source>
+      <translation type="unfinished">从浏览器导入</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83465</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation type="unfinished">搜索</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83467</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Only the ticked sites are imported.</source>
+      <translation type="unfinished">只导入勾选的网站。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83469</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Import</source>
+      <translation type="unfinished">导入</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83471</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Browser</source>
+      <translation type="unfinished">浏览器</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83473</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Folder</source>
+      <translation type="unfinished">文件夹</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83475</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>No browser found. Choose a profile folder.</source>
+      <translation type="unfinished">未找到浏览器。请选择配置文件文件夹。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83477</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation type="unfinished">网站</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83479</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Chrome, Edge and other browsers like them lock their cookies on Windows. Use Firefox, or export a cookies.txt.</source>
+      <translation type="unfinished">Chrome、Edge 及类似浏览器在 Windows 上会锁定其 cookies。请使用 Firefox，或导出 cookies.txt。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83483</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Only Firefox can be read here. For other browsers, export a cookies.txt.</source>
+      <translation type="unfinished">这里只能读取 Firefox。其他浏览器请导出 cookies.txt。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83481</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>GridPlayer needs your permission to read the Flatpak Firefox.</source>
+      <translation type="unfinished">GridPlayer 需要获得许可才能读取 Flatpak 版 Firefox。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83485</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>How to allow it</source>
+      <extracomment>a link after &quot;GridPlayer needs your permission to read the Flatpak Firefox.&quot;</extracomment>
+      <translation type="unfinished">如何授予权限</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83487</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>To read Firefox, pick &quot;Other profile folder...&quot; and choose its profile folder.</source>
+      <extracomment>&quot;Other profile folder...&quot; is the last item of the Browser list</extracomment>
+      <translation type="unfinished">要读取 Firefox，请选择“其他配置文件文件夹...”，然后选择它的配置文件文件夹。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83489</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Where to find it</source>
+      <extracomment>a link after &quot;To read Firefox, pick ... and choose its profile folder.&quot;</extracomment>
+      <translation type="unfinished">在哪里找到</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83491</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Other profile folder...</source>
+      <translation type="unfinished">其他配置文件文件夹...</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83493</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Choose a profile folder</source>
+      <translation type="unfinished">选择配置文件文件夹</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83495</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>There's no browser profile in this folder.</source>
+      <translation type="unfinished">此文件夹中没有浏览器配置文件。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83497</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reading...</source>
+      <translation type="unfinished">正在读取...</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83499</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>There are no cookies in this profile.</source>
+      <translation type="unfinished">此配置文件中没有 cookies。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83501</extra-gp-crowdin>
+    </message>
+    <message>
       <source>&lt;p&gt;Export from a private window, and close it when you are done:&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Open a private browsing window and log in to the site.&lt;/li&gt;&lt;li&gt;In the same tab, go to a page that will not keep talking to the site, such as &lt;tt&gt;/robots.txt&lt;/tt&gt;.&lt;/li&gt;&lt;li&gt;Export the site's cookies with a cookies.txt browser extension.&lt;/li&gt;&lt;li&gt;Close the window &lt;b&gt;without logging out&lt;/b&gt;. Logging out kills the session you just exported.&lt;/li&gt;&lt;li&gt;Import the file here, or paste it.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;Sites like YouTube rotate cookies on open tabs. Export from your normal session, keep browsing, and your copy goes stale, usually within hours. A private window you never reopen has nothing left to rotate them.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;{README}&quot;&gt;Full instructions&lt;/a&gt; &amp;middot; &lt;a href=&quot;{FAQ}&quot;&gt;yt-dlp FAQ&lt;/a&gt;&lt;/p&gt;</source>
       <translation type="unfinished">&lt;p&gt;从无痕窗口导出，完成后关闭窗口。&lt;/p&gt;&lt;ol&gt;&lt;li&gt;打开无痕窗口并登录网站。&lt;/li&gt;&lt;li&gt;在同一个标签页中打开一个不会继续与网站通信的页面，比如 &lt;tt&gt;/robots.txt&lt;/tt&gt;。&lt;/li&gt;&lt;li&gt;用 cookies.txt 浏览器扩展导出该网站的 cookies。&lt;/li&gt;&lt;li&gt;关闭窗口，&lt;b&gt;不要退出登录&lt;/b&gt;。退出登录会让刚导出的会话失效。&lt;/li&gt;&lt;li&gt;在此导入文件，或粘贴文件内容。&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;YouTube 等网站会在打开的标签页中更新 cookies。如果从平时使用的会话中导出后继续浏览，导出的 cookies 通常几小时内就会失效。关闭无痕窗口后，只要不再打开它，网站就无法继续更新其中的 cookies。&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;{README}&quot;&gt;完整说明&lt;/a&gt; &amp;middot; &lt;a href=&quot;{FAQ}&quot;&gt;yt-dlp 常见问题&lt;/a&gt;&lt;/p&gt;</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
@@ -11228,6 +12559,165 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>66121</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>&lt;p&gt;GridPlayer keeps its own copy of the cookies of the sites you picked. It takes them from the browser again:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;each time GridPlayer starts,&lt;/li&gt;&lt;li&gt;when YouTube stops seeing you as logged in, and then tries the video once more,&lt;/li&gt;&lt;li&gt;when you press Read now.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;In between, sites renew their cookies as you watch, if “Save new cookies from sites” is on.&lt;/p&gt;&lt;p&gt;Logged in or out in the browser? Press Read now. If a read fails, the cookies from before are kept. Nothing is ever written to your browser.&lt;/p&gt;</source>
+      <translation type="unfinished">&lt;p&gt;GridPlayer 会为你选择的网站单独保存一份 cookies。它会在以下情况再次从浏览器获取：&lt;/p&gt;&lt;ul&gt;&lt;li&gt;每次 GridPlayer 启动时，&lt;/li&gt;&lt;li&gt;YouTube 不再识别你为已登录时，随后会再试一次该视频，&lt;/li&gt;&lt;li&gt;你按下“立即读取”时。&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;在此期间，如果开启了“保存网站发送的新 cookies”，网站会在你观看时更新其 cookies。&lt;/p&gt;&lt;p&gt;在浏览器中登录或退出了？请按“立即读取”。如果读取失败，会保留之前的 cookies。GridPlayer 绝不会向你的浏览器写入任何内容。&lt;/p&gt;</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83503</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>&lt;p&gt;For Chrome and browsers like it, macOS asks to let GridPlayer use your keychain. Choose “Always Allow”, or it asks at every read.&lt;/p&gt;</source>
+      <extracomment>macOS only: “Always Allow” is a button of macOS's own prompt, write it as macOS does in your language</extracomment>
+      <translation type="unfinished">&lt;p&gt;对于 Chrome 及类似浏览器，macOS 会询问是否允许 GridPlayer 使用你的钥匙串。请选择“始终允许”，否则每次读取时都会询问。&lt;/p&gt;</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83505</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Cookies from your browser</source>
+      <translation type="unfinished">来自浏览器的 cookies</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83507</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>macOS keeps these cookies private. Allow GridPlayer under Full Disk Access in System Settings, in Privacy &amp; Security.</source>
+      <translation type="unfinished">macOS 对这些 cookies 进行了保护。请在“系统设置”的“隐私与安全性”中，于“完全磁盘访问权限”下允许 GridPlayer。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83509</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The browser's cookies can't be opened. Close the browser and try again.</source>
+      <translation type="unfinished">无法打开浏览器的 cookies。请关闭浏览器后重试。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83511</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The browser is open, so its cookies can't be read. Close it and try again.</source>
+      <translation type="unfinished">浏览器正在运行，无法读取其 cookies。请关闭浏览器后重试。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83513</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>There are no cookies in this folder.</source>
+      <translation type="unfinished">此文件夹中没有 cookies。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83515</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The browser's cookies are locked. Allow it when macOS asks for the keychain, then try again.</source>
+      <translation type="unfinished">浏览器的 cookies 已被锁定。macOS 请求访问钥匙串时请允许，然后重试。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83517</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The browser's cookies are locked in your desktop's keyring. Unlock it and try again.</source>
+      <translation type="unfinished">浏览器的 cookies 被锁定在桌面环境的密钥环中。请解锁后重试。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83519</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Couldn't read the browser's cookies: {ERROR}</source>
+      <extracomment>ERROR is the reason, in English, as &quot;database disk image is malformed&quot;</extracomment>
+      <translation type="unfinished">无法读取浏览器的 cookies：{ERROR}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83523</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Take your logins from a browser and keep them up to date.</source>
+      <translation type="unfinished">从浏览器获取登录状态，并保持更新。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83521</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Read now</source>
+      <translation type="unfinished">立即读取</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83525</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Change...</source>
+      <translation type="unfinished">更改...</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83527</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Stop reading the browser</source>
+      <translation type="unfinished">停止读取浏览器</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83529</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>How it works</source>
+      <translation type="unfinished">工作原理</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83531</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sites</source>
+      <translation type="unfinished">网站</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83533</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Last read</source>
+      <translation type="unfinished">上次读取</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83535</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Cookies: {COOKIES}</source>
+      <translation type="unfinished">Cookies：{COOKIES}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83537</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Not since GridPlayer started</source>
+      <translation type="unfinished">GridPlayer 启动后尚未读取</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83539</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{WHEN}, failed</source>
+      <extracomment>in &quot;Last read&quot; on the Cookies page: WHEN is as &quot;Today, 14:02&quot;</extracomment>
+      <translation type="unfinished">{WHEN}，失败</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83541</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{SITES} + {COUNT} more</source>
+      <extracomment>the sites read from the browser: SITES is as &quot;youtube.com, google.com, x.com&quot;, COUNT the number of the other sites</extracomment>
+      <translation type="unfinished">{SITES} 及其他 {COUNT} 个</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83543</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Today, {TIME}</source>
+      <extracomment>when the cookies were last read: TIME is as &quot;14:02&quot;</extracomment>
+      <translation type="unfinished">今天 {TIME}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83545</extra-gp-crowdin>
     </message>
     <message>
       <source>expired</source>
@@ -11277,6 +12767,458 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
     <message>
       <source>Disabled</source>
       <translation>禁用</translation>
+    </message>
+  </context>
+  <context>
+    <name>Show Overlay</name>
+    <message>
+      <source>When the pointer stops</source>
+      <translation type="unfinished">指针停止移动时</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90557</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Always</source>
+      <translation type="unfinished">始终</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90559</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Never</source>
+      <translation type="unfinished">从不</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90561</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Title</source>
+      <translation type="unfinished">标题</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90563</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Place in list</source>
+      <translation type="unfinished">列表中的位置</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90565</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Size buttons</source>
+      <translation type="unfinished">大小按钮</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90569</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Parameters</source>
+      <translation type="unfinished">参数</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90567</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation type="unfinished">关闭</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90571</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Play/Pause</source>
+      <translation type="unfinished">播放/暂停</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90573</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Previous/Next</source>
+      <translation type="unfinished">上一个/下一个</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90575</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Time</source>
+      <translation type="unfinished">时间</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90577</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Seek bar</source>
+      <translation type="unfinished">进度条</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90579</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Volume</source>
+      <translation type="unfinished">音量</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90581</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Paused</source>
+      <translation type="unfinished">已暂停</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90583</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sound on</source>
+      <translation type="unfinished">声音开启</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90585</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Volume above 100%</source>
+      <translation type="unfinished">音量超过 100%</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90587</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Live</source>
+      <translation type="unfinished">直播</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90589</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Speed</source>
+      <translation type="unfinished">播放速度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90591</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Zoomed</source>
+      <translation type="unfinished">已缩放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90593</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync offset</source>
+      <translation type="unfinished">同步偏移</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90595</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Loop</source>
+      <translation type="unfinished">循环播放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90597</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Effects</source>
+      <translation type="unfinished">效果</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90599</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Show overlay</source>
+      <translation type="unfinished">显示叠加层</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90603</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The controls over each video. A cell you leave hides its own.</source>
+      <translation type="unfinished">每个视频上的控件。指针离开的单元格会隐藏自己的控件。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90601</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Show after a delay</source>
+      <translation type="unfinished">延迟显示</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90605</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The controls show once the pointer has stayed on a video a moment, so moving across the grid shows none.</source>
+      <translation type="unfinished">指针在视频上停留片刻后才显示控件，因此在网格上移过时不会显示。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90607</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Delay</source>
+      <translation type="unfinished">延迟</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90609</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Fade</source>
+      <translation type="unfinished">淡入淡出</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90611</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The controls fade in and out rather than blink.</source>
+      <translation type="unfinished">控件淡入淡出，而不是突然出现和消失。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90613</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Show on load and play/pause</source>
+      <translation type="unfinished">加载和播放/暂停时显示</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90615</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Even with the pointer elsewhere. Also when a video stops, when a playlist opens, and when a list or folder moves on.</source>
+      <translation type="unfinished">即使指针在别处也会显示。视频停止、打开播放列表、列表或文件夹切换到下一项时也会显示。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90617</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Progress line</source>
+      <translation type="unfinished">进度线</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90619</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>A thin line along the bottom of each video while its controls are hidden.</source>
+      <translation type="unfinished">控件隐藏时，在每个视频底部显示一条细线。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90621</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Marks</source>
+      <translation type="unfinished">标记</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90623</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Small tags in the corner while the controls are hidden, for what is unusual about the video.</source>
+      <translation type="unfinished">控件隐藏时在角落显示小标签，标出视频的特殊之处。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90627</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Marks to show</source>
+      <translation type="unfinished">要显示的标记</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90625</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Show on overlay</source>
+      <translation type="unfinished">在叠加层上显示</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90629</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The parts shown over a playing video. A stopped or failed video shows its own buttons.</source>
+      <translation type="unfinished">播放中的视频上显示的部分。已停止或失败的视频会显示自己的按钮。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90633</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Opacity</source>
+      <translation type="unfinished">不透明度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90631</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>How much of the picture the boxes hide. Text and icons stay solid.</source>
+      <translation type="unfinished">方框遮挡画面的程度。文字和图标始终不透明。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90635</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Hide after</source>
+      <translation type="unfinished">自动隐藏时间</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90637</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>With the pointer still on the video.</source>
+      <translation type="unfinished">指针仍停留在视频上时。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90639</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Keep while pointing at controls</source>
+      <translation type="unfinished">指向控件时保持显示</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90641</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The controls stay while you point at them, until you click.</source>
+      <translation type="unfinished">指针停在控件上时控件保持显示，直到点击为止。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90643</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Show on key press</source>
+      <translation type="unfinished">按键时显示</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90645</extra-gp-crowdin>
+    </message>
+  </context>
+  <context>
+    <name>Show Pictures For</name>
+    <message>
+      <source>Other…</source>
+      <translation type="unfinished">其他…</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90647</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Set Time</source>
+      <translation type="unfinished">设置时间</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90649</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Show Pictures For</source>
+      <translation type="unfinished">图片显示时长</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90651</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Keep Showing</source>
+      <translation type="unfinished">一直显示</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90653</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>3 Seconds</source>
+      <translation type="unfinished">3 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90655</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>5 Seconds</source>
+      <translation type="unfinished">5 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90657</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>10 Seconds</source>
+      <translation type="unfinished">10 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90659</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>15 Seconds</source>
+      <translation type="unfinished">15 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90663</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>30 Seconds</source>
+      <translation type="unfinished">30 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90661</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>1 Minute</source>
+      <translation type="unfinished">1 分钟</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90665</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Show pictures for</source>
+      <translation type="unfinished">图片显示时长</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90667</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Keep showing</source>
+      <extracomment>value of &quot;Show pictures for&quot; at 0: a picture stays until you move on</extracomment>
+      <translation type="unfinished">一直显示</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90669</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>How long a picture is shown before the next file, or before it pauses, stops or closes if When finished says so.</source>
+      <translation type="unfinished">图片在播放下一个文件之前显示多久；如果“播放结束时”设为暂停、停止或关闭，则为执行该操作之前显示多久。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90671</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pause in {seconds} s</source>
+      <extracomment>on a picture's bar, the time left: SECONDS is a number, as 4</extracomment>
+      <translation type="unfinished">{seconds} 秒后暂停</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90673</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Stop in {seconds} s</source>
+      <extracomment>on a picture's bar, the time left: SECONDS is a number, as 4</extracomment>
+      <translation type="unfinished">{seconds} 秒后停止</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90675</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Close in {seconds} s</source>
+      <extracomment>on a picture's bar, the time left: SECONDS is a number, as 4</extracomment>
+      <translation type="unfinished">{seconds} 秒后关闭</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90677</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Next in {seconds} s</source>
+      <extracomment>on a picture's bar, the time left: SECONDS is a number, as 4</extracomment>
+      <translation type="unfinished">{seconds} 秒后播放下一个</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90681</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Show pictures for (sec)</source>
+      <translation type="unfinished">图片显示时长（秒）</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90679</extra-gp-crowdin>
     </message>
   </context>
   <context>
@@ -11640,22 +13582,53 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>66225</extra-gp-crowdin>
     </message>
+    <message>
+      <source>{LANGUAGE} (auto-generated)</source>
+      <extracomment>subtitles the site wrote out of the speech; LANGUAGE is its name, as &quot;English&quot;</extracomment>
+      <translation type="unfinished">{LANGUAGE} (自动生成)</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83547</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{LANGUAGE} (auto-translated)</source>
+      <extracomment>those machine translated; LANGUAGE is the name of the one they are in</extracomment>
+      <translation type="unfinished">{LANGUAGE} (自动翻译)</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83549</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Couldn't get the subtitles</source>
+      <translation type="unfinished">无法获取字幕</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83551</extra-gp-crowdin>
+    </message>
   </context>
   <context>
     <name>Sync</name>
+    <message>
+      <source>Line Up Here</source>
+      <extracomment>in the Sync menu: what every video shows now is the same moment</extracomment>
+      <translation type="unfinished">在此对齐</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90683</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Clear Sync Offsets</source>
+      <translation type="unfinished">清除同步偏移</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90685</extra-gp-crowdin>
+    </message>
     <message>
       <source>Zoom and Position</source>
       <translation type="unfinished">缩放和位置</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>66231</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>Play / Pause</source>
-      <translation type="unfinished">播放/暂停</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>66227</extra-gp-crowdin>
     </message>
     <message>
       <source>Speed</source>
@@ -11878,6 +13851,132 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>66289</extra-gp-crowdin>
+    </message>
+  </context>
+  <context>
+    <name>Updates</name>
+    <message>
+      <source>Development build {VERSION} is out</source>
+      <extracomment>VERSION is as &quot;0.7.0.dev.1a2b3c4&quot;</extracomment>
+      <translation type="unfinished">开发版 {VERSION} 已发布</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90687</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>GridPlayer {VERSION} is out</source>
+      <translation type="unfinished">GridPlayer {VERSION} 已发布</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90689</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>You have {VERSION}.</source>
+      <translation type="unfinished">当前版本为 {VERSION}。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90691</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Download</source>
+      <translation type="unfinished">下载</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90693</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Skip This Version</source>
+      <translation type="unfinished">跳过此版本</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90695</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation type="unfinished">稍后</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90697</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>You have the latest version</source>
+      <translation type="unfinished">已是最新版本</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90699</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>GridPlayer {VERSION}</source>
+      <translation type="unfinished">GridPlayer {VERSION}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90701</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Couldn't check for updates</source>
+      <translation type="unfinished">无法检查更新</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90703</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>yt-dlp {VERSION} is ready</source>
+      <extracomment>VERSION is yt-dlp's, as &quot;2026.12.20&quot;</extracomment>
+      <translation type="unfinished">yt-dlp {VERSION} 已就绪</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90705</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Restart GridPlayer to use it.</source>
+      <translation type="unfinished">重启 GridPlayer 后生效。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90707</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Couldn't update yt-dlp</source>
+      <translation type="unfinished">无法更新 yt-dlp</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90709</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>You have the latest yt-dlp</source>
+      <translation type="unfinished">yt-dlp 已是最新版本</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90713</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>yt-dlp {VERSION}</source>
+      <extracomment>VERSION is yt-dlp's, as &quot;2026.12.20&quot;</extracomment>
+      <translation type="unfinished">yt-dlp {VERSION}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90711</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The newest yt-dlp needs a newer GridPlayer</source>
+      <translation type="unfinished">最新的 yt-dlp 需要更新版本的 GridPlayer</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90717</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The newest yt-dlp needs a newer Python or newer packages</source>
+      <translation type="unfinished">最新的 yt-dlp 需要更新版本的 Python 或软件包</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90715</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>yt-dlp {VERSION} didn't work with this GridPlayer</source>
+      <extracomment>VERSION is yt-dlp's, as &quot;2026.12.20&quot;</extracomment>
+      <translation type="unfinished">yt-dlp {VERSION} 无法在此版本的 GridPlayer 中运行</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90719</extra-gp-crowdin>
     </message>
   </context>
   <context>
@@ -12122,6 +14221,34 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-crowdin>66355</extra-gp-crowdin>
     </message>
     <message>
+      <source>Nothing to play</source>
+      <translation type="unfinished">没有可播放的内容</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83553</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The .strm file has no link in it.</source>
+      <translation type="unfinished">该 .strm 文件中没有链接。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83555</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Can't play the link</source>
+      <translation type="unfinished">无法播放该链接</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83557</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The .strm file doesn't link to a video.</source>
+      <translation type="unfinished">该 .strm 文件链接的不是视频。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83559</extra-gp-crowdin>
+    </message>
+    <message>
       <source>MPV errors:</source>
       <extracomment>heading above the player's own messages, which stay in English</extracomment>
       <translation type="unfinished">MPV 错误：</translation>
@@ -12136,6 +14263,13 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>66359</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>MPV can: pick it in Settings &gt; Advanced &gt; Video Decoder.</source>
+      <translation type="unfinished">MPV 可以显示：请在 设置 &gt; 高级选项 &gt; 视频解码 中选择 MPV。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90721</extra-gp-crowdin>
     </message>
     <message>
       <source>Video stopped before initialization</source>
@@ -12160,6 +14294,13 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
     <message>
       <source>Media parse failed</source>
       <translation>媒体解析失败</translation>
+    </message>
+    <message>
+      <source>VLC can't show this picture</source>
+      <translation type="unfinished">VLC 无法显示此图片</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90723</extra-gp-crowdin>
     </message>
     <message>
       <source>Failed to load media</source>
@@ -12206,8 +14347,1995 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-crowdin>66367</extra-gp-crowdin>
     </message>
     <message>
+      <source>Can't open this picture</source>
+      <translation type="unfinished">无法打开此图片</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90725</extra-gp-crowdin>
+    </message>
+    <message>
       <source>Failed to resolve URL</source>
       <translation type="vanished">解析URL失败</translation>
+    </message>
+  </context>
+  <context>
+    <name>Video Parameters</name>
+    <message>
+      <source>Parameters</source>
+      <translation type="unfinished">参数</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83561</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pick All</source>
+      <translation type="unfinished">全选</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83563</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Videos whose tiles are wholly under others</source>
+      <translation type="unfinished">视频块被完全遮住的视频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83565</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Bring to Front</source>
+      <translation type="unfinished">置于顶层</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83567</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Send to Back</source>
+      <translation type="unfinished">置于底层</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83569</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Playback</source>
+      <extracomment>a heading: of a video's speed, loop, list and stream, as a tab</extracomment>
+      <translation type="unfinished">播放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83571</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Video</source>
+      <extracomment>a heading: of a video's own settings, as a tab</extracomment>
+      <translation type="unfinished">视频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83573</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Audio</source>
+      <extracomment>a heading: of a video's sound settings, as a tab</extracomment>
+      <translation type="unfinished">音频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83575</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Subtitles</source>
+      <extracomment>a heading: of a video's subtitle settings, as a tab</extracomment>
+      <translation type="unfinished">字幕</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83577</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset the adjustments</source>
+      <translation type="unfinished">重置调整</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83579</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>A ring for each video picked. Move it to give them all one value.</source>
+      <translation type="unfinished">每个选中的视频对应一个圆环。拖动滑块可将它们设为同一值。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83581</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Copy</source>
+      <extracomment>a button: copies all of a video's settings, to paste on others</extracomment>
+      <translation type="unfinished">复制</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83585</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Copy all of this video's settings</source>
+      <translation type="unfinished">复制此视频的全部设置</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83583</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Paste</source>
+      <extracomment>a button: gives the picked videos some of the settings copied</extracomment>
+      <translation type="unfinished">粘贴</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83587</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Give the picked videos some of the settings copied</source>
+      <translation type="unfinished">将复制的部分设置应用到选中的视频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83589</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Apply to All</source>
+      <translation type="unfinished">应用到全部</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83591</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Give every video some of this one's settings</source>
+      <translation type="unfinished">将此视频的部分设置应用到所有视频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83593</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Give every video</source>
+      <translation type="unfinished">应用到所有视频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83595</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Undo (Ctrl+Z)</source>
+      <translation type="unfinished">撤销 (Ctrl+Z)</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83597</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Redo (Ctrl+Shift+Z)</source>
+      <translation type="unfinished">重做 (Ctrl+Shift+Z)</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83599</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Turn the effects off</source>
+      <translation type="unfinished">关闭效果</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83601</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Deinterlace</source>
+      <translation type="unfinished">去隔行</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83605</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Mode</source>
+      <extracomment>how a video is deinterlaced: Yadif, Bob and the rest</extracomment>
+      <translation type="unfinished">模式</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83603</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset</source>
+      <translation type="unfinished">复位</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83607</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Paste from {video}</source>
+      <extracomment>VIDEO is as &quot;Cell 2&quot;: the one whose settings were copied</extracomment>
+      <translation type="unfinished">从 {video} 粘贴</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83609</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pick one video to copy its settings</source>
+      <translation type="unfinished">只选一个视频才能复制其设置</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83611</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pick one video to give its settings to all</source>
+      <translation type="unfinished">只选一个视频才能将其设置应用到全部</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83613</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Not with this video driver</source>
+      <translation type="unfinished">此视频驱动不支持</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83617</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Audio track</source>
+      <translation type="unfinished">音轨</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83619</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pick one video to choose its track.</source>
+      <translation type="unfinished">只选一个视频才能选择其音轨。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83615</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Audio files</source>
+      <translation type="unfinished">音频文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83621</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The languages to play first, as en, ja. Empty for any.</source>
+      <translation type="unfinished">优先播放的语言，如 en, ja。留空表示任意。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83623</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Offer the audio files beside the video</source>
+      <translation type="unfinished">提供与视频同目录的音频文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83625</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Play the videos with their own sound</source>
+      <translation type="unfinished">使用视频自带的声音播放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83627</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset the sound</source>
+      <translation type="unfinished">重置声音</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83629</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Maximum volume</source>
+      <translation type="unfinished">最大音量</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83633</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Past 100%, quiet videos get louder and loud ones distort</source>
+      <translation type="unfinished">超过 100% 时，小声的视频会变响，大声的会失真</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83631</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Above 0, the sound plays later</source>
+      <translation type="unfinished">大于 0 时，声音会延后播放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83635</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Mode</source>
+      <comment>audio channels</comment>
+      <extracomment>how the sound's channels are played: Stereo, Mono, Left...</extracomment>
+      <translation type="unfinished">声道模式</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83637</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Device</source>
+      <extracomment>where a video's sound goes out: speakers, headphones...</extracomment>
+      <translation type="unfinished">设备</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83639</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset the effects</source>
+      <translation type="unfinished">重置效果</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83641</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Even out volume</source>
+      <translation type="unfinished">音量均衡</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83645</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Every video about as loud as the others</source>
+      <translation type="unfinished">每个视频的音量与其他视频大致相同</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83643</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Night mode</source>
+      <translation type="unfinished">夜间模式</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83647</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Off</source>
+      <comment>switch</comment>
+      <extracomment>a switch turned off</extracomment>
+      <translation type="unfinished">关</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83649</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>On</source>
+      <comment>switch</comment>
+      <extracomment>a switch turned on</extracomment>
+      <translation type="unfinished">开</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83651</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sudden loud sounds quieter, speech easier to hear</source>
+      <translation type="unfinished">突然的巨响变小，人声更易听清</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83653</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Equalizer</source>
+      <translation type="unfinished">均衡器</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83655</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Bands</source>
+      <extracomment>a button that shows or hides the equalizer's sliders</extracomment>
+      <translation type="unfinished">频段</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83657</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Volume</source>
+      <translation type="unfinished">音量</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83659</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Mute</source>
+      <translation type="unfinished">静音</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83661</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>This video has no sound.</source>
+      <translation type="unfinished">此视频没有声音。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83663</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>These videos have no sound.</source>
+      <translation type="unfinished">这些视频没有声音。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83665</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Greyed out: this player can't do it.</source>
+      <translation type="unfinished">灰色：此播放器不支持该功能。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83667</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Jump</source>
+      <extracomment>the card of buttons going to another time, file, chapter or bookmark</extracomment>
+      <translation type="unfinished">跳转</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83669</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Speed</source>
+      <translation type="unfinished">播放速度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83671</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Loop</source>
+      <extracomment>the card of the stretch of a video played over and over</extracomment>
+      <translation type="unfinished">循环播放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83675</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Source</source>
+      <extracomment>the card of what a video does once finished, its folder or its list</extracomment>
+      <translation type="unfinished">来源</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83673</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Network Stream</source>
+      <extracomment>the card of a video over the network: its quality, errors, reloads</extracomment>
+      <translation type="unfinished">网络流</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83677</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>View</source>
+      <extracomment>the page of a video's shape, turn and crop in its cell</extracomment>
+      <translation type="unfinished">视图</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83681</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Zoom and position</source>
+      <extracomment>the page of a video's zoom and position in its cell</extracomment>
+      <translation type="unfinished">缩放和位置</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83679</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Picture</source>
+      <extracomment>the page of a video's brightness, contrast and effects</extracomment>
+      <translation type="unfinished">画面</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83683</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Effects</source>
+      <extracomment>heading over the switches for invert, grayscale, sepia and the rest</extracomment>
+      <translation type="unfinished">效果</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83685</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Track</source>
+      <extracomment>the card of a video's audio or subtitle track, its languages and files</extracomment>
+      <translation type="unfinished">轨道</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83687</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sound</source>
+      <extracomment>the card of a video's volume, audio delay, mode and device</extracomment>
+      <translation type="unfinished">声音</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83689</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Effects</source>
+      <comment>Audio</comment>
+      <extracomment>the card of a video's sound evened out, night mode and equalizer</extracomment>
+      <translation type="unfinished">音效</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83691</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Delay</source>
+      <extracomment>how far a video's sound or subtitles run behind its picture</extracomment>
+      <translation type="unfinished">延迟</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83693</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Look</source>
+      <extracomment>the card of how a video's subtitles look: their size, place, color, font</extracomment>
+      <translation type="unfinished">外观</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83695</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Effects</source>
+      <comment>Subtitles</comment>
+      <extracomment>the card of the outline, shadow and box around a video's subtitles</extracomment>
+      <translation type="unfinished">字幕效果</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83697</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Not synced: each video is its own.</source>
+      <translation type="unfinished">未同步：每个视频各自独立。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83699</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Some are muted. Click to mute all.</source>
+      <translation type="unfinished">部分视频已静音。点击全部静音。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83701</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Unmute</source>
+      <translation type="unfinished">解除静音</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83703</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>When finished</source>
+      <extracomment>what a video does once it gets to its end: play the next file...</extracomment>
+      <translation type="unfinished">播放结束时</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83705</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Random start</source>
+      <translation type="unfinished">随机起点</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83709</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>List</source>
+      <translation type="unfinished">列表</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83707</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Network</source>
+      <extracomment>what is done on a network error, and a live stream's reloads</extracomment>
+      <translation type="unfinished">网络</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83711</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>View mode</source>
+      <extracomment>how a video fits its cell: Fit, Fill or Stretch</extracomment>
+      <translation type="unfinished">显示模式</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83715</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Aspect ratio</source>
+      <translation type="unfinished">宽高比</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83713</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Transform</source>
+      <extracomment>heading over how a video is turned and flipped, as the menu's</extracomment>
+      <translation type="unfinished">旋转视频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83717</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Crop</source>
+      <translation type="unfinished">裁剪视频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83719</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>All</source>
+      <extracomment>a link over the groups to paste: turns them all on</extracomment>
+      <translation type="unfinished">全选</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83721</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>None</source>
+      <extracomment>a link over the groups to paste: turns them all off</extracomment>
+      <translation type="unfinished">全不选</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83723</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>A slider for each picked video</source>
+      <translation type="unfinished">为每个所选视频显示一个滑块</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83725</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{title} for each video</source>
+      <extracomment>TITLE is a slider's name, as &quot;Brightness&quot;</extracomment>
+      <translation type="unfinished">每个视频的{title}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83729</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Shift</source>
+      <extracomment>a slider moving every picked video's value by the same amount</extracomment>
+      <translation type="unfinished">整体调整</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83727</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Move them all by the same amount</source>
+      <translation type="unfinished">按相同幅度调整全部视频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83731</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Video {number}, {title}</source>
+      <extracomment>NUMBER is the video's on the map, TITLE a slider's name, as &quot;Brightness&quot;</extracomment>
+      <translation type="unfinished">视频 {number}，{title}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83733</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Mute cell {number}</source>
+      <extracomment>NUMBER is the cell's on the map</extracomment>
+      <translation type="unfinished">静音单元格 {number}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83737</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Preamp</source>
+      <extracomment>the equalizer's gain before its bands, under its slider</extracomment>
+      <translation type="unfinished">前置放大</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83739</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{FREQUENCY} Hz</source>
+      <translation type="unfinished">{FREQUENCY} Hz</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83735</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>1:05 or 50%</source>
+      <extracomment>a time or a percent of the video, as one may type it</extracomment>
+      <translation type="unfinished">1:05 或 50%</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83741</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Seek</source>
+      <extracomment>in the Jump card's heading: the Sync menu's Seek, all the videos following a seek of one</extracomment>
+      <translation type="unfinished">跳转</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83743</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Play / Pause</source>
+      <translation type="unfinished">播放/暂停</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83745</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Chapter</source>
+      <translation type="unfinished">章节</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83747</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Previous chapter</source>
+      <translation type="unfinished">上一章</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83749</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Next chapter</source>
+      <translation type="unfinished">下一章</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83751</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Previous bookmark</source>
+      <translation type="unfinished">上一个书签</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83753</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Next bookmark</source>
+      <translation type="unfinished">下一个书签</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83755</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Add</source>
+      <extracomment>a button: a bookmark where the video is</extracomment>
+      <translation type="unfinished">添加</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83757</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Bookmark where the video is</source>
+      <translation type="unfinished">在当前位置添加书签</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83759</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Manage...</source>
+      <translation type="unfinished">管理...</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83761</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Bookmarks</source>
+      <translation type="unfinished">书签</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83765</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>x</source>
+      <comment>speed</comment>
+      <extracomment>&quot;x&quot; after a speed, as in &quot;1.5x&quot;</extracomment>
+      <translation type="unfinished">x</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83763</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync</source>
+      <extracomment>in a card's heading: turns the Sync menu's switch of what the card sets on and off, all the videos following one</extracomment>
+      <translation type="unfinished">同步</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83769</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Previous file</source>
+      <translation type="unfinished">上一个文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83767</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Next file</source>
+      <translation type="unfinished">下一个文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83771</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Random</source>
+      <comment>file</comment>
+      <extracomment>a button: play a file of the folder or list picked at random</extracomment>
+      <translation type="unfinished">随机</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83773</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Play a random file</source>
+      <translation type="unfinished">随机播放一个文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83775</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>File</source>
+      <translation type="unfinished">文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83777</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Time</source>
+      <extracomment>a row's label: where the video is, to type another time over</extracomment>
+      <translation type="unfinished">时间</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83779</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Go to</source>
+      <translation type="unfinished">跳转到</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83781</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>A time or a percent. Enter to go there.</source>
+      <translation type="unfinished">时间或百分比，按 Enter 跳转。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83783</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Random</source>
+      <comment>time</comment>
+      <extracomment>a button: go to a time of the video picked at random</extracomment>
+      <translation type="unfinished">随机</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83785</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Go to a random time</source>
+      <translation type="unfinished">跳转到随机时间</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83787</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync offset</source>
+      <extracomment>a row's label: how much later things happen in a video than in the others, in seeks synced by the time</extracomment>
+      <translation type="unfinished">同步偏移</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90727</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Above 0, this video plays later</source>
+      <translation type="unfinished">大于 0 时，此视频延后播放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90729</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync offset -1 frame</source>
+      <translation type="unfinished">同步偏移 -1 帧</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90731</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync offset +1 frame</source>
+      <translation type="unfinished">同步偏移 +1 帧</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90733</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Step</source>
+      <extracomment>a row's label: buttons going back or on by seconds or a frame</extracomment>
+      <translation type="unfinished">步进</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83789</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Step %</source>
+      <extracomment>a row's label: buttons going back or on by a share of the video</extracomment>
+      <translation type="unfinished">步进 %</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83791</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Previous frame</source>
+      <translation type="unfinished">上一帧</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83795</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Next frame</source>
+      <translation type="unfinished">下一帧</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83793</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Loop the whole video</source>
+      <translation type="unfinished">循环播放整个视频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83797</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Start</source>
+      <translation type="unfinished">起点</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83799</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>End</source>
+      <translation type="unfinished">终点</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83801</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Loop Chapter</source>
+      <translation type="unfinished">循环章节</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83803</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Loop the chapter playing</source>
+      <translation type="unfinished">循环播放当前章节</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83805</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Start each pass at random</source>
+      <translation type="unfinished">每次循环从随机位置开始</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83807</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset When finished and the list settings</source>
+      <translation type="unfinished">重置“播放结束时”和列表设置</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83809</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Include subfolders</source>
+      <translation type="unfinished">包含子文件夹</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83811</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Go through the folders inside its folder too</source>
+      <translation type="unfinished">同时遍历所在文件夹中的子文件夹</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83813</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>List...</source>
+      <translation type="unfinished">列表...</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83815</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Leave</source>
+      <translation type="unfinished">退出</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83817</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Play this video alone, off its list</source>
+      <translation type="unfinished">脱离列表，单独播放此视频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83819</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Make List...</source>
+      <translation type="unfinished">创建列表...</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83821</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Make this cell play a list</source>
+      <translation type="unfinished">让此单元格播放一个列表</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83823</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>At the end</source>
+      <translation type="unfinished">列表结束时</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83825</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>If one fails</source>
+      <translation type="unfinished">播放失败时</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83827</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>after</source>
+      <extracomment>after &quot;Play next&quot;: how long to wait first</extracomment>
+      <translation type="unfinished">等待</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83829</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>s</source>
+      <extracomment>&quot;s&quot; is short for seconds, after a number</extracomment>
+      <translation type="unfinished">秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83831</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Play next after</source>
+      <translation type="unfinished">播放下一个前等待</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83833</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset the network settings</source>
+      <translation type="unfinished">重置网络设置</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83835</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Quality</source>
+      <translation type="unfinished">质量</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83837</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Network error</source>
+      <translation type="unfinished">网络错误</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83839</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Times</source>
+      <extracomment>after &quot;Reload a few times&quot;: how many</extracomment>
+      <translation type="unfinished">次数</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83841</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>times</source>
+      <extracomment>after a number of reloads, as in &quot;3 times&quot;</extracomment>
+      <translation type="unfinished">次</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83843</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Every</source>
+      <extracomment>a switch: a live stream reloaded every so many minutes</extracomment>
+      <translation type="unfinished">每隔</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83845</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reload a live stream every so often</source>
+      <translation type="unfinished">定期重新加载直播流</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83847</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>min</source>
+      <extracomment>&quot;min&quot; is short for minutes, after a number</extracomment>
+      <translation type="unfinished">分钟</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83849</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Auto reload</source>
+      <translation type="unfinished">自动重新加载</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83851</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>A time, as 1:05 or 1:05.5</source>
+      <translation type="unfinished">时间，如 1:05 或 1:05.5</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83853</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Set to Now</source>
+      <translation type="unfinished">设为当前</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83855</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Where the video is now</source>
+      <translation type="unfinished">视频当前所在的位置</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83857</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation type="unfinished">清除</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83859</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Seeks are synced: all videos follow.</source>
+      <translation type="unfinished">跳转已同步：所有视频都会跟随。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83861</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Play/Pause is synced: all videos follow.</source>
+      <translation type="unfinished">播放/暂停已同步：所有视频都会跟随。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83863</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>No chapters</source>
+      <translation type="unfinished">无章节</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83865</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pause</source>
+      <translation type="unfinished">暂停</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83867</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Play</source>
+      <comment>button</comment>
+      <translation type="unfinished">播放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83869</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Speeds are synced: all videos follow.</source>
+      <translation type="unfinished">速度已同步：所有视频都会跟随。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83871</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>A live stream plays at its own speed.</source>
+      <translation type="unfinished">直播流按其自身速度播放。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83873</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Live streams play at their own speed.</source>
+      <translation type="unfinished">直播流按各自的速度播放。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83875</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Each its own. Set to Now: each where it is.</source>
+      <translation type="unfinished">各视频各不相同。设为当前：各取其当前位置。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83877</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{count} cells</source>
+      <extracomment>how many cells: as &quot;3 cells&quot;</extracomment>
+      <translation type="unfinished">{count} 个单元格</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83879</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Subtitle track</source>
+      <translation type="unfinished">字幕轨道</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83881</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Translate to</source>
+      <extracomment>the language a site's subtitles are machine translated into</extracomment>
+      <translation type="unfinished">翻译为</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83883</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Subtitles translated by the site</source>
+      <translation type="unfinished">由网站翻译的字幕</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83885</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Subtitle files</source>
+      <translation type="unfinished">字幕文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83889</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>The languages to show first, as en, ja. Empty for none.</source>
+      <translation type="unfinished">优先显示的语言，如 en, ja。留空则不显示。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83887</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Offer the subtitle files beside the video</source>
+      <translation type="unfinished">提供与视频同目录的字幕文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83891</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Show the videos' own subtitles only</source>
+      <translation type="unfinished">仅显示视频自带的字幕</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83895</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Encoding</source>
+      <extracomment>the character set a subtitle text file is read as</extracomment>
+      <translation type="unfinished">编码</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83893</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>For a text file that isn't UTF-8. Loads the video again.</source>
+      <translation type="unfinished">用于非 UTF-8 的文本文件。会重新加载视频。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83897</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Above 0, the subtitles show later</source>
+      <translation type="unfinished">大于 0 时，字幕会延后显示</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83899</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset the look</source>
+      <translation type="unfinished">重置外观</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83905</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation type="unfinished">大小</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83903</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Of the usual size, which follows the video</source>
+      <translation type="unfinished">相对常规大小，常规大小随视频而变</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83901</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Position</source>
+      <extracomment>where a video's subtitles are: how far up from the bottom</extracomment>
+      <translation type="unfinished">位置</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83907</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>px</source>
+      <extracomment>&quot;px&quot; is short for pixels, after a number</extracomment>
+      <translation type="unfinished">px</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83909</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>How far up from the bottom, in the video's pixels</source>
+      <translation type="unfinished">距底部的高度，以视频像素计</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83911</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Color</source>
+      <translation type="unfinished">颜色</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83913</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Font</source>
+      <translation type="unfinished">字体</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83915</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Bold</source>
+      <translation type="unfinished">加粗</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83919</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Outline</source>
+      <translation type="unfinished">描边</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83917</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Outline color</source>
+      <translation type="unfinished">描边颜色</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83921</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Shadow</source>
+      <translation type="unfinished">阴影</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83923</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Shadow color</source>
+      <translation type="unfinished">阴影颜色</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83925</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Background box</source>
+      <translation type="unfinished">背景框</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83927</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Background color</source>
+      <translation type="unfinished">背景颜色</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83929</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Text on a solid box, readable over any picture</source>
+      <translation type="unfinished">文字置于纯色框上，在任何画面上都清晰可读</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83931</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Choose...</source>
+      <extracomment>a button, none picked yet: opens the list of languages to pick from</extracomment>
+      <translation type="unfinished">选择...</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83933</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>This video has no subtitles.</source>
+      <translation type="unfinished">此视频没有字幕。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83935</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>These videos have no subtitles.</source>
+      <translation type="unfinished">这些视频没有字幕。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83937</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Languages</source>
+      <translation type="unfinished">语言</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83939</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Detect</source>
+      <extracomment>a switch: offers the audio or subtitle files named after the video, beside it</extracomment>
+      <translation type="unfinished">自动检测</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83941</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Add File...</source>
+      <translation type="unfinished">添加文件...</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83943</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Remove Files</source>
+      <extracomment>a button: the audio or subtitle files added to the videos picked taken off</extracomment>
+      <translation type="unfinished">移除文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83945</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>ms</source>
+      <extracomment>&quot;ms&quot; is short for milliseconds, after a number</extracomment>
+      <translation type="unfinished">毫秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83947</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>en, ja</source>
+      <extracomment>an example of the languages to type: their codes, kept as they are</extracomment>
+      <translation type="unfinished">en, ja</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83949</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Only for a file on this computer</source>
+      <translation type="unfinished">仅限本机上的文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83951</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pick one video to add a file</source>
+      <translation type="unfinished">请只选择一个视频来添加文件</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83953</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{seconds} s</source>
+      <extracomment>SECONDS is a number of seconds, as &quot;-2&quot; or &quot;+2&quot;</extracomment>
+      <translation type="unfinished">{seconds} 秒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83955</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Drag a side or a corner to crop more or less</source>
+      <translation type="unfinished">拖动边或角来调整裁剪</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83957</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Drag to move the picture, a corner to zoom</source>
+      <translation type="unfinished">拖动以移动画面，拖动角以缩放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83959</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset the view</source>
+      <translation type="unfinished">复位显示</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83961</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Video track</source>
+      <translation type="unfinished">视频轨道</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83963</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Left</source>
+      <translation type="unfinished">左侧</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83965</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Right</source>
+      <translation type="unfinished">右侧</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83967</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Top</source>
+      <translation type="unfinished">顶部</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83969</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Bottom</source>
+      <translation type="unfinished">底部</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83971</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pixels of the video</source>
+      <translation type="unfinished">视频像素</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83973</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Left and right the same</source>
+      <translation type="unfinished">左右相同</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83977</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Top and bottom the same</source>
+      <translation type="unfinished">上下相同</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83975</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Preview</source>
+      <extracomment>a button that shows or hides a small picture of the change</extracomment>
+      <translation type="unfinished">预览</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83979</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Off</source>
+      <extracomment>the video track's choice of none: no picture, the sound alone</extracomment>
+      <translation type="unfinished">关闭</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83981</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Pick one video to choose its track</source>
+      <translation type="unfinished">只选一个视频才能选择其轨道</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83983</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Custom</source>
+      <extracomment>a crop by margins set by hand, not to a shape</extracomment>
+      <translation type="unfinished">自定义</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83985</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{shown} of {whole}</source>
+      <extracomment>SHOWN and WHOLE are sizes, as &quot;1280x720 of 1920x1080&quot;: the picture left after the crop, of all of it</extracomment>
+      <translation type="unfinished">{shown} / {whole}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83987</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Reset zoom and position</source>
+      <translation type="unfinished">复位缩放和位置</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83989</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <extracomment>the name of a video's zoom slider</extracomment>
+      <translation type="unfinished">缩放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83991</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Zoom to cursor</source>
+      <translation type="unfinished">以光标为中心缩放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83993</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Alignment</source>
+      <translation type="unfinished">对齐</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83995</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Across</source>
+      <extracomment>how far a video is moved from its place, left or right</extracomment>
+      <translation type="unfinished">水平</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83997</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Up / down</source>
+      <extracomment>how far a video is moved from its place, up or down</extracomment>
+      <translation type="unfinished">垂直</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>83999</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Position reset</source>
+      <translation type="unfinished">位置复位</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84001</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Allow moving past the edges</source>
+      <translation type="unfinished">允许移出边界</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84003</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Zoom and position are synced: all videos follow.</source>
+      <translation type="unfinished">缩放和位置已同步：所有视频都会跟随。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84005</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Invert</source>
+      <extracomment>an effect: the picture's colours turned to their opposites</extracomment>
+      <translation type="unfinished">反色</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84007</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Grayscale</source>
+      <translation type="unfinished">灰度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84011</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sepia</source>
+      <translation type="unfinished">棕褐色</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84009</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Posterize</source>
+      <extracomment>an effect: the picture in a few flat colours</extracomment>
+      <translation type="unfinished">色调分离</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84013</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sharpen</source>
+      <extracomment>an effect: the picture's edges made crisper</extracomment>
+      <translation type="unfinished">锐化</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84015</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Grain</source>
+      <extracomment>an effect: fine noise over the picture, as film has</extracomment>
+      <translation type="unfinished">颗粒</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84017</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Preferred</source>
+      <extracomment>an audio choice: the preferred languages' track, &quot;Preferred (English)&quot;</extracomment>
+      <translation type="unfinished">首选</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84021</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{} (not connected)</source>
+      <extracomment>an audio device picked but not plugged in; {} is its name</extracomment>
+      <translation type="unfinished">{} (未连接)</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84019</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>System Default</source>
+      <translation type="unfinished">系统默认</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84023</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Cell {number}</source>
+      <extracomment>a cell, by its number on the map</extracomment>
+      <translation type="unfinished">单元格 {number}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84025</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>No cell picked</source>
+      <translation type="unfinished">未选择单元格</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84027</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Click a box to pick a cell. Shift-click for more.</source>
+      <translation type="unfinished">点击方框选择单元格。按住 Shift 点击可多选。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84029</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Cells {numbers}</source>
+      <extracomment>NUMBERS is as &quot;1, 3, 6-10&quot; (with an en dash): the cells' numbers on the map</extracomment>
+      <translation type="unfinished">单元格 {numbers}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84031</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Muted</source>
+      <extracomment>the video picked: its sound off</extracomment>
+      <translation type="unfinished">静音</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84033</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Live</source>
+      <extracomment>the video picked: a live stream</extracomment>
+      <translation type="unfinished">直播</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84035</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Audio only</source>
+      <extracomment>the video picked: sound with no picture</extracomment>
+      <translation type="unfinished">仅音频</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84037</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{count} muted</source>
+      <extracomment>COUNT is how many of the videos picked: as &quot;2 muted&quot;</extracomment>
+      <translation type="unfinished">{count} 个静音</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84039</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Playing</source>
+      <extracomment>the state of the video picked</extracomment>
+      <translation type="unfinished">正在播放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84041</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Paused</source>
+      <extracomment>the state of the video picked</extracomment>
+      <translation type="unfinished">已暂停</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84043</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <extracomment>the state of the video picked</extracomment>
+      <translation type="unfinished">已停止</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84045</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Loading</source>
+      <extracomment>the state of the video picked</extracomment>
+      <translation type="unfinished">正在加载</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84047</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Failed</source>
+      <extracomment>the state of the video picked: it could not be opened or played</extracomment>
+      <translation type="unfinished">失败</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84049</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{count} playing</source>
+      <extracomment>COUNT is how many of the videos picked: as &quot;4 playing&quot;</extracomment>
+      <translation type="unfinished">{count} 个正在播放</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84051</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{count} paused</source>
+      <extracomment>COUNT is how many of the videos picked: as &quot;1 paused&quot;</extracomment>
+      <translation type="unfinished">{count} 个已暂停</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84053</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{count} stopped</source>
+      <extracomment>COUNT is how many of the videos picked: as &quot;2 stopped&quot;</extracomment>
+      <translation type="unfinished">{count} 个已停止</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84055</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{count} loading</source>
+      <extracomment>COUNT is how many of the videos picked: as &quot;3 loading&quot;</extracomment>
+      <translation type="unfinished">{count} 个正在加载</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84057</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{count} failed</source>
+      <extracomment>COUNT is how many of the videos picked: as &quot;1 failed&quot;</extracomment>
+      <translation type="unfinished">{count} 个失败</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84059</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Grid map</source>
+      <translation type="unfinished">网格图</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84061</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation type="unfinished">亮度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84063</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Contrast</source>
+      <translation type="unfinished">对比度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84067</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Saturation</source>
+      <translation type="unfinished">饱和度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84065</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Hue</source>
+      <translation type="unfinished">色调</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84069</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Gamma</source>
+      <translation type="unfinished">伽马</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84071</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sepia strength</source>
+      <translation type="unfinished">棕褐色强度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84073</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Posterize levels</source>
+      <extracomment>how many shades of each colour posterize leaves</extracomment>
+      <translation type="unfinished">色调分离级数</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84075</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sharpen strength</source>
+      <translation type="unfinished">锐化强度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84077</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Grain strength</source>
+      <translation type="unfinished">颗粒强度</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84079</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{effect} on</source>
+      <extracomment>said on a cell: EFFECT is as &quot;Sepia&quot;, an effect of the picture</extracomment>
+      <translation type="unfinished">{effect} 已开启</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84083</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>{effect} off</source>
+      <extracomment>said on a cell: EFFECT is as &quot;Sepia&quot;, an effect of the picture</extracomment>
+      <translation type="unfinished">{effect} 已关闭</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84085</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Picture reset</source>
+      <extracomment>said on a cell, its picture put back as it was</extracomment>
+      <translation type="unfinished">画面已重置</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84081</extra-gp-crowdin>
     </message>
   </context>
   <context>
@@ -12287,6 +16415,29 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-24</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>66385</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Sync offset: {OFFSET}</source>
+      <extracomment>OFFSET is as &quot;+0:03&quot; or &quot;-0:00.100&quot;</extracomment>
+      <translation type="unfinished">同步偏移：{OFFSET}</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90735</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Starts in {TIME}</source>
+      <extracomment>TIME is as &quot;0:02&quot;</extracomment>
+      <translation type="unfinished">{TIME} 后开始</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90737</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>Ended</source>
+      <translation type="unfinished">已结束</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90739</extra-gp-crowdin>
     </message>
     <message>
       <source>List</source>
@@ -12379,6 +16530,13 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-23</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>66405</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>No room for a copy. Make the grid bigger.</source>
+      <translation type="unfinished">空间不足，无法复制。请扩大网格。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84087</extra-gp-crowdin>
     </message>
     <message>
       <source>Grid is full ({COLS}x{ROWS}). {COUNT} files were not added.</source>
@@ -12738,19 +16896,20 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-crowdin>66499</extra-gp-crowdin>
     </message>
     <message>
+      <source>{VERSION}, downloaded by GridPlayer, released {DAYS} days ago</source>
+      <extracomment>the yt-dlp version, as &quot;2025.10.22&quot;</extracomment>
+      <translation type="unfinished">{VERSION}，由 GridPlayer 下载，发布于 {DAYS} 天前</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90741</extra-gp-crowdin>
+    </message>
+    <message>
       <source>{VERSION}, released {DAYS} days ago</source>
       <extracomment>the yt-dlp version, as &quot;2025.10.22&quot;</extracomment>
       <translation type="unfinished">{VERSION}，发布于 {DAYS} 天前</translation>
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>66503</extra-gp-crowdin>
-    </message>
-    <message>
-      <source>YouTube changes what it serves every few weeks, and an old yt-dlp is the most common reason a link stops resolving. It ships with GridPlayer, so updating it means updating GridPlayer.</source>
-      <translation type="unfinished">YouTube 每隔几周就会调整提供视频的方式。链接无法解析，最常见的原因是 yt-dlp 版本太旧。yt-dlp 随 GridPlayer 一起提供，更新 GridPlayer 即可更新 yt-dlp。</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>66501</extra-gp-crowdin>
     </message>
     <message>
       <source>{RUNTIMES} is too old for yt-dlp</source>
@@ -12821,11 +16980,11 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-crowdin>66519</extra-gp-crowdin>
     </message>
     <message>
-      <source>The rest of the checkup runs without them, as playback would. Tick &quot;Use stored cookies&quot; to have them sent.</source>
-      <translation type="unfinished">接下来的检查会和实际播放一样，不发送这些 cookies。勾选「使用已保存的 cookies」即可发送。</translation>
-      <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
-      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
-      <extra-gp-crowdin>66523</extra-gp-crowdin>
+      <source>The rest of the checkup runs without them, as playback would. Turn on &quot;Use cookies&quot; to have them sent.</source>
+      <translation type="unfinished">其余检查不使用它们，与播放时一致。开启“使用 cookies”即可发送它们。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-08</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-08</extra-gp-reviewed>
+      <extra-gp-crowdin>84089</extra-gp-crowdin>
     </message>
     <message>
       <source>{STORED}, none of them still good</source>
@@ -12945,6 +17104,21 @@ Yadif (2x)、Bob 和荧光会将帧率翻倍，同时播放多个视频时更耗
       <extra-gp-ai>codex/gpt-6.2-sol/high 2026-11-25</extra-gp-ai>
       <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-11-25</extra-gp-reviewed>
       <extra-gp-crowdin>66555</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>YouTube changes what it serves every few weeks, and an old yt-dlp is the most common reason a link stops resolving. Update it in Settings, Streaming, yt-dlp.</source>
+      <extracomment>Settings and Streaming are names of the settings window and its group; yt-dlp is the page's</extracomment>
+      <translation type="unfinished">YouTube 每隔几周就会更改其提供内容的方式，而旧版 yt-dlp 是链接无法解析的最常见原因。请在 设置 &gt; 串流 &gt; yt-dlp 中更新。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90743</extra-gp-crowdin>
+    </message>
+    <message>
+      <source>YouTube changes what it serves every few weeks, and an old yt-dlp is the most common reason a link stops resolving. Update it with pip, or with your system.</source>
+      <translation type="unfinished">YouTube 每隔几周就会更改其提供内容的方式，而旧版 yt-dlp 是链接无法解析的最常见原因。请使用 pip 或系统的包管理器更新。</translation>
+      <extra-gp-ai>claude/claude-opus-5-5/high 2026-12-17</extra-gp-ai>
+      <extra-gp-reviewed>claude/claude-opus-5-5/high 2026-12-18</extra-gp-reviewed>
+      <extra-gp-crowdin>90745</extra-gp-crowdin>
     </message>
     <message>
       <source>Nothing named deno, node, qjs or bun is in {FOLDER}, which this page is pointing at.</source>

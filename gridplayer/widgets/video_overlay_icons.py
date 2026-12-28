@@ -45,22 +45,41 @@ def draw_play(rect, painter, color_fg, color_bg):
     painter.fillPath(path, QBrush(color_fg))
 
 
-def draw_skip(rect, painter, color, *, forward):
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    if not forward:
-        painter.translate(rect.width(), 0)
-        painter.scale(-1, 1)
+def _draw_skip(rect, painter, color_fg, is_forward: bool):
+    """Play's triangle, smaller, against a bar: on to the next, or back to
+    the one before, pointing the other way."""
 
-    left = rect.left() + 5
-    right = rect.right() - 4
-    top = rect.top() + 5
-    bottom = rect.bottom() - 4
-    path = QPainterPath(QPointF(left, top))
-    path.lineTo(right - 2, (top + bottom) / 2)
-    path.lineTo(left, bottom)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+
+    box = _icon_box(rect)
+    top, bottom, left, right = box.top(), box.bottom(), box.left(), box.right()
+    middle = box.center().y()
+    bar = 3
+
+    path = QPainterPath()
+    if is_forward:
+        path.moveTo(left, top)
+        path.lineTo(right - bar, middle)
+        path.lineTo(left, bottom)
+        bar_left = right - bar
+    else:
+        path.moveTo(right, top)
+        path.lineTo(left + bar, middle)
+        path.lineTo(right, bottom)
+        bar_left = left
     path.closeSubpath()
-    painter.fillPath(path, color)
-    painter.fillRect(right - 1, top, 2, bottom - top, color)
+
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.fillPath(path, QBrush(color_fg))
+    _fill(painter, color_fg, QRectF(bar_left, top, bar, box.height()))
+
+
+def draw_next(rect, painter, color_fg, color_bg):
+    _draw_skip(rect, painter, color_fg, is_forward=True)
+
+
+def draw_previous(rect, painter, color_fg, color_bg):
+    _draw_skip(rect, painter, color_fg, is_forward=False)
 
 
 def draw_pause(rect, painter, color_fg, color_bg):
@@ -290,3 +309,51 @@ def draw_spin_circle(
     # the box under it may let the picture through
     painter.setPen(QPen(color_fg, 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
     painter.drawArc(rect_spin, (-spin + 90) * 16, 16 * 270)
+
+
+def draw_sliders(rect, painter, color_fg, color_bg):
+    """Three sliders, each a line and its knob: the video's parameters, as
+    the menu's icon has it."""
+
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+
+    # as big as the cross beside it
+    box = QRectF(QRect(rect).adjusted(4, 4, -4, -4))
+    knob = box.width() * 0.17
+    line = QPen(_line_pen(color_fg))
+    line.setWidthF(max(2.0, box.width() * 0.14))
+
+    for row, at in ((0.16, 0.3), (0.5, 0.7), (0.84, 0.45)):
+        y = box.top() + row * box.height()
+        painter.setPen(line)
+        painter.drawLine(QPointF(box.left() + 1, y), QPointF(box.right() - 1, y))
+
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(color_fg)
+        painter.drawEllipse(QPointF(box.left() + at * box.width(), y), knob, knob)
+
+
+def draw_offset(rect: QRectF, painter, color_fg):
+    """The Offset sign, as the sync-offset icon is: two tracks, a marker
+    above the one and below the other, apart. Drawn on a 24-unit square."""
+
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    painter.translate(rect.topLeft())
+    painter.scale(rect.width() / 24, rect.height() / 24)
+    painter.setPen(Qt.PenStyle.NoPen)
+
+    path = QPainterPath()
+    path.addRect(QRectF(1.5, 9, 21, 1.5))
+    path.addRect(QRectF(1.5, 13.5, 21, 1.5))
+    for points in (
+        ((4.5, 2.25), (10.5, 2.25), (10.5, 5.25), (7.5, 7.5), (4.5, 5.25)),
+        ((13.5, 21.75), (19.5, 21.75), (19.5, 18.75), (16.5, 16.5), (13.5, 18.75)),
+    ):
+        path.moveTo(*points[0])
+        for point in points[1:]:
+            path.lineTo(*point)
+        path.closeSubpath()
+
+    painter.fillPath(path, QBrush(color_fg))
+    painter.restore()

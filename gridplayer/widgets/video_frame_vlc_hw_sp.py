@@ -9,6 +9,7 @@ from gridplayer.params.static import (
     SeekAim,
     VideoDeinterlace,
     VideoDeinterlaceMode,
+    VideoTransform,
     ViewParams,
 )
 from gridplayer.settings import Settings
@@ -17,14 +18,18 @@ from gridplayer.utils.qt import MILLISECONDS, QABC, qt_connect
 from gridplayer.vlc_player.instance import InstanceVLC
 from gridplayer.vlc_player.player_base import VlcPlayerBase
 from gridplayer.vlc_player.static import Media, MediaInput
-from gridplayer.vlc_player.video_driver_base import VLCVideoDriver
-from gridplayer.widgets.video_frame_vlc_base import (
+from gridplayer.widgets.video_driver_base import VideoDriverBase
+from gridplayer.widgets.video_frame_base import (
     NATIVE_VIEW_RESIZE_INTERVAL_MS,
-    VideoFrameVLC,
+    VideoFrameBase,
 )
 
 
 class PlayerProcessSingleVLCHWSP(QThread, VlcPlayerBase, metaclass=QABC):
+    is_picture_on_gpu = True
+    is_gl_output = env.IS_LINUX
+    is_placed_by_vlc = True
+
     playback_status_changed = pyqtSignal(bool)
     time_changed = pyqtSignal(MILLISECONDS)
     error_signal = pyqtSignal(str, tuple)
@@ -92,7 +97,7 @@ class PlayerProcessSingleVLCHWSP(QThread, VlcPlayerBase, metaclass=QABC):
 
     @pyqtSlot()
     def _on_vout_reapply(self):
-        self._apply_media_input_view()
+        self._reapply_to_output()
 
     @pyqtSlot()
     def _on_chapters_refresh(self):
@@ -222,7 +227,7 @@ class PlayerProcessSingleVLCHWSP(QThread, VlcPlayerBase, metaclass=QABC):
         self._instance_ready_event.wait()
 
 
-class VideoDriverVLCHWSP(VLCVideoDriver):
+class VideoDriverVLCHWSP(VideoDriverBase):
     cmd_load_video = pyqtSignal(MediaInput)
     cmd_snapshot = pyqtSignal()
     cmd_screenshot = pyqtSignal()
@@ -240,8 +245,12 @@ class VideoDriverVLCHWSP(VLCVideoDriver):
     cmd_add_audio_slave = pyqtSignal(str)
     cmd_set_audio_channel_mode = pyqtSignal(AudioChannelMode)
     cmd_set_deinterlace = pyqtSignal(VideoDeinterlace, VideoDeinterlaceMode)
+    cmd_set_picture = pyqtSignal(object)
+    cmd_set_transform = pyqtSignal(VideoTransform)
     cmd_set_audio_delay = pyqtSignal(int)
     cmd_set_subtitle_delay = pyqtSignal(int)
+    cmd_set_subtitle_style = pyqtSignal(object)
+    cmd_set_audio_effects = pyqtSignal(object)
     cmd_adjust_view = pyqtSignal(tuple, ViewParams)
     cmd_set_log_level_vlc = pyqtSignal(int)
 
@@ -282,8 +291,12 @@ class VideoDriverVLCHWSP(VLCVideoDriver):
             (self.cmd_add_audio_slave, self.player.add_audio_slave),
             (self.cmd_set_audio_channel_mode, self.player.set_audio_channel_mode),
             (self.cmd_set_deinterlace, self.player.set_deinterlace),
+            (self.cmd_set_picture, self.player.set_picture),
+            (self.cmd_set_transform, self.player.set_transform),
             (self.cmd_set_audio_delay, self.player.set_audio_delay),
             (self.cmd_set_subtitle_delay, self.player.set_subtitle_delay),
+            (self.cmd_set_subtitle_style, self.player.set_subtitle_style),
+            (self.cmd_set_audio_effects, self.player.set_audio_effects),
             (self.cmd_adjust_view, self.player.adjust_view),
             (self.cmd_set_log_level_vlc, self.player.set_log_level_vlc),
         )
@@ -352,11 +365,23 @@ class VideoDriverVLCHWSP(VLCVideoDriver):
     def set_deinterlace(self, deinterlace, mode):
         self.cmd_set_deinterlace.emit(deinterlace, mode)
 
+    def set_picture(self, picture):
+        self.cmd_set_picture.emit(picture)
+
+    def set_transform(self, transform):
+        self.cmd_set_transform.emit(transform)
+
     def set_audio_delay(self, delay_ms):
         self.cmd_set_audio_delay.emit(delay_ms)
 
     def set_subtitle_delay(self, delay_ms):
         self.cmd_set_subtitle_delay.emit(delay_ms)
+
+    def set_subtitle_style(self, style):
+        self.cmd_set_subtitle_style.emit(style)
+
+    def set_audio_effects(self, effects):
+        self.cmd_set_audio_effects.emit(effects)
 
     def adjust_view(self, size, view):
         self.cmd_adjust_view.emit(size, view)
@@ -365,7 +390,7 @@ class VideoDriverVLCHWSP(VLCVideoDriver):
         self.cmd_set_log_level_vlc.emit(log_level)
 
 
-class VideoFrameVLCHWSP(VideoFrameVLC):
+class VideoFrameVLCHWSP(VideoFrameBase):
     resize_view_interval_ms = NATIVE_VIEW_RESIZE_INTERVAL_MS
     is_native_surface = True
     # Not hidden while loading on Windows: the first picture comes out glitchy and

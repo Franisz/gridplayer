@@ -106,7 +106,8 @@ playback, seeking, rate and its Qt events. Everything else lives in a part, a
 `VideoBlockPart` subclass in its own `video_block_<part>.py`, kept on the
 block as an attribute: `status`, `bookmarker`, `view`, `chapters`,
 `sponsorblock`, `subtitles`, `audio`, `loop`, `screenshot`, `recovery`,
-`stream`, `navigation` and `time_ahead`.
+`stream`, `navigation`, `time_ahead`, `picture`, `marks`, `still`,
+`short_time` and `buffering`.
 
 * A part reaches its block through `self._block`. When moving a method into
   a part, every `self.x` that is the block's must become `self._block.x`. A
@@ -208,6 +209,11 @@ use nothing newer than 6.11.
   `QPointF`.
 * `QTimer.singleShot(0, obj.signal.emit)` crashes the process if `obj` is
   deleted before it runs: pass the signal itself, `obj.signal`.
+* PyQt can give an event filter or `event()` an event as the object of an old
+  one that was at its address, should that be still held (#349). The app's
+  first filter, the tooltips', gives each event its own object
+  (`utils/stale_events.py`): a filter for the whole app put in once it runs
+  goes in with `filter_app_events`, to stay behind it.
 * An app-wide event filter keeps no Python reference to a window Qt made
   itself (a combo box's list): it can go without Python knowing. Keep its
   address (`sip.unwrapinstance`) and look it up in `topLevelWidgets()`.
@@ -244,8 +250,10 @@ the entry happens to exist, but never reaches translators.
 * A choice or toggle shown both in the menu (`params/actions.py`,
   `player/managers/active_block.py`) and in the settings form
   (`params/settings_fields/`) uses one context named after the setting
-  (e.g. `Transform`, `When Finished`, `Playlist Settings`). Other menu strings
-  use `Actions`; other settings form strings use `SettingsDialog`.
+  (e.g. `Transform`, `When Finished`, `Playlist Settings`); one shown in the
+  menu and the Parameters window uses the window's, `Video Parameters`.
+  Other menu strings use `Actions`; other settings form strings use
+  `SettingsDialog`.
 * A translator note (`#: ...` on the line above the call; pylupdate6 makes
   it an `<extracomment>`, shown on Crowdin and to the AI) says what the
   translator can't see in the text itself. Write one only for:
@@ -306,6 +314,9 @@ matters while doing anything else:
   needs of the libmpv loaded is asked of it once a run
   (`mpv_player/abilities.py`), and what it hasn't got is greyed out or
   left out, never assumed from the platform.
+* A user shader is read once per file name and kept for good, and 0.40's
+  OpenGL renderer refuses `//!PARAM`: write the values into the shader and
+  give each text a file of its own (`_effects_shader_file`).
 * With no PipeWire server, libmpv 0.41 (Ubuntu 26.04) can hang for good
   giving up on PipeWire's output: opening the sound, or listing the devices
   (`audio-device-list` tries every output). Nothing waits on that list

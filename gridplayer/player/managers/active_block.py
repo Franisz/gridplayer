@@ -6,8 +6,6 @@ from PyQt6.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QCursor
 from PyQt6.QtWidgets import QApplication
 
-from gridplayer.dialogs.crop import SetCropDialog
-from gridplayer.dialogs.position import SetPositionDialog
 from gridplayer.models.audio_device import resolve_device_id
 from gridplayer.models.audio_selection import (
     AudioDefault,
@@ -33,6 +31,7 @@ from gridplayer.models.subtitle_selection import (
     SubtitleTrackId,
 )
 from gridplayer.mpv_player import abilities
+from gridplayer.mpv_player.audio_effects import unavailable_effects
 from gridplayer.mpv_player.deinterlace import unavailable_modes
 from gridplayer.params.static import (
     NO_CROP_RATIO,
@@ -107,7 +106,7 @@ LOADING_COMMANDS = frozenset(
 # the mouse fires these continuously, so they are dropped all through a
 # load as a matter of course and saying so only buries the drops that mean
 # something
-QUIETLY_DROPPED_COMMANDS = frozenset({"show_overlay"})
+QUIETLY_DROPPED_COMMANDS = frozenset({"show_overlay", "hover.pointer_moved"})
 
 # how often to look whether the buttons held have been let go of: a release
 # that does something stops at the video, never seen here
@@ -143,8 +142,6 @@ class ActiveBlockManager(ManagerBase):
     def commands(self):
         return {
             "active": self.cmd_active,
-            "crop_dialog": self.cmd_crop_dialog,
-            "position_dialog": self.cmd_position_dialog,
             "is_active_runtime_param_set_to": self.is_active_runtime_param_set_to,
             "is_active_param_set_to": self.is_active_param_set_to,
             "is_active_crop_off": self.is_active_crop_off,
@@ -157,9 +154,12 @@ class ActiveBlockManager(ManagerBase):
             "active_list_crop_ratio_title": self.active_list_crop_ratio_title,
             "is_active_initialized": self.is_active_initialized,
             "is_active_playable": self.is_active_playable,
+            "is_active_pausable": self.is_active_pausable,
             "is_active_stoppable": self.is_active_stoppable,
             "is_active_seekable": self.is_active_seekable,
             "is_active_live": self.is_active_live,
+            "is_active_still": self.is_active_still,
+            "is_active_picture": self.is_active_picture,
             "is_active_multistream": self.is_active_multistream,
             "is_active_audio_language": self.is_active_audio_language,
             "is_active_audio_track": self.is_active_audio_track,
@@ -175,6 +175,7 @@ class ActiveBlockManager(ManagerBase):
             "is_active_has_audio": self.is_active_has_audio,
             "is_active_has_video": self.is_active_has_video,
             "is_deinterlace_mode_possible": self.is_deinterlace_mode_possible,
+            "is_audio_effect_possible": self.is_audio_effect_possible,
             "is_subtitle_file_readable": self.is_subtitle_file_readable,
             "is_active_has_subtitles": self.is_active_has_subtitles,
             "is_active_subtitle_track": self.is_active_subtitle_track,
@@ -219,24 +220,6 @@ class ActiveBlockManager(ManagerBase):
         # a dotted name, "bookmarks.next", reaches a part of the block
         return attrgetter(command)(self._ctx.active_block)(*args)
 
-    def cmd_crop_dialog(self):
-        if self.is_no_active_block or not self.is_active_has_video():
-            return
-
-        dialog = SetCropDialog.for_video_block(
-            self._ctx.active_block, parent=self.parent()
-        )
-
-        dialog.exec()
-
-    def cmd_position_dialog(self):
-        if self.is_no_active_block or not self.is_active_has_video():
-            return
-
-        dialog = SetPositionDialog(self._ctx.active_block, parent=self.parent())
-
-        dialog.exec()
-
     def is_active_initialized(self):
         if self.is_no_active_block:
             return False
@@ -249,6 +232,12 @@ class ActiveBlockManager(ManagerBase):
 
         return self._ctx.active_block.is_playable
 
+    def is_active_pausable(self):
+        if self.is_no_active_block:
+            return False
+
+        return self._ctx.active_block.is_pausable
+
     def is_active_stoppable(self):
         if self.is_no_active_block:
             return False
@@ -259,7 +248,8 @@ class ActiveBlockManager(ManagerBase):
         if self.is_no_active_block:
             return False
 
-        active_video_param = getattr(self._ctx.active_block.video_params, param_name)
+        # a part of one, as "audio_effects.levelling", by its dotted name
+        active_video_param = attrgetter(param_name)(self._ctx.active_block.video_params)
 
         return active_video_param == param_value
 
@@ -354,7 +344,13 @@ class ActiveBlockManager(ManagerBase):
         if not self.is_active_initialized():
             return False
 
-        return not self._ctx.active_block.is_live
+        return self._ctx.active_block.is_seekable
+
+    def is_active_still(self):
+        return self.is_active_initialized() and self._ctx.active_block.is_still
+
+    def is_active_picture(self):
+        return self.is_active_initialized() and self._ctx.active_block.is_picture
 
     def is_active_live(self):
         if not self.is_active_initialized():
@@ -412,6 +408,15 @@ class ActiveBlockManager(ManagerBase):
             return True
 
         return mode not in unavailable_modes(abilities.known())
+
+    def is_audio_effect_possible(self, name):
+        """Greyed out where this MPV's FFmpeg hasn't got the effect's
+        filters, by its name in AudioEffects. VLC has them all."""
+
+        if not self._is_active_on_mpv():
+            return True
+
+        return name not in unavailable_effects(abilities.known())
 
     def is_subtitle_file_readable(self, file_path):
         """Greyed out where this MPV's FFmpeg can't read the file's format."""
@@ -674,94 +679,22 @@ class ActiveBlockManager(ManagerBase):
         if self.is_no_active_block:
             return []
 
-        # a dubbed video is the same ladder over again in every language,
-        # and only one of them is the one being played
-        ladder = self._ctx.active_block.stream.ladder
+        standing, video_rungs, audio_rungs = stream_qualities(self._ctx.active_block)
 
-        playing = self._ctx.active_block.stream.quality_playing
-
-        # a ladder is stored worst first, and a menu of it reads the other way
-        video_rungs = [
-            _stream_menu_item(quality, is_playing=quality == playing)
-            for quality in reversed(list(ladder.video_streams))
-        ]
-        audio_rungs = [
-            _stream_menu_item(quality, is_playing=quality == playing)
-            for quality in reversed(list(ladder.audio_only_streams))
-        ]
-
-        return _separated(
-            self._standing_quality_items(
-                has_video=bool(video_rungs), has_audio=bool(audio_rungs)
-            ),
-            video_rungs,
-            audio_rungs,
-        )
-
-    def _standing_quality_items(self, has_video: bool, has_audio: bool) -> list:
-        """The choices that name what to pick rather than which rung.
-
-        One of these stays chosen from one reload to the next, so it has
-        to be on the menu even where this ladder cannot honour it. A
-        choice left off the menu while it is still in force is a menu
-        that looks like nothing is chosen at all, and the pane then has
-        nowhere left to say why it is playing what it is playing.
-
-        Where there are no video rungs the three of them all come to the
-        same rung, so only the one that was asked for is worth offering.
-        """
-
-        wanted = (
-            (STREAM_QUALITY_AUTO, translate("Stream Quality", "Auto"), has_video),
-            (STREAM_QUALITY_BEST, translate("Stream Quality", "Best"), has_video),
-            (
-                STREAM_QUALITY_AUDIO_ONLY,
-                translate("Stream Quality", "Audio Only"),
-                has_audio,
-            ),
-        )
-
-        items = []
-
-        for quality, title, is_on_offer in wanted:
-            if not (is_on_offer or self._is_quality_chosen(quality)):
-                continue
-
-            items.append(self._standing_quality_menu_item(quality, title))
+        standing_items = []
+        for quality, title, _is_playing in standing:
+            standing_items.append(_standing_quality_menu_item(quality, title))
 
             # the wait belongs with the switch that makes it matter, and
             # there is nothing for a pane to adapt to without video rungs
-            if quality == STREAM_QUALITY_AUTO and has_video:
-                items.append(_quality_adapt_delay_menu_item())
+            if quality == STREAM_QUALITY_AUTO and video_rungs:
+                standing_items.append(_quality_adapt_delay_menu_item())
 
-        return items
-
-    def _standing_quality_menu_item(self, quality: str, title: str):
-        """A rung asked for by what it is rather than by name.
-
-        The name the choice lands on is the one thing it does not say, and
-        that name is the whole list underneath, so the menu is the only
-        place the pane ever admits which rung it settled on. That goes
-        double for a choice this ladder could not honour, where the rung
-        named here is the only sign that it could not.
-        """
-
-        playing = self._ctx.active_block.stream.quality_playing
-
-        if self._is_quality_chosen(quality) and playing:
-            title = f"{title} ({playing})"
-
-        return {
-            "title": title,
-            "icon": "empty",
-            "func": ("active", "stream.switch_quality", quality),
-            "check_if": ("is_active_param_set_to", "stream_quality", quality),
-            "is_choice": True,
-            "show_if": "is_active_multistream",
-        }
-
-    def _is_quality_chosen(self, quality: str) -> bool:
-        return self._ctx.active_block.video_params.stream_quality == quality
+        return _separated(
+            standing_items,
+            [_stream_menu_item(q, is_playing=p) for q, _t, p in video_rungs],
+            [_stream_menu_item(q, is_playing=p) for q, _t, p in audio_rungs],
+        )
 
     def menu_generator_video_track(self):
         if self.is_no_active_block or not self._ctx.active_block.video_tracks:
@@ -851,7 +784,7 @@ class ActiveBlockManager(ManagerBase):
             [_audio_device_default_menu_item()],
             [
                 {
-                    "title": device.name or device.id,
+                    "title": device_title(device),
                     "icon": "empty",
                     "func": ("active", "audio.set_device", device),
                     "check_if": ("is_active_audio_device", device.id),
@@ -882,10 +815,7 @@ class ActiveBlockManager(ManagerBase):
 
         return [
             {
-                #: an audio device picked but not plugged in; {} is its name
-                "title": translate("Actions", "{} (not connected)").format(
-                    chosen.name or chosen.id
-                ),
+                "title": missing_device_title(chosen),
                 "icon": "empty",
                 "func": ("active", "audio.set_device", chosen),
                 "check_if": "is_active_audio_device_missing",
@@ -990,7 +920,7 @@ class ActiveBlockManager(ManagerBase):
 
         rows = [
             {
-                "title": _external_track_title(file_path, tracks[track_id], number),
+                "title": external_track_title(file_path, tracks[track_id], number),
                 "icon": "play" if track_id == playing else "empty",
                 "func": ("active", "audio.set_track", track_id),
                 "check_if": ("is_active_audio_track", track_id),
@@ -1008,50 +938,6 @@ class ActiveBlockManager(ManagerBase):
                 "show_if": "is_active_local_file",
             }
         ]
-
-    @property
-    def _preferred_audio_name(self) -> str | None:
-        """What following the preference would give, spelled out.
-
-        A language says it for a video dubbed into several, where the
-        whole ladder is reloaded to change it. A file is picked from by
-        track, and one language can cover several of those, so there the
-        track is named the way the list below names it.
-        """
-
-        block = self._ctx.active_block
-
-        if len(block.stream.audio_language_options) > 1:
-            language = block.stream.preferred_audio_language
-
-            return language_name(language) or language
-
-        track = self._preferred_audio_track
-
-        if track is None:
-            return None
-
-        name = language_name(track.language) or track.language
-
-        return _join_track_name(name, _track_description(track, name)) or None
-
-    @property
-    def _preferred_audio_track(self):
-        """The track the preference settles on, out of the ones a file has.
-
-        A file whose tracks answer to none of the languages asked for is
-        left to open with its own choice, and while the preference is what
-        is being followed, that choice is the answer it gave.
-        """
-
-        block = self._ctx.active_block
-
-        track = block.audio.tracks.get(block.audio.preferred_track_id)
-
-        if track is None and self.is_active_audio_preferred():
-            track = block.audio.tracks.get(block.audio.track_playing)
-
-        return track
 
     def _audio_choice_menu_items(self):
         """What there is to choose between, with the one being heard marked.
@@ -1088,7 +974,7 @@ class ActiveBlockManager(ManagerBase):
 
         return [
             {
-                "title": _audio_track_title(track),
+                "title": audio_track_title(track),
                 "icon": "play" if track_id == playing else "empty",
                 "func": ("active", "audio.set_track", track_id),
                 "check_if": ("is_active_audio_track", track_id),
@@ -1121,14 +1007,9 @@ class ActiveBlockManager(ManagerBase):
             # where most subtitles live anyway
             return external or {}
 
-        # the site's files are UTF-8, which both players read as UTF-8 whatever
-        # is set, forced sets on MPV included (tried on both): for them alone,
-        # no need
-        is_site_only = (
-            block.subtitles.site_offers
-            and not block.subtitles.has_files_or_tracks_of_its_own
+        encoding = (
+            [] if block.subtitles.is_site_only else [_subtitle_encoding_menu_item()]
         )
-        encoding = [] if is_site_only else [_subtitle_encoding_menu_item()]
 
         return _separated(
             [
@@ -1153,21 +1034,14 @@ class ActiveBlockManager(ManagerBase):
         """
 
         subtitles = self._ctx.active_block.subtitles
-        offers = subtitles.site_offers
         showing = subtitles.site_showing
-
-        own = sorted(
-            (offer for offer in offers if offer.kind == SiteSubtitleKind.OWN),
-            key=lambda offer: site_language_name(offer).casefold(),
-        )
-        auto = [offer for offer in offers if offer.kind == SiteSubtitleKind.AUTO]
 
         rows = [
             _site_subtitle_menu_item(offer, showing)
-            for offer in (*own, *auto, *subtitles.quick_translations)
+            for offer in site_subtitle_rows(subtitles)
         ]
 
-        if any(offer.kind == SiteSubtitleKind.TRANSLATED for offer in offers):
+        if subtitles.can_translate:
             rows.append(
                 {
                     "title": translate("Actions", "Auto-Translated..."),
@@ -1205,45 +1079,14 @@ class ActiveBlockManager(ManagerBase):
     def _preferred_subtitle_menu_item(self):
         """Going back to the languages asked for, from a track picked by hand."""
 
-        title = translate("Subtitle Track", "Preferred")
-
-        name = self._preferred_subtitle_name
-
-        if name:
-            title = f"{title} ({name})"
-
         return {
-            "title": title,
+            "title": preferred_subtitle_title(self._ctx.active_block),
             "icon": "empty",
             "func": ("active", "subtitles.apply_preference"),
             "check_if": "is_active_subtitle_preferred",
             "is_choice": True,
             "show_if": "is_active_initialized",
         }
-
-    @property
-    def _preferred_subtitle_name(self) -> str | None:
-        """What following the preference would give, spelled out.
-
-        Nothing at all is a real answer here, where the sound would fall
-        back on whatever it could find: subtitles in a language nobody
-        asked for are worse than a bare picture.
-        """
-
-        block = self._ctx.active_block
-
-        track = block.subtitles.tracks.get(block.subtitles.preferred_track_id)
-
-        if track is None:
-            site = preferred_site_subtitle(
-                block.video_params.subtitle_languages, block.subtitles.site_offers
-            )
-
-            return None if site is None else _site_subtitle_title(site)
-
-        name = language_name(track.language) or track.language
-
-        return _join_track_name(name, _track_description(track, name)) or None
 
     def _subtitle_choice_menu_items(self):
         """The tracks the video carries, with the one on screen marked.
@@ -1260,7 +1103,7 @@ class ActiveBlockManager(ManagerBase):
 
         return [
             {
-                "title": _subtitle_track_title(track),
+                "title": subtitle_track_title(track),
                 "icon": "play" if track_id == showing else "empty",
                 "func": ("active", "subtitles.set_track", track_id),
                 "check_if": ("is_active_subtitle_track", track_id),
@@ -1337,61 +1180,22 @@ class ActiveBlockManager(ManagerBase):
         return _separated(files, commands)
 
     def _attached_subtitle_menu_items(self):
-        """A row for every track the files already handed over brought.
-
-        Most files hold one, and the name they were saved under is the
-        whole answer. One holding several is listed once per track, since
-        which of them to show is as much a choice as which file: a VobSub
-        index off a DVD can carry a dozen languages, and it says which
-        each of them is.
-        """
+        """A row for every track the files already handed over brought."""
 
         block = self._ctx.active_block
-
-        # the site's files are rows of their own, under the site's
-        by_track = {
-            track_id: file_path
-            for track_id, file_path in block.subtitles.external_tracks.items()
-            if file_path not in block.subtitles.site_files
-        }
-
-        if not by_track:
-            return []
-
         showing = block.subtitles.track_showing
 
-        tracks_per_file = Counter(by_track.values())
-        seen_in_file: Counter = Counter()
-
-        rows = []
-
-        for track_id, file_path in by_track.items():
-            if track_id not in block.subtitles.tracks:
-                continue
-
-            number = None
-
-            # a file with one track in it needs no telling apart from itself
-            if tracks_per_file[file_path] > 1:
-                seen_in_file[file_path] += 1
-                number = seen_in_file[file_path]
-
-            rows.append(
-                {
-                    "title": _external_subtitle_title(
-                        block.subtitles.file_name(file_path),
-                        block.subtitles.external_track_name(track_id),
-                        number,
-                    ),
-                    "icon": "play" if track_id == showing else "empty",
-                    "func": ("active", "subtitles.set_track", track_id),
-                    "check_if": ("is_active_subtitle_track", track_id),
-                    "is_choice": True,
-                    "show_if": "is_active_local_file",
-                }
-            )
-
-        return rows
+        return [
+            {
+                "title": title,
+                "icon": "play" if track_id == showing else "empty",
+                "func": ("active", "subtitles.set_track", track_id),
+                "check_if": ("is_active_subtitle_track", track_id),
+                "is_choice": True,
+                "show_if": "is_active_local_file",
+            }
+            for track_id, title in attached_subtitle_tracks(block)
+        ]
 
     def _preferred_audio_track_menu_item(self):
         """Going back to the languages asked for, from a track picked by hand.
@@ -1400,15 +1204,8 @@ class ActiveBlockManager(ManagerBase):
         the menu is the only place it is ever spelled out.
         """
 
-        title = translate("Audio Track", "Preferred")
-
-        name = self._preferred_audio_name
-
-        if name:
-            title = f"{title} ({name})"
-
         return {
-            "title": title,
+            "title": preferred_audio_title(self._ctx.active_block),
             "icon": "empty",
             "func": ("active", "audio.apply_preference"),
             "check_if": "is_active_audio_preferred",
@@ -1437,15 +1234,16 @@ class ActiveBlockManager(ManagerBase):
         if is_modal_open():
             return
 
-        self._update_active_under_mouse()
+        self._update_active_under_mouse(is_pressed=True)
 
-    def _update_active_under_mouse(self):
+    def _update_active_under_mouse(self, is_pressed: bool = False):
         under_mouse = self.get_video_block_under_mouse()
         self._update_active_block(under_mouse)
         # the one video in sight is active with the pointer off it, but its
-        # overlay comes up only with the pointer on it
+        # overlay comes up only with the pointer on it: once it has rested
+        # there (Show after a delay), or at once for a click
         if under_mouse is not None:
-            self.cmd_active("show_overlay")
+            self.cmd_active("show_overlay" if is_pressed else "hover.pointer_moved")
 
     def _check_let_go(self):
         if QApplication.mouseButtons() != Qt.MouseButton.NoButton:
@@ -1563,6 +1361,140 @@ class ActiveBlockManager(ManagerBase):
         return found
 
 
+def stream_qualities(block) -> tuple[list, list, list]:
+    """A stream's qualities as the menu lists them, each (quality, title,
+    whether it is the rung on screen): those named by what they are, then
+    the video rungs and the audio-only ones, best first.
+
+    One named by what it is stays chosen from one reload to the next, so it
+    is listed even where this ladder cannot honour it: a choice left off
+    while still in force looks like nothing is chosen at all. Chosen, it
+    says the rung it came to, the one place the pane admits which; that
+    goes double where it could not be honoured. Where there are no video
+    rungs Auto, Best and Audio Only all come to the same one, so only the
+    one asked for is listed.
+
+    A dubbed video is the same ladder over again in every language, and
+    only one of them is the one being played.
+    """
+
+    ladder = block.stream.ladder
+    playing = block.stream.quality_playing
+    chosen = block.video_params.stream_quality
+
+    # a ladder is stored worst first, and a list of it reads the other way
+    video_rungs = [
+        (quality, quality, quality == playing)
+        for quality in reversed(list(ladder.video_streams))
+    ]
+    audio_rungs = [
+        (quality, quality, quality == playing)
+        for quality in reversed(list(ladder.audio_only_streams))
+    ]
+
+    wanted = (
+        (STREAM_QUALITY_AUTO, translate("Stream Quality", "Auto"), video_rungs),
+        (STREAM_QUALITY_BEST, translate("Stream Quality", "Best"), video_rungs),
+        (
+            STREAM_QUALITY_AUDIO_ONLY,
+            translate("Stream Quality", "Audio Only"),
+            audio_rungs,
+        ),
+    )
+
+    standing = []
+    for quality, title, rungs in wanted:
+        if not (rungs or quality == chosen):
+            continue
+        if quality == chosen and playing:
+            title = f"{title} ({playing})"
+        standing.append((quality, title, False))
+
+    return standing, video_rungs, audio_rungs
+
+
+def _standing_quality_menu_item(quality: str, title: str):
+    """A rung asked for by what it is rather than by name."""
+
+    return {
+        "title": title,
+        "icon": "empty",
+        "func": ("active", "stream.switch_quality", quality),
+        "check_if": ("is_active_param_set_to", "stream_quality", quality),
+        "is_choice": True,
+        "show_if": "is_active_multistream",
+    }
+
+
+def preferred_audio_title(block) -> str:
+    """Going back to the preference, with what it would give: "Preferred
+    (English)"."""
+
+    #: an audio choice: the preferred languages' track, "Preferred (English)"
+    title = translate("Video Parameters", "Preferred")
+
+    name = _preferred_audio_name(block)
+
+    return f"{title} ({name})" if name else title
+
+
+def _preferred_audio_name(block) -> str | None:
+    """What following the preference would give, spelled out.
+
+    A language says it for a video dubbed into several, where the
+    whole ladder is reloaded to change it. A file is picked from by
+    track, and one language can cover several of those, so there the
+    track is named the way the list below names it.
+    """
+
+    if len(block.stream.audio_language_options) > 1:
+        language = block.stream.preferred_audio_language
+
+        return language_name(language) or language
+
+    track = _preferred_audio_track(block)
+
+    if track is None:
+        return None
+
+    name = language_name(track.language) or track.language
+
+    return _join_track_name(name, _track_description(track, name)) or None
+
+
+def _preferred_audio_track(block):
+    """The track the preference settles on, out of the ones a file has.
+
+    A file whose tracks answer to none of the languages asked for is
+    left to open with its own choice, and while the preference is what
+    is being followed, that choice is the answer it gave.
+    """
+
+    track = block.audio.tracks.get(block.audio.preferred_track_id)
+
+    if track is None and isinstance(block.video_params.audio_selection, AudioPreferred):
+        track = block.audio.tracks.get(block.audio.track_playing)
+
+    return track
+
+
+def device_title(device) -> str:
+    return device.name or device.id
+
+
+def missing_device_title(device) -> str:
+    """A device picked but not plugged in."""
+
+    #: an audio device picked but not plugged in; {} is its name
+    return translate("Video Parameters", "{} (not connected)").format(
+        device_title(device)
+    )
+
+
+def system_device_title() -> str:
+    return translate("Video Parameters", "System Default")
+
+
 def _audio_device_default_menu_item():
     """Whichever way out of the machine everything else is using.
 
@@ -1571,7 +1503,7 @@ def _audio_device_default_menu_item():
     """
 
     return {
-        "title": translate("Actions", "System Default"),
+        "title": system_device_title(),
         "icon": "empty",
         "func": ("active", "audio.set_device", None),
         "check_if": "is_active_audio_device_default",
@@ -1660,11 +1592,107 @@ def _subtitle_encoding_menu_item():
     }
 
 
+def preferred_subtitle_title(block) -> str:
+    """Going back to the languages asked for, with what it would give:
+    "Preferred (English)"."""
+
+    title = translate("Subtitle Track", "Preferred")
+
+    name = _preferred_subtitle_name(block)
+
+    return f"{title} ({name})" if name else title
+
+
+def _preferred_subtitle_name(block) -> str | None:
+    """What following the preference would give, spelled out.
+
+    Nothing at all is a real answer here, where the sound would fall
+    back on whatever it could find: subtitles in a language nobody
+    asked for are worse than a bare picture.
+    """
+
+    track = block.subtitles.tracks.get(block.subtitles.preferred_track_id)
+
+    if track is None:
+        site = preferred_site_subtitle(
+            block.video_params.subtitle_languages, block.subtitles.site_offers
+        )
+
+        return None if site is None else site_subtitle_title(site)
+
+    name = language_name(track.language) or track.language
+
+    return _join_track_name(name, _track_description(track, name)) or None
+
+
+def site_subtitle_rows(subtitles) -> list:
+    """The site's subtitles a list offers: its own by name, those it wrote
+    out of the speech, and the translations most likely wanted."""
+
+    offers = subtitles.site_offers
+
+    own = sorted(
+        (offer for offer in offers if offer.kind == SiteSubtitleKind.OWN),
+        key=lambda offer: site_language_name(offer).casefold(),
+    )
+    auto = [offer for offer in offers if offer.kind == SiteSubtitleKind.AUTO]
+
+    return [*own, *auto, *subtitles.quick_translations]
+
+
+def attached_subtitle_tracks(block) -> list[tuple]:
+    """(track id, title) for every track the files handed over brought.
+
+    Most files hold one, and the name they were saved under is the
+    whole answer. One holding several is listed once per track, since
+    which of them to show is as much a choice as which file: a VobSub
+    index off a DVD can carry a dozen languages, and it says which
+    each of them is. The site's files are rows of their own.
+    """
+
+    subtitles = block.subtitles
+
+    by_track = {
+        track_id: file_path
+        for track_id, file_path in subtitles.external_tracks.items()
+        if file_path not in subtitles.site_files
+    }
+
+    tracks_per_file = Counter(by_track.values())
+    seen_in_file: Counter = Counter()
+
+    rows = []
+
+    for track_id, file_path in by_track.items():
+        if track_id not in subtitles.tracks:
+            continue
+
+        number = None
+
+        # a file with one track in it needs no telling apart from itself
+        if tracks_per_file[file_path] > 1:
+            seen_in_file[file_path] += 1
+            number = seen_in_file[file_path]
+
+        rows.append(
+            (
+                track_id,
+                external_subtitle_title(
+                    subtitles.file_name(file_path),
+                    subtitles.external_track_name(track_id),
+                    number,
+                ),
+            )
+        )
+
+    return rows
+
+
 def _site_subtitle_menu_item(offer, showing):
     """A row for one of the site's subtitles; showing, the one on screen."""
 
     return {
-        "title": _site_subtitle_title(offer),
+        "title": site_subtitle_title(offer),
         "icon": "play" if site_choice(offer) == showing else "empty",
         "func": ("active", "subtitles.show_site", offer.language, offer.kind),
         "check_if": ("is_active_subtitle_site", offer.language, offer.kind),
@@ -1673,7 +1701,7 @@ def _site_subtitle_menu_item(offer, showing):
     }
 
 
-def _site_subtitle_title(offer) -> str:
+def site_subtitle_title(offer) -> str:
     name = site_language_name(offer)
 
     if offer.kind == SiteSubtitleKind.AUTO:
@@ -1691,7 +1719,7 @@ def _site_subtitle_title(offer) -> str:
     return name
 
 
-def _subtitle_track_title(track) -> str:
+def subtitle_track_title(track) -> str:
     """Name a subtitle by its language and by what the container called it.
 
     Without the codec the sound tracks carry: how many channels a dub has
@@ -1702,7 +1730,7 @@ def _subtitle_track_title(track) -> str:
     return _track_name(track) or track.codec
 
 
-def _external_subtitle_title(label: str, track_name=None, number=None) -> str:
+def external_subtitle_title(label: str, track_name=None, number=None) -> str:
     """Name a subtitle by the file it came in, and by whatever tells it apart.
 
     The file's own name is the whole answer for the ones holding a single
@@ -1718,7 +1746,7 @@ def _external_subtitle_title(label: str, track_name=None, number=None) -> str:
     return _join_track_name(label, told_apart)
 
 
-def _external_track_title(file_path, track, number=None) -> str:
+def external_track_title(file_path, track, number=None) -> str:
     """Name a track by the file it came in, and by whatever tells it apart.
 
     Most files hold one track, and the name they were saved under is the
@@ -1736,7 +1764,7 @@ def _external_track_title(file_path, track, number=None) -> str:
     return f"{_join_track_name(file_path.name, told_apart)}, {track.codec_info}"
 
 
-def _audio_track_title(track) -> str:
+def audio_track_title(track) -> str:
     """Name a track by its language and by what the container called it.
 
     libVLC passes on whatever was written into the file, which is a three

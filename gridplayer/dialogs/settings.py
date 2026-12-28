@@ -1,7 +1,7 @@
 import contextlib
 import html
 import threading
-from functools import cached_property
+from functools import cached_property, partial
 
 from PyQt6.QtCore import QLocale, QUrl, pyqtSignal
 from PyQt6.QtGui import QDesktopServices, QIcon
@@ -16,13 +16,19 @@ from PyQt6.QtWidgets import (
 from gridplayer.dialogs.checkup import CheckupDialog
 from gridplayer.dialogs.messagebox import QCustomMessageBox
 from gridplayer.dialogs.paged_dialog import Icon, NoticeBubble, PagedDialog
+from gridplayer.dialogs.update_notice import (
+    show_check_failed,
+    show_up_to_date,
+    show_update,
+    show_ytdlp_result,
+)
 from gridplayer.models.settings_draft import SettingsMode, SetValue
 from gridplayer.mpv_player import conf
 from gridplayer.mpv_player.libmpv import load_mpv
 from gridplayer.params import env
 from gridplayer.params.settings_fields.advanced import driver_notice
 from gridplayer.params.settings_pages import PAGES
-from gridplayer.params.static import CacheMode, VideoDriver
+from gridplayer.params.static import CacheMode, VideoDriver, YtdlpChannel
 from gridplayer.params.theme import set_secondary
 from gridplayer.playlist_settings import PlaylistSettings
 from gridplayer.settings import Settings, default_value
@@ -36,14 +42,18 @@ from gridplayer.utils.cookies import (
 )
 from gridplayer.utils.media_libs import MediaLib, lib_of_driver
 from gridplayer.utils.network import opts_for
+from gridplayer.utils.network_errors import failure_txt
+from gridplayer.utils.off_thread import OffThread
 from gridplayer.utils.qt import translate
 from gridplayer.utils.screenshots import unknown_specifiers
 from gridplayer.utils.show_in_folder import FolderRevealer, open_folder
+from gridplayer.utils.update_check import newer_release
 from gridplayer.utils.video_driver import is_mpv_window_output, session_video_driver
 from gridplayer.version import __app_url__
 from gridplayer.widgets.cookie_store_list import CookieStoreList
 from gridplayer.widgets.settings_controls import icon_button
 from gridplayer.widgets.settings_form import SettingsForm
+from gridplayer.widgets.ytdlp_in_use import YtdlpBundled, YtdlpInUse
 
 COOKIES_FAQ_URL = (
     "https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp"
@@ -90,6 +100,8 @@ class SettingsDialog(PagedDialog):
 
         self.ui_build()
         self.ui_connect()
+
+        self._show_ytdlp()
 
         self.load_settings()
 
@@ -285,6 +297,28 @@ class SettingsDialog(PagedDialog):
         self.streamingTestButton.clicked.connect(self.run_youtube_checkup)
         return _on_the_right(self.streamingTestButton)
 
+    def _slot_ytdlp_in_use(self):
+        """Which yt-dlp is in use, with Update Now. Where GridPlayer doesn't
+        update it, only which."""
+
+        self.ytdlpInUse = YtdlpInUse()
+        self.ytdlpInUse.update_requested.connect(self.update_ytdlp)
+
+        self._ytdlp_update = OffThread(self)
+        self._ytdlp_update.done.connect(self.ytdlp_updated)
+
+        return self.ytdlpInUse
+
+    def _slot_ytdlp_bundled(self):
+        """The way back to the bundled yt-dlp: there only while one is
+        downloaded."""
+
+        self.ytdlpBundled = YtdlpBundled()
+        self.ytdlpBundled.reset_requested.connect(self.reset_ytdlp)
+        self.ytdlpBundled.folder_requested.connect(self.open_ytdlp_folder)
+
+        return self.ytdlpBundled
+
     def _slot_browser_cookies(self):
         card = self.cookiesList.browser_card
         card.help_button.clicked.connect(self.show_browser_cookies_help)
@@ -319,6 +353,16 @@ class SettingsDialog(PagedDialog):
         )
         self.networkTestButton.clicked.connect(self.run_network_checkup)
         return _on_the_right(self.networkTestButton)
+
+    def _slot_update_check_now(self):
+        self.updateCheckButton = QPushButton()
+        self.updateCheckButton.clicked.connect(self.check_for_updates)
+        self._set_checking(False)
+
+        self._update_check = OffThread(self)
+        self._update_check.done.connect(self.update_checked)
+
+        return _on_the_right(self.updateCheckButton)
 
     def ui_connect(self):
         self.connect_pages()
@@ -521,6 +565,106 @@ class SettingsDialog(PagedDialog):
             force_ipv4=self.value("network/force_ipv4"),
             timeout=self.value("network/timeout"),
             verify_tls=self.value("network/verify_tls"),
+        )
+
+    def check_for_updates(self):
+        """Asked at once, a development build too if the box is ticked now:
+        not greyed out with the check off."""
+
+        self._set_checking(True)
+
+        include_dev = self.value("player/update_check") and self.value(
+            "player/update_check_dev"
+        )
+
+        self._update_check.run("update_check", newer_release, include_dev)
+
+    def update_checked(self, _what, release, error):
+        self._set_checking(False)
+
+        if error is not None:
+            show_check_failed(self, error)
+        elif release is not None:
+            show_update(self, release)
+        else:
+            show_up_to_date(self)
+
+    def _set_checking(self, is_checking: bool):
+        self.updateCheckButton.setEnabled(not is_checking)
+
+        if is_checking:
+            #: on the Check Now button while it asks
+            self.updateCheckButton.setText(translate("SettingsDialog", "Checking..."))
+        else:
+            self.updateCheckButton.setText(translate("SettingsDialog", "Check Now"))
+
+    def update_ytdlp(self):
+        """Asked at once, for the builds chosen now, OK pressed or not."""
+
+        from gridplayer.utils import ytdlp_update
+
+        self._show_ytdlp(is_updating=True)
+
+        include_nightly = self.value("streaming/ytdlp_channel") == YtdlpChannel.NIGHTLY
+
+        self._ytdlp_update.run(
+            "ytdlp_update", partial(ytdlp_update.update, by_hand=True), include_nightly
+        )
+
+    def ytdlp_updated(self, what, result, error):
+        self._show_ytdlp()
+
+        if what == "ytdlp_reset":
+            self._ytdlp_reset(error)
+        else:
+            show_ytdlp_result(self, result, error)
+
+    def reset_ytdlp(self):
+        """Off the interface thread: it waits for another GridPlayer, or
+        this one's own update, changing what was downloaded."""
+
+        from gridplayer.utils import ytdlp_update
+
+        # (a moment, as a rule: not "Updating...")
+        self.ytdlpInUse.update_button.setEnabled(False)
+        self.ytdlpBundled.reset_button.setEnabled(False)
+
+        self._ytdlp_update.run("ytdlp_reset", ytdlp_update.reset_to_bundled)
+
+    def _ytdlp_reset(self, error):
+        from gridplayer.utils import ytdlp_runtime
+
+        if error is not None:
+            QCustomMessageBox.warning(
+                self,
+                "yt-dlp",
+                translate("SettingsDialog", "Couldn't reset yt-dlp"),
+                info=failure_txt(error),
+            )
+        elif ytdlp_runtime.imported_from() is not None:
+            QCustomMessageBox.information(
+                self,
+                "yt-dlp",
+                translate(
+                    "SettingsDialog", "Restart GridPlayer to use the bundled yt-dlp."
+                ),
+            )
+
+    def open_ytdlp_folder(self):
+        from gridplayer.utils.ytdlp_update import root_dir
+
+        open_folder(root_dir())
+
+    def _show_ytdlp(self, is_updating: bool = False):
+        from gridplayer.utils.ytdlp_update import is_update_possible, which_in_use
+
+        in_use = which_in_use()
+        is_possible = is_update_possible()
+
+        self.ytdlpInUse.show_state(in_use, is_updating, is_possible)
+        self.ytdlpBundled.show_state(in_use, is_updating)
+        self.forms["ytdlp"].show_slot(
+            "ytdlp_bundled", is_possible and in_use.has_downloads
         )
 
     def cookie_import_failed(self, message):

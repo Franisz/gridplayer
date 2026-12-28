@@ -24,12 +24,10 @@ from gridplayer.params.settings_fields.kinds import (
 )
 from gridplayer.params.settings_fields.playlist import PLAYLIST_FIELDS
 from gridplayer.params.settings_fields.registry import ALL_FIELDS, FIELDS
-from gridplayer.params.settings_fields.subtitles import SUBTITLE_STYLE_FIELDS
 from gridplayer.params.settings_fields.video import VIDEO_FIELDS
 from gridplayer.params.settings_pages import (
     PAGES,
     PLAYLIST_PAGE,
-    SUBTITLE_STYLE_PAGE,
     VIDEO_PAGE,
 )
 from gridplayer.params.static import GRID_CROPS, SINGLE_MODE_CROPS, TILE_CROPS
@@ -42,10 +40,14 @@ ALL_PAGES = [page for group in PAGES for page in group.pages]
 INTERNAL_SETTINGS = {
     "cookies/browser_source",
     "last_playlist",
+    "player/equalizer_bands_shown",
     "player/grid_templates",
     "player/tray_note_shown",
+    "player/update_last_check",
+    "player/update_skipped",
     "recent_list_videos",
     "recent_list_playlists",
+    "streaming/ytdlp_update_last_check",
 }
 
 SHARED_PAGES = pytest.mark.parametrize(
@@ -53,9 +55,8 @@ SHARED_PAGES = pytest.mark.parametrize(
     [
         (PLAYLIST_FIELDS, PLAYLIST_PAGE),
         (VIDEO_FIELDS, VIDEO_PAGE),
-        (SUBTITLE_STYLE_FIELDS, SUBTITLE_STYLE_PAGE),
     ],
-    ids=["playlist", "video", "subtitle_style"],
+    ids=["playlist", "video"],
 )
 
 EVERY_PAGE = pytest.mark.parametrize("page", ALL_PAGES, ids=lambda p: p.id)
@@ -96,10 +97,12 @@ def test_every_page_has_an_id_of_its_own():
     [(CheckboxField, bool), (SpinField, int), (FloatSpinField, float)],
 )
 def test_a_field_edits_what_its_default_is(kind, of_type):
-    # Settings.set refuses a value of another type than its default
+    # Settings.set refuses a value of another type than its default; one
+    # shown scaled (a fraction in percent) is stored as a float
     for spec in ALL_FIELDS:
         if type(spec) is kind:
-            assert type(_default_settings[spec.settings_key]) is of_type, spec
+            stored = float if getattr(spec, "scale", 1) != 1 else of_type
+            assert type(_default_settings[spec.settings_key]) is stored, spec
 
 
 def test_a_text_field_holds_text():

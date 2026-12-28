@@ -10,12 +10,15 @@ from gridplayer.params.settings_fields.kinds import (
     TextField,
     When,
 )
+from gridplayer.params.settings_fields.subtitles import SUBTITLE_STYLE_FIELDS
 from gridplayer.params.static import (
     MAX_LIST_FAIL_WAIT_SEC,
+    MAX_PICTURE_TIME_SEC,
     MAX_RATE,
     MAX_SCALE,
     MIN_RATE,
     MIN_SCALE,
+    VOLUME_MAXIMUMS,
     AudioTrackMode,
     ListFailAction,
     NetworkRetryMode,
@@ -67,13 +70,44 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
         label=translate("SettingsDialog", "Audio mode"),
         choices=choices.audio_modes,
     ),
-    FloatSpinField(
+    SpinField(
         settings_key="video_defaults/volume",
         label=translate("SettingsDialog", "Volume"),
         minimum=0,
-        maximum=1,
-        decimals=2,
-        step=0.05,
+        maximum=max(VOLUME_MAXIMUMS),
+        suffix="%",
+        scale=100,
+    ),
+    ComboField(
+        settings_key="video_defaults/volume_max",
+        label=translate("SettingsDialog", "Maximum volume"),
+        choices=choices.volume_maximums,
+        buttons=True,
+        tooltip=translate(
+            "SettingsDialog", "Past 100%, quiet videos get louder and loud ones distort"
+        ),
+    ),
+    ComboField(
+        settings_key="video_defaults/audio_levelling",
+        label=translate("SettingsDialog", "Even out volume"),
+        choices=choices.levellings,
+        buttons=True,
+        unavailable=choices.unavailable_audio_effect("levelling"),
+        tooltip=translate("SettingsDialog", "Every video about as loud as the others"),
+    ),
+    CheckboxField(
+        settings_key="video_defaults/night_mode",
+        label=translate("SettingsDialog", "Night mode"),
+        unavailable=choices.unavailable_audio_effect("is_night_mode"),
+        tooltip=translate(
+            "SettingsDialog", "Sudden loud sounds quieter, speech easier to hear"
+        ),
+    ),
+    ComboField(
+        settings_key="video_defaults/equalizer",
+        label=translate("SettingsDialog", "Equalizer"),
+        choices=choices.equalizer_presets,
+        unavailable=choices.unavailable_audio_effect("eq_preset"),
     ),
     CheckboxField(
         settings_key="video_defaults/muted",
@@ -136,6 +170,17 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
             "SettingsDialog",
             "Zoom toward the mouse pointer instead of the alignment point. Resetting"
             " the zoom also recenters the picture.",
+        ),
+    ),
+    ComboField(
+        settings_key="video_defaults/picture_scaling",
+        label=translate("Picture Scaling", "Picture scaling"),
+        choices=choices.picture_scalings,
+        buttons=True,
+        tooltip=translate(
+            "Picture Scaling",
+            "How a picture is drawn bigger than it is. Pixelated keeps hard edges,"
+            " for pixel art and screenshots.",
         ),
     ),
     ComboField(
@@ -220,12 +265,38 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
         label=translate("SettingsDialog", "When finished"),
         choices=choices.end_actions,
     ),
+    SpinField(
+        settings_key="video_defaults/picture_time",
+        label=translate("Show Pictures For", "Show pictures for"),
+        minimum=0,
+        maximum=MAX_PICTURE_TIME_SEC,
+        #: value of "Show pictures for" at 0: a picture stays until you move on
+        special_text=translate("Show Pictures For", "Keep showing"),
+        suffix=translate("SettingsDialog", "(sec)"),
+        tooltip=translate(
+            "Show Pictures For",
+            "How long a picture is shown before the next file, or before it pauses,"
+            " stops or closes if When finished says so.",
+        ),
+    ),
     CheckboxField(
         settings_key="video_defaults/dir_recursive",
         label=translate("Folder Navigation", "Include subfolders"),
         tooltip=translate(
             "Folder Navigation",
             "Next, previous and random files also come from subfolders.",
+        ),
+    ),
+    ComboField(
+        settings_key="video_defaults/folder_kinds",
+        label=translate("Play From Folder", "Play from folder"),
+        choices=choices.folder_kinds,
+        tooltip=translate(
+            "Play From Folder",
+            "Which files next, previous and random files come from, and which"
+            " files an added folder brings. Same kind: videos after a video,"
+            " songs after a song, pictures after a picture. An added folder"
+            " brings every kind.",
         ),
     ),
     ComboField(
@@ -317,4 +388,5 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
         special_text=translate("SettingsDialog", "Disabled"),
         suffix=translate("SettingsDialog", "(min)"),
     ),
+    *SUBTITLE_STYLE_FIELDS,
 )

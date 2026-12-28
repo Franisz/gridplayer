@@ -30,15 +30,23 @@ DeinterlaceModeMap = {
 }
 
 
+def transform_filter(transform: VideoTransform) -> str | None:
+    """VLC's filter for a turn, as a player's own filter chain has it."""
+
+    if transform == VideoTransform.NONE:
+        return None
+
+    return f"transform{{type='{TransformMap[transform]}'}}"
+
+
 def get_vlc_options(video_params: Video | None):
     vlc_options = []
 
     if video_params is None:
         return vlc_options
 
-    if video_params.transform != VideoTransform.NONE:
-        option_str = TransformMap[video_params.transform]
-        vlc_options.append(f"--video-filter=transform{{type='{option_str}'}}")
+    # The transform is not one: it's in the player's own filter chain, which
+    # changes as it plays (vlc_player/picture.py).
 
     # A player left on auto takes its mode from the instance, and libVLC 3 has
     # no call to change it there without switching deinterlacing on for good.

@@ -5,6 +5,7 @@ import pytest
 from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import QApplication
 
+from gridplayer.models.overlay_rules import OverlayRules
 from gridplayer.models.video import Video
 from gridplayer.params.static import SeekAim, VideoEndAction, VideoInitialState
 from gridplayer.settings import Settings
@@ -39,6 +40,8 @@ def _block(mocker, **video_kwargs):
     # no bookmarks being edited to hold the video where it is
     block.bookmarker.is_editing = False
     block._hold_end_for_bookmarks.return_value = False
+    # not synced by the time to others playing on
+    block.sync.hold_at_end.return_value = False
     block._step_at_end = partial(VideoBlock._step_at_end, block)
     return block
 
@@ -71,6 +74,24 @@ def test_loop_end_loop_file_still_loops(mocker):
 
     block._loop_to_start.assert_called_once()
     block.stop_playback.assert_not_called()
+
+
+def test_loop_end_synced_by_the_time_holds_at_the_end(mocker):
+    block = _block(mocker, end_action=VideoEndAction.LOOP_FILE, loop_end=None)
+    block.sync.hold_at_end.return_value = True
+
+    VideoBlock.loop_end_action(block)
+
+    block._loop_to_start.assert_not_called()
+
+
+def test_wrapped_by_vlc_synced_by_the_time_held_at_the_end(mocker):
+    block = _block(mocker, end_action=VideoEndAction.LOOP_FILE, loop_end=None)
+
+    VideoBlock._loop_wrapped(block)
+
+    block.sync.hold_at_end.assert_called_once_with()
+    block.loop_end_action.assert_not_called()
 
 
 def test_loop_end_next_file(mocker):
@@ -160,9 +181,8 @@ def test_stopped_overlay_uses_hide_timer(mocker):
     block = mocker.Mock()
     block._ctx.is_drag_ui = False
     block._is_layout_drag = False
-    block._ctx.is_disable_overlay = False
-    block._ctx.is_overlay_hide_on_timeout = True
-    block._ctx.overlay_timeout = 3
+    block._ctx.is_overlay_suppressed = False
+    block._ctx.overlay = OverlayRules(timeout_s=3, is_fade=False)
     block.is_stopped = True
     block.is_loading = False
     block._is_error = False
@@ -170,6 +190,11 @@ def test_stopped_overlay_uses_hide_timer(mocker):
     block.view.is_zoom_ui.return_value = False
     block.navigation.is_list_window_shown = False
     block.isVisible.return_value = True
+    block.marks.is_kept = False
+    # nothing to stay of it, a stopped cell's
+    block.overlay.has_trace.return_value = False
+    block.put_overlay_away = partial(VideoBlock.put_overlay_away, block)
+    block._is_overlay_held_up = partial(VideoBlock._is_overlay_held_up, block)
 
     VideoBlock.show_overlay(block)
 
@@ -190,7 +215,7 @@ def test_stop_playback_destroys_driver(mocker):
     block._set_playback_state.assert_called_once_with(VideoInitialState.STOPPED)
     block._destroy_video_driver.assert_called_once()
     block.video_status.hide.assert_called_once()
-    block.show_overlay.assert_called()
+    block.offer_overlay.assert_called()
 
 
 def test_stop_playback_resets_position_and_segment_loop(mocker):
@@ -219,7 +244,7 @@ def test_set_playback_state_syncs_overlay_when_already_playing(mocker):
 
     block.is_paused_change.emit.assert_called_once_with(False)
     block.is_stopped_change.emit.assert_not_called()
-    block.show_overlay.assert_not_called()
+    block.offer_overlay.assert_not_called()
 
 
 def test_set_playback_state_syncs_overlay_when_already_stopped(mocker):
@@ -229,7 +254,7 @@ def test_set_playback_state_syncs_overlay_when_already_stopped(mocker):
 
     block.is_paused_change.emit.assert_called_once_with(True)
     block.is_stopped_change.emit.assert_called_once_with(True)
-    block.show_overlay.assert_called_once()
+    block.offer_overlay.assert_called_once()
 
 
 def test_set_video_stopped_defers_load(mocker):
@@ -294,6 +319,7 @@ def test_set_pause_uninitialized_stopped_loads(mocker):
     block._is_state_change_in_progress = False
     block.is_video_initialized = False
     block.video_params = mocker.Mock()
+    block.set_own_pause = partial(VideoBlock.set_own_pause, block)
 
     VideoBlock.set_pause(block, False)
 
@@ -307,6 +333,7 @@ def test_set_pause_uninitialized_pause_is_noop(mocker):
     block._is_state_change_in_progress = False
     block.is_video_initialized = False
     block.video_params = mocker.Mock()
+    block.set_own_pause = partial(VideoBlock.set_own_pause, block)
 
     VideoBlock.set_pause(block, True)
 
@@ -359,6 +386,42 @@ def test_switch_video_stopped_other_file_starts_playback(mocker):
     assert block.video_params.uri == Path("/tmp/b.mp4")
     assert block.video_params.playback_state is VideoInitialState.PLAYING
     block.set_video.assert_called_once_with(block.video_params)
+
+
+def test_switch_video_other_file_forgets_the_delays(mocker):
+    """Set to fit the file that was there: the next one starts at 0."""
+
+    block = mocker.Mock()
+    block.is_local_file = True
+    block.video_params = Video(
+        uri="http://example.com/a.mp4", audio_delay_ms=300, subtitle_delay_ms=-1500
+    )
+    block.is_video_initialized = True
+
+    block.navigation = NavigationControl(block)
+
+    block.navigation.switch_video("http://example.com/b.mp4")
+
+    assert block.video_params.audio_delay_ms == 0
+    assert block.video_params.subtitle_delay_ms == 0
+    block.set_video.assert_called_once_with(block.video_params)
+
+
+def test_switch_video_same_file_keeps_the_delays(mocker):
+    block = mocker.Mock()
+    block.is_local_file = True
+    block.video_params = Video(
+        uri="http://example.com/a.mp4", audio_delay_ms=300, subtitle_delay_ms=-1500
+    )
+    block.is_video_initialized = True
+    block.loop_start = 0
+
+    block.navigation = NavigationControl(block)
+
+    block.navigation.switch_video("http://example.com/a.mp4")
+
+    assert block.video_params.audio_delay_ms == 300
+    assert block.video_params.subtitle_delay_ms == -1500
 
 
 def test_loop_end_is_the_actual_end(mocker):

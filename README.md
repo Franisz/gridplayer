@@ -63,12 +63,12 @@ Huge thanks to [every contributor](https://github.com/vzhd1701/gridplayer#transl
 
 ### Windows
 
-[![Download Windows Installer](https://raw.githubusercontent.com/vzhd1701/gridplayer/master/resources/public/dl_windows_installer.png)](https://github.com/vzhd1701/gridplayer/releases/download/v0.6.0/GridPlayer-0.6.0-win64-install.exe)
-[![Download Windows Portable](https://raw.githubusercontent.com/vzhd1701/gridplayer/master/resources/public/dl_windows_portable.png)](https://github.com/vzhd1701/gridplayer/releases/download/v0.6.0/GridPlayer-0.6.0-win64-portable.zip)
+[![Download Windows Installer](https://raw.githubusercontent.com/vzhd1701/gridplayer/master/resources/public/dl_windows_installer.png)](https://github.com/vzhd1701/gridplayer/releases/download/v0.7.0/GridPlayer-0.7.0-win64-install.exe)
+[![Download Windows Portable](https://raw.githubusercontent.com/vzhd1701/gridplayer/master/resources/public/dl_windows_portable.png)](https://github.com/vzhd1701/gridplayer/releases/download/v0.7.0/GridPlayer-0.7.0-win64-portable.zip)
 
 For Windows on ARM, get
-[GridPlayer-0.6.0-winarm64-install.exe](https://github.com/vzhd1701/gridplayer/releases/download/v0.6.0/GridPlayer-0.6.0-winarm64-install.exe)
-or [GridPlayer-0.6.0-winarm64-portable.zip](https://github.com/vzhd1701/gridplayer/releases/download/v0.6.0/GridPlayer-0.6.0-winarm64-portable.zip).
+[GridPlayer-0.7.0-winarm64-install.exe](https://github.com/vzhd1701/gridplayer/releases/download/v0.7.0/GridPlayer-0.7.0-winarm64-install.exe)
+or [GridPlayer-0.7.0-winarm64-portable.zip](https://github.com/vzhd1701/gridplayer/releases/download/v0.7.0/GridPlayer-0.7.0-winarm64-portable.zip).
 
 Via [winget](https://github.com/microsoft/winget-cli):
 
@@ -94,10 +94,10 @@ scoop install gridplayer
 
 [![Get it from the Flathub](https://raw.githubusercontent.com/vzhd1701/gridplayer/master/resources/public/dl_flathub.png)](https://flathub.org/apps/details/com.vzhd1701.gridplayer)
 [![Get it from the Snap Store](https://raw.githubusercontent.com/vzhd1701/gridplayer/master/resources/public/dl_snap.png)](https://snapcraft.io/gridplayer)
-[![Download AppImage](https://raw.githubusercontent.com/vzhd1701/gridplayer/master/resources/public/dl_appimage.png)](https://github.com/vzhd1701/gridplayer/releases/download/v0.6.0/GridPlayer-0.6.0-x86_64.AppImage)
+[![Download AppImage](https://raw.githubusercontent.com/vzhd1701/gridplayer/master/resources/public/dl_appimage.png)](https://github.com/vzhd1701/gridplayer/releases/download/v0.7.0/GridPlayer-0.7.0-x86_64.AppImage)
 
 For ARM (`aarch64`), get
-[GridPlayer-0.6.0-aarch64.AppImage](https://github.com/vzhd1701/gridplayer/releases/download/v0.6.0/GridPlayer-0.6.0-aarch64.AppImage).
+[GridPlayer-0.7.0-aarch64.AppImage](https://github.com/vzhd1701/gridplayer/releases/download/v0.7.0/GridPlayer-0.7.0-aarch64.AppImage).
 
 **For better system integration install via Flathub.**
 
@@ -112,15 +112,15 @@ It doesn't need `libfuse2`. Where FUSE isn't there at all, run it with `--appima
 You may need to set execute permissions on AppImage file in order to run it:
 
 ```shell
-chmod +x GridPlayer-0.6.0-x86_64.AppImage
+chmod +x GridPlayer-0.7.0-x86_64.AppImage
 ```
 
 ### MacOS
 
-[![Download DMG](https://raw.githubusercontent.com/vzhd1701/gridplayer/master/resources/public/dl_dmg.png)](https://github.com/vzhd1701/gridplayer/releases/download/v0.6.0/GridPlayer.0.6.0_arm64.dmg)
+[![Download DMG for Apple Silicon](https://raw.githubusercontent.com/vzhd1701/gridplayer/master/resources/public/dl_dmg_apple_silicon.png)](https://github.com/vzhd1701/gridplayer/releases/download/v0.7.0/GridPlayer.0.7.0_arm64.dmg)
+[![Download DMG for Intel](https://raw.githubusercontent.com/vzhd1701/gridplayer/master/resources/public/dl_dmg_intel.png)](https://github.com/vzhd1701/gridplayer/releases/download/v0.7.0/GridPlayer.0.7.0_intel64.dmg)
 
-The button gets the DMG for Apple Silicon (`arm64`). For an Intel Mac, get
-[GridPlayer.0.6.0_intel64.dmg](https://github.com/vzhd1701/gridplayer/releases/download/v0.6.0/GridPlayer.0.6.0_intel64.dmg).
+Apple Silicon is a Mac with an M1 or later chip.
 
 **Needs macOS 14 or later.**
 
@@ -294,6 +294,12 @@ on Wayland where the desktop draws the window frames (KDE, sway and most others,
 VLC Hardware and MPV's Direct video output always run on X11, and the setting shows it. A change
 works after a restart.
 
+**VLC Hardware and MPV Direct need a compositor:** both put the video in a window of its own, with
+the controls in a see-through window over it. On X11 that takes a compositor, which most desktops
+run. Without one, GridPlayer plays with VLC Software instead of VLC Hardware, and with MPV's Copy
+output instead of Direct. Start a compositor, such as [picom](https://github.com/yshui/picom), to
+use them.
+
 ## Streaming cookies
 
 Some links won't resolve without a login, especially YouTube with it's *"Sign in to confirm you're not a
@@ -414,7 +420,7 @@ an engine to run it with, so if YouTube links stop playing, install one of these
 
 Any one of them is enough, and GridPlayer uses the best one it finds. It looks in these places, in order:
 
-1. The folder named in **Settings -> Streaming -> Link Resolution -> JavaScript runtime**, if you set one.
+1. The folder named in **Settings -> Streaming -> yt-dlp -> JavaScript runtime**, if you set one.
 2. The GridPlayer [data directory](#default-data-directory-locations) — drop the binary in next to
    `settings.ini`. The **Open data folder** button at the bottom of the settings window takes you there.
 3. The usual install locations: your `PATH`, `~/.deno/bin` and `~/.bun/bin`, and on macOS the Homebrew
@@ -426,7 +432,7 @@ Installing an engine the ordinary way is normally all it takes. Two cases need a
   binary in the data folder.
 - **Node managed by nvm** lives in a folder per version, which nothing can guess. Name it in the settings.
 
-**Settings -> Streaming -> Link Resolution -> Test a YouTube link** names the one that will actually be used and where it is, since only one of several installed ever runs.
+**Settings -> Streaming -> yt-dlp -> Test a YouTube link** names the one that will actually be used and where it is, since only one of several installed ever runs.
 
 Not every link needs one. YouTube often hands out addresses that need no unscrambling at all, and nothing
 else GridPlayer plays uses this. It's worth installing when YouTube specifically starts failing.
@@ -461,12 +467,9 @@ sudo snap connect gridplayer:mount-observe
 The simplest fix is a mode that GridPlayer draws itself: MPV with the Copy or Shared video output, or Software (VLC
 or MPV). See [Video Decoder settings](#video-decoder-settings).
 
-To keep VLC Hardware or MPV Direct:
-
-- If no compositor is running, GridPlayer switches the overlay to opaque automatically. If the overlay is still a black
-  screen, switch on "Opaque overlay (fix black screen)" checkbox in settings.
-- Depending on the window manager, the overlay might be a bit glitchy with these modes. Enabling compositor might
-  help.
+VLC Hardware and MPV Direct need a compositor on X11. Without one, GridPlayer plays with another mode instead (see
+[When a mode isn't available](#when-a-mode-isnt-available)). Depending on the window manager, the controls might be
+a bit glitchy with these modes.
 
 ### macOS: some deinterlace modes and subtitle files are greyed out
 

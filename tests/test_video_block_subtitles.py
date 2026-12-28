@@ -12,17 +12,19 @@ from gridplayer.models.subtitle_selection import (
     SubtitleLanguage,
     SubtitleTrackId,
 )
+from gridplayer.models.subtitle_style import SubtitleStyle
 from gridplayer.models.video import Video
 from gridplayer.mpv_player import abilities
 from gridplayer.params.static import VideoInitialState
+from gridplayer.playlist_settings import PlaylistSettings
 from gridplayer.settings import Settings
 from gridplayer.utils.media_libs import MediaLib
 from gridplayer.vlc_player.static import DISABLED_TRACK, SubtitleTrack
 from gridplayer.widgets import video_block_subtitles as subtitles_module
 from gridplayer.widgets.video_block import VideoBlock
 from gridplayer.widgets.video_block_subtitles import SubtitleControl
+from gridplayer.widgets.video_frame_base import VideoFrameBase
 from gridplayer.widgets.video_frame_mpv import VideoFrameMpv
-from gridplayer.widgets.video_frame_vlc_base import VideoFrameVLC
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -79,12 +81,19 @@ class _Driver:
     def set_time(self, seek_ms, aim=None):
         self.times_set.append(seek_ms)
 
+    # sent again once it plays
+    def set_subtitle_delay(self, delay_ms):
+        pass
+
+    def set_subtitle_style(self, style):
+        pass
+
 
 class _Block:
     """A block with its real subtitles part, and no player behind it."""
 
     is_local_file = VideoBlock.is_local_file
-    driver_class = VideoFrameVLC
+    driver_class = VideoFrameBase
 
     def __init__(
         self,
@@ -236,6 +245,44 @@ class TestFilesKeptBesideTheVideo:
         assert block.video_params.subtitle_selection == SubtitleExternal(
             file=subtitles, track=0
         )
+
+    @staticmethod
+    def _picked_and_in(block, tmp_path):
+        """A file picked on a playing video, and the track it brought, come
+        in with the player still showing what it showed."""
+
+        block.subtitles._attached_files = []
+        subtitles = _file(tmp_path, "Movie.en.srt")
+        block.subtitles.show_external(str(subtitles))
+        block.video_driver.subtitle_tracks = {
+            **block.video_driver.subtitle_tracks,
+            1: _track(str(subtitles.with_suffix(""))),
+        }
+        block.video_driver.external_subtitle_ids = (1,)
+        block.video_driver.cur_subtitle_track_id = DISABLED_TRACK
+
+        block.subtitles.tracks_changed()
+
+    def test_its_track_is_put_on_once_it_comes(self, tmp_path):
+        """Which the player leaves to the block: one in a process of its own
+        has the pick it loaded with."""
+
+        block = _block(tmp_path)
+
+        self._picked_and_in(block, tmp_path)
+
+        assert block.video_driver.tracks_set == [1]
+
+    def test_the_first_after_a_load_is_put_in_view(self, tmp_path):
+        """A load leaves what comes in to go on without a seek."""
+
+        block = _block(tmp_path)
+        block.subtitles.load_finished()
+
+        self._picked_and_in(block, tmp_path)
+
+        assert block.video_driver.tracks_set[-1] == 1
+        assert block.video_driver.times_set == [block.time]
 
     def test_one_already_on_is_only_switched_back_to(self, tmp_path):
         block = _block(tmp_path)
@@ -454,3 +501,39 @@ class TestFormatsThePlayerCantRead:
         assert [path.name for path in block.video_params.external_subtitles] == [
             "Movie.idx"
         ]
+
+
+class TestStyle:
+    """The video's style, kept in its fields and sent to its player."""
+
+    def test_sent_to_the_player_as_it_changes(self, tmp_path):
+        block = _block(tmp_path)
+        block.video_driver.styles = []
+        block.video_driver.set_subtitle_style = block.video_driver.styles.append
+        style = SubtitleStyle(bold=True, shadow_color="#112233")
+
+        block.subtitles.set_style(style)
+        block.subtitles.set_style(style.model_copy())
+
+        assert block.video_driver.styles == [style]
+        assert block.video_params.subtitle_bold is True
+        assert block.video_params.subtitle_shadow_color == "#112233"
+
+    def test_a_new_video_s_as_new_videos_has_it(self, tmp_path):
+        PlaylistSettings().set("video_defaults/subtitle_size", 150)
+        try:
+            block = _block(tmp_path)
+        finally:
+            PlaylistSettings().clear()
+
+        assert block.subtitles.style.size == 150
+
+    def test_kept_on_one_not_playing_for_its_load(self, tmp_path):
+        block = _block(tmp_path, is_initialized=False)
+        block.video_driver.styles = []
+        block.video_driver.set_subtitle_style = block.video_driver.styles.append
+
+        block.subtitles.set_style(SubtitleStyle(bold=True))
+
+        assert block.video_driver.styles == []
+        assert block.subtitles.style == SubtitleStyle(bold=True)

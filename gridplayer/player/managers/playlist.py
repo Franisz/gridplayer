@@ -76,16 +76,14 @@ class PlaylistManager(ManagerBase):
     shuffle_on_load_loaded = pyqtSignal(bool)
     disable_mouse_click_events_loaded = pyqtSignal(bool)
     disable_mouse_wheel_events_loaded = pyqtSignal(bool)
-    disable_overlay_loaded = pyqtSignal(bool)
     pause_background_videos_loaded = pyqtSignal(bool)
     pause_minimized_loaded = pyqtSignal(bool)
-    show_overlay_border_loaded = pyqtSignal(bool)
     single_mode_crop_loaded = pyqtSignal(int)
-    overlay_hide_on_timeout_loaded = pyqtSignal(bool)
-    overlay_timeout_loaded = pyqtSignal(int)
     subtitle_encoding_loaded = pyqtSignal(str)
     # the colour behind the videos, read where it is put
     background_loaded = pyqtSignal()
+    # how the overlays behave, read by the videos
+    overlay_loaded = pyqtSignal()
     videos_loaded = pyqtSignal(list)
 
     alert = pyqtSignal()
@@ -237,19 +235,31 @@ class PlaylistManager(ManagerBase):
         """What was changed for new videos made the videos' already here
         too, each checked as its video's own would be."""
 
-        # the same for every video
+        # the same for every video; and parts of a field, as its effects,
+        # set in each video's own
         update = {}
+        parts: dict[str, dict] = {}
         for key, value in changes.items():
             field = VIDEO_PARAM_ATTRS[key]
             if key == "video_defaults/audio_track_mode":
                 value = default_audio_selection()
             elif key == "video_defaults/subtitle_track_mode":
                 value = default_subtitle_selection()
-            update[field] = value
+            if "." in field:
+                field, part = field.split(".", 1)
+                parts.setdefault(field, {})[part] = value
+            else:
+                update[field] = value
 
         for block in list(self._ctx.video_blocks):
-            checked = Video(uri=block.video_params.uri, **update)
-            block.adopt_defaults({field: getattr(checked, field) for field in update})
+            own = {
+                field: _with_parts(getattr(block.video_params, field), changed)
+                for field, changed in parts.items()
+            }
+            checked = Video(uri=block.video_params.uri, **update, **own)
+            block.adopt_defaults(
+                {field: getattr(checked, field) for field in update.keys() | own}
+            )
 
     def _with_bookmarks_sharing_confirmed(self, overrides: dict) -> dict:
         """The overrides, but for the bookmarks' sharing where the viewer
@@ -672,10 +682,6 @@ class PlaylistManager(ManagerBase):
                     session.get("playlist/disable_mouse_wheel_events"),
                 ),
                 (
-                    self.disable_overlay_loaded,
-                    session.get("playlist/disable_overlay"),
-                ),
-                (
                     self.pause_background_videos_loaded,
                     session.get("playlist/pause_background_videos"),
                 ),
@@ -684,20 +690,8 @@ class PlaylistManager(ManagerBase):
                     session.get("playlist/pause_minimized"),
                 ),
                 (
-                    self.show_overlay_border_loaded,
-                    session.get("playlist/show_overlay_border"),
-                ),
-                (
                     self.single_mode_crop_loaded,
                     session.get("playlist/single_mode_crop"),
-                ),
-                (
-                    self.overlay_hide_on_timeout_loaded,
-                    session.get("playlist/overlay_hide_on_timeout"),
-                ),
-                (
-                    self.overlay_timeout_loaded,
-                    session.get("playlist/overlay_timeout"),
                 ),
                 (
                     self.subtitle_encoding_loaded,
@@ -705,6 +699,7 @@ class PlaylistManager(ManagerBase):
                 ),
             )
             self.background_loaded.emit()
+            self.overlay_loaded.emit()
 
     def _set_saved_playlist(self, path: Path | None) -> None:
         self._saved_playlist_path = path
@@ -832,3 +827,12 @@ def _is_same_list(one, other) -> bool:
     return one.model_copy(update={"read_at": None}) == other.model_copy(
         update={"read_at": None}
     )
+
+
+def _with_parts(value, parts: dict):
+    """A field's value with some of its own changed, each as it says."""
+
+    for name, part in parts.items():
+        value = value.with_setting(name, part)
+
+    return value

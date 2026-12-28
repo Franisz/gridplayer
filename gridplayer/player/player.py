@@ -36,9 +36,12 @@ from gridplayer.player.managers.snapshots import SnapshotsManager
 from gridplayer.player.managers.stream_proxy import StreamProxyManager
 from gridplayer.player.managers.tile_edit import TileEditManager
 from gridplayer.player.managers.tray import TrayManager
+from gridplayer.player.managers.update_check import UpdateCheckManager
 from gridplayer.player.managers.video_blocks import VideoBlocksManager
 from gridplayer.player.managers.video_driver import VideoDriverManager
+from gridplayer.player.managers.video_parameters import VideoParametersManager
 from gridplayer.player.managers.window_state import WindowStateManager
+from gridplayer.player.managers.ytdlp_update import YtdlpUpdateManager
 from gridplayer.player.managers.zoom_select import ZoomSelectManager
 from gridplayer.utils.qt import CAPTION_AS_BACKGROUND
 
@@ -46,6 +49,7 @@ from gridplayer.utils.qt import CAPTION_AS_BACKGROUND
 class Player(QWidget, ManagersManager):
     arguments_received = pyqtSignal(list)
     restore_requested = pyqtSignal()
+    update_check_requested = pyqtSignal()
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -76,6 +80,7 @@ class Player(QWidget, ManagersManager):
             "locations": LocationsManager,
             "delete_file": DeleteFileManager,
             "duplicate": DuplicateManager,
+            "video_parameters": VideoParametersManager,
             "mouse_hide": MouseHideManager,
             "drag_n_drop": DragNDropManager,
             "pan": PanManager,
@@ -91,6 +96,8 @@ class Player(QWidget, ManagersManager):
             "menu": MenuManager,
             "media_session": MediaSessionManager,
             "tray": TrayManager,
+            "update_check": UpdateCheckManager,
+            "ytdlp_update": YtdlpUpdateManager,
         }
 
         # the editors of the cells and the tiles: each changed with the grid,
@@ -109,6 +116,12 @@ class Player(QWidget, ManagersManager):
         ]
 
         self.connections = {
+            "update_check": [
+                ("s.update_check_requested", "check_if_due"),
+            ],
+            "ytdlp_update": [
+                ("s.update_check_requested", "check_if_due"),
+            ],
             "window_state": [
                 ("pause_on_minimize", "video_blocks.cmd_all_pause"),
                 ("away_changed", "screensaver.set_away"),
@@ -176,7 +189,6 @@ class Player(QWidget, ManagersManager):
                     "set_mpv_picture_quality",
                     "video_driver.set_mpv_picture_quality",
                 ),
-                ("subtitle_style_changed", "video_driver.apply_subtitle_style"),
                 ("set_recent_list_enabled", "recent_list.set_recent_list_state"),
                 ("keymap_changed", "actions.apply_bindings"),
                 # after the keymap's own, which its buttons go by
@@ -189,7 +201,6 @@ class Player(QWidget, ManagersManager):
                     "set_disable_mouse_wheel_events",
                     "video_blocks.set_disable_mouse_wheel_events",
                 ),
-                ("set_disable_overlay", "video_blocks.set_disable_overlay"),
                 (
                     "set_pause_background_videos",
                     "single_mode.set_pause_background_videos",
@@ -198,15 +209,7 @@ class Player(QWidget, ManagersManager):
                 ("set_single_mode_strip_side", "single_mode.relayout"),
                 ("set_single_mode_crop", "single_mode.apply_crop"),
                 ("set_pause_minimized", "window_state.set_pause_minimized"),
-                (
-                    "set_show_overlay_border",
-                    "video_blocks.set_show_overlay_border",
-                ),
-                (
-                    "set_overlay_hide_on_timeout",
-                    "video_blocks.set_overlay_hide_on_timeout",
-                ),
-                ("set_overlay_timeout", "video_blocks.set_overlay_timeout"),
+                ("overlay_changed", "video_blocks.apply_overlay_settings"),
                 (
                     "set_subtitle_encoding",
                     "video_blocks.apply_subtitle_encoding",
@@ -242,10 +245,6 @@ class Player(QWidget, ManagersManager):
                     "video_blocks.set_disable_mouse_wheel_events",
                 ),
                 (
-                    "disable_overlay_loaded",
-                    "video_blocks.set_disable_overlay",
-                ),
-                (
                     "pause_background_videos_loaded",
                     "single_mode.set_pause_background_videos",
                 ),
@@ -253,19 +252,8 @@ class Player(QWidget, ManagersManager):
                     "pause_minimized_loaded",
                     "window_state.set_pause_minimized",
                 ),
-                (
-                    "show_overlay_border_loaded",
-                    "video_blocks.set_show_overlay_border",
-                ),
                 ("single_mode_crop_loaded", "single_mode.apply_crop"),
-                (
-                    "overlay_hide_on_timeout_loaded",
-                    "video_blocks.set_overlay_hide_on_timeout",
-                ),
-                (
-                    "overlay_timeout_loaded",
-                    "video_blocks.set_overlay_timeout",
-                ),
+                ("overlay_loaded", "video_blocks.apply_overlay_settings"),
                 (
                     "subtitle_encoding_loaded",
                     "video_blocks.apply_subtitle_encoding",
@@ -368,3 +356,6 @@ class Player(QWidget, ManagersManager):
 
     def restore_last_playlist(self):
         self.restore_requested.emit()
+
+    def check_for_updates(self):
+        self.update_check_requested.emit()

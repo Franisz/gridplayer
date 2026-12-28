@@ -6,6 +6,7 @@ from pydantic import UUID4, BaseModel, Field, field_validator, model_validator
 from pydantic_extra_types.color import Color
 
 from gridplayer.models.audio_device import AudioDevice
+from gridplayer.models.audio_effects import AudioEffects, Levelling
 from gridplayer.models.audio_selection import (
     AudioDefault,
     AudioDisabled,
@@ -20,6 +21,7 @@ from gridplayer.models.subtitle_selection import (
     SubtitlePreferred,
     SubtitleSelection,
 )
+from gridplayer.models.video_picture import VideoPicture
 from gridplayer.models.video_uri import VideoURI
 from gridplayer.params.static import (
     LEGACY_VIEW_MODES,
@@ -33,11 +35,16 @@ from gridplayer.params.static import (
     MIN_SUBTITLE_DELAY_MS,
     NO_CROP_RATIO,
     OWN_ASPECT_RATIO,
+    VOLUME_MAXIMUMS,
+    VOLUME_PERCENT,
     AudioChannelMode,
     AudioTrackMode,
+    FolderKinds,
     ListEndAction,
     ListFailAction,
     NetworkRetryMode,
+    PictureScaling,
+    SubtitleOutline,
     SubtitleTrackMode,
     VideoAnchor,
     VideoCellViewMode,
@@ -162,6 +169,17 @@ def _playback_state_from_legacy(data: dict):
     return None
 
 
+def new_video_effects() -> AudioEffects:
+    """A new video's effects: the defaults for new videos."""
+
+    settings = PlaylistSettings()
+
+    return AudioEffects(
+        levelling=Levelling(settings.get("video_defaults/audio_levelling")),
+        is_night_mode=settings.get("video_defaults/night_mode"),
+    ).with_setting("eq_preset", settings.get("video_defaults/equalizer"))
+
+
 class Video(BaseModel):
     id: UUID4 = Field(default_factory=uuid4)
     uri: VideoURI
@@ -174,11 +192,18 @@ class Video(BaseModel):
     current_position: int = 0
     loop_start: int | None = None
     loop_end: int | None = None
+    # where seeks synced by the time put it: the same moment this much later
+    # in its file than at 0 (#284, #321); back to 0 on another file
+    sync_offset_ms: int = 0
 
     end_action: VideoEndAction = session_field("video_defaults/end_action")
+    # how long a still picture is shown before the end action, in seconds;
+    # 0 for as long as it is left there (see video_block_still.py)
+    picture_time_sec: int = session_field("video_defaults/picture_time")
     # whether the next, previous or a random file is looked for in the
     # folders under the one they started in as well; see utils/next_file.py
     is_dir_recursive: bool = session_field("video_defaults/dir_recursive")
+    folder_kinds: FolderKinds = session_field("video_defaults/folder_kinds")
     # the folder they started in: the one the file playing was in when
     # subfolders were included, None until then
     dir_root: Path | None = None
@@ -220,6 +245,8 @@ class Video(BaseModel):
     # whether a zoom goes about the point under the pointer, rather than
     # about the anchor's place, while the pointer is over the video
     is_zoom_to_cursor: bool = session_field("video_defaults/zoom_to_cursor")
+    # how a picture Qt draws is drawn bigger than it is
+    picture_scaling: PictureScaling = session_field("video_defaults/picture_scaling")
     crop: VideoCrop = session_field("video_defaults/crop")
     # the shape the picture is cut to, as it is shown: "2.35:1", or empty
     # for the crop's margins. One or the other, never both
@@ -230,11 +257,17 @@ class Video(BaseModel):
     shift: VideoShift = VideoShift(0, 0)
     is_shift_past_edges: bool = session_field("video_defaults/shift_past_edges")
     volume: float = session_field("video_defaults/volume")
+    # how loud it may be set, in percent (VOLUME_MAXIMUMS); one lowered
+    # below its volume holds it there as it plays, its volume kept
+    volume_max: int = session_field("video_defaults/volume_max")
     transform: VideoTransform = session_field("video_defaults/transform")
     deinterlace: VideoDeinterlace = session_field("video_defaults/deinterlace")
     deinterlace_mode: VideoDeinterlaceMode = session_field(
         "video_defaults/deinterlace_mode"
     )
+    # brightness and the rest; the video's own, with no default for new
+    # ones (see models/video_picture.py)
+    picture: VideoPicture = Field(default_factory=VideoPicture)
 
     # Streamable
     stream_quality: str = session_field("video_defaults/stream_quality")
@@ -256,10 +289,16 @@ class Video(BaseModel):
 
     # how far the sound runs behind the picture, positive for later. An
     # audio file cut from another release of the same film is the reason
-    # this exists, so it belongs to the video rather than to any preference
+    # this exists, so it belongs to the video rather than to any preference:
+    # back to 0 on another file
     audio_delay_ms: Annotated[
         int, Field(ge=MIN_AUDIO_DELAY_MS, le=MAX_AUDIO_DELAY_MS)
     ] = 0
+
+    # its volume evened out, night mode and the equalizer; the video's own,
+    # the defaults for new videos' to start with (see
+    # models/audio_effects.py)
+    audio_effects: AudioEffects = Field(default_factory=new_video_effects)
 
     # the languages to go by where nothing was picked by hand, which is a
     # standing preference rather than a choice of track
@@ -289,10 +328,27 @@ class Video(BaseModel):
 
     # how far the subtitles run behind the picture, positive for later. A
     # file cut for another release of the same video is why this exists, so
-    # it belongs to the video rather than to any preference
+    # it belongs to the video rather than to any preference: back to 0 on
+    # another file
     subtitle_delay_ms: Annotated[
         int, Field(ge=MIN_SUBTITLE_DELAY_MS, le=MAX_SUBTITLE_DELAY_MS)
     ] = 0
+
+    # how its text subtitles look (models/subtitle_style.py): the Look card
+    subtitle_size: int = session_field("video_defaults/subtitle_size")
+    subtitle_margin: int = session_field("video_defaults/subtitle_margin")
+    subtitle_color: str = session_field("video_defaults/subtitle_color")
+    subtitle_font: str = session_field("video_defaults/subtitle_font")
+    subtitle_bold: bool = session_field("video_defaults/subtitle_bold")
+    # ...and the Effects card
+    subtitle_outline: SubtitleOutline = session_field("video_defaults/subtitle_outline")
+    subtitle_outline_color: str = session_field("video_defaults/subtitle_outline_color")
+    subtitle_shadow: bool = session_field("video_defaults/subtitle_shadow")
+    subtitle_shadow_color: str = session_field("video_defaults/subtitle_shadow_color")
+    subtitle_background: bool = session_field("video_defaults/subtitle_background")
+    subtitle_background_color: str = session_field(
+        "video_defaults/subtitle_background_color"
+    )
 
     # the languages to go by where nothing was picked by hand
     subtitle_languages: str = session_field("video_defaults/subtitle_languages")
@@ -317,6 +373,13 @@ class Video(BaseModel):
             return value
 
         return value if parse_aspect_ratio(value) is not None else ""
+
+    @field_validator("volume_max")
+    @classmethod
+    def _known_volume_max(cls, value: int) -> int:
+        """One edited by hand to another: the nearest offered."""
+
+        return min(VOLUME_MAXIMUMS, key=lambda known: abs(known - value))
 
     @field_validator("crop_ratio")
     @classmethod
@@ -371,6 +434,18 @@ class Video(BaseModel):
             data.pop(legacy_audio_key, None)
 
         return data
+
+    @property
+    def volume_limit(self) -> float:
+        """Its maximum as a volume: 1.0 for 100%."""
+
+        return self.volume_max / VOLUME_PERCENT
+
+    @property
+    def played_volume(self) -> float:
+        """Its volume as it plays: held to its maximum."""
+
+        return min(self.volume, self.volume_limit)
 
     @property
     def is_paused(self) -> bool:

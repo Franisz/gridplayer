@@ -36,6 +36,7 @@ from gridplayer.utils.network import (
     apply_to_streamlink,
     fetch_capped,
     ytdl_network_opts,
+    ytdl_temp_opts,
 )
 from gridplayer.utils.network_errors import log_failure
 from gridplayer.utils.percent_re import untangle_percent_re
@@ -179,27 +180,26 @@ class YouTubeCheckup(Checkup):
         if released is None:
             return CheckResult(CheckStatus.PASSED, YT_DLP_VERSION)
 
+        from gridplayer.utils.ytdlp_runtime import is_from_download
+
         age = (datetime.now(tz=UTC).date() - released).days
 
-        #: the yt-dlp version, as "2025.10.22"
-        summary = translate(
-            "yt-dlp Checkup", "{VERSION}, released {DAYS} days ago"
-        ).format(VERSION=YT_DLP_VERSION, DAYS=age)
+        if is_from_download():
+            #: the yt-dlp version, as "2025.10.22"
+            summary = translate(
+                "yt-dlp Checkup",
+                "{VERSION}, downloaded by GridPlayer, released {DAYS} days ago",
+            )
+        else:
+            #: the yt-dlp version, as "2025.10.22"
+            summary = translate("yt-dlp Checkup", "{VERSION}, released {DAYS} days ago")
+
+        summary = summary.format(VERSION=YT_DLP_VERSION, DAYS=age)
 
         if age < STALE_VERSION_DAYS:
             return CheckResult(CheckStatus.PASSED, summary)
 
-        return CheckResult(
-            CheckStatus.WARNING,
-            summary,
-            translate(
-                "yt-dlp Checkup",
-                "YouTube changes what it serves every few weeks, and an old"
-                " yt-dlp is the most common reason a link stops resolving."
-                " It ships with GridPlayer, so updating it means updating"
-                " GridPlayer.",
-            ),
-        )
+        return CheckResult(CheckStatus.WARNING, summary, _stale_hint())
 
     def check_js_runtime(self) -> CheckResult:
         """Whether yt-dlp has something to run YouTube's player code with.
@@ -565,6 +565,7 @@ class YouTubeCheckup(Checkup):
             # have in the state it expects
             "no_color": True,
             **ytdl_network_opts(self._net_opts),
+            **ytdl_temp_opts(),
         }
 
         jar = self._jar_in_use
@@ -644,6 +645,27 @@ class _CollectingLogger:
 
     def error(self, message):
         self._log.error(message)
+
+
+def _stale_hint() -> str:
+    from gridplayer.utils.ytdlp_update import is_update_possible
+
+    if is_update_possible():
+        #: Settings and Streaming are names of the settings window and its
+        #: group; yt-dlp is the page's
+        return translate(
+            "yt-dlp Checkup",
+            "YouTube changes what it serves every few weeks, and an old"
+            " yt-dlp is the most common reason a link stops resolving."
+            " Update it in Settings, Streaming, yt-dlp.",
+        )
+
+    return translate(
+        "yt-dlp Checkup",
+        "YouTube changes what it serves every few weeks, and an old"
+        " yt-dlp is the most common reason a link stops resolving."
+        " Update it with pip, or with your system.",
+    )
 
 
 def _release_date(version: str):

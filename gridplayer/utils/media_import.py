@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from gridplayer.models.media_list import ListItem, ListSource
-from gridplayer.params.static import AddMode, ListSourceKind
+from gridplayer.params.static import AddMode, FolderKinds, ListSourceKind
 from gridplayer.utils.list_cache import keep_read
 from gridplayer.utils.list_files import (
     NoListThereError,
@@ -29,7 +29,7 @@ from gridplayer.utils.list_files import (
 from gridplayer.utils.list_progress import ReadingEnough, ReadingStopped
 from gridplayer.utils.misc import is_url
 from gridplayer.utils.network_errors import failure_txt
-from gridplayer.utils.next_file import ScanRules, scan_folder
+from gridplayer.utils.next_file import ScanRules, list_kinds, scan_folder
 from gridplayer.utils.web_lists import is_web_list_url
 
 _log = logging.getLogger(__name__)
@@ -168,13 +168,33 @@ def folder_list(
     as in scan_folder."""
 
     scan = scan_folder(path, is_recursive=is_recursive, rules=rules, progress=progress)
+    files = scan.of_kinds(list_kinds(rules.kinds)).files
+    if rules.kinds is FolderKinds.SAME:
+        # Dahua puts snapshots in jpg beside the dav recording tree.
+        camera_dirs = {
+            folder.parent
+            for file_path in files
+            if file_path.suffix.lower() == ".dav"
+            for folder in file_path.parents
+            if folder.name.casefold() == "dav" and folder.is_relative_to(path)
+        }
+        if camera_dirs:
+            files = tuple(
+                file_path
+                for file_path in files
+                if file_path.suffix.lower() not in {".jpg", ".jpeg"}
+                or not any(
+                    folder.name.casefold() == "jpg" and folder.parent in camera_dirs
+                    for folder in file_path.parents
+                )
+            )
 
-    if not scan.files:
+    if not files:
         return None
 
     return ListInput(
         name=path.name or str(path),
-        items=tuple(ListItem(uri=file_path) for file_path in scan.files),
+        items=tuple(ListItem(uri=file_path) for file_path in files),
         source=ListSource(
             kind=ListSourceKind.FOLDER, location=path, is_recursive=is_recursive
         ),

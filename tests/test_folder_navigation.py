@@ -11,10 +11,15 @@ from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import QApplication, QWidget
 
 from gridplayer.models.audio_selection import AudioExternal
+from gridplayer.models.overlay_rules import OverlayRules
 from gridplayer.models.playlist import Playlist
 from gridplayer.models.video import Video
-from gridplayer.params.menu import SECTIONS
-from gridplayer.params.static import VideoEndAction, VideoInitialState
+from gridplayer.params.static import (
+    FolderKinds,
+    OverlayShow,
+    VideoEndAction,
+    VideoInitialState,
+)
 from gridplayer.player.managers.bookmarks import BookmarksRegistry
 from gridplayer.player.managers.lists import MediaListsRegistry
 from gridplayer.playlist_settings import PlaylistSettings
@@ -22,6 +27,7 @@ from gridplayer.settings import Settings
 from gridplayer.utils.folder_index import FolderIndex, folder_index
 from gridplayer.widgets.video_block import VideoBlock
 from gridplayer.widgets.video_frame_dummy import VideoFrameDummy
+from tests.conftest import menu_item_names
 
 
 class _Frame(VideoFrameDummy):
@@ -57,11 +63,11 @@ def scans_at_once(mocker):
 
 def _context(blocks=()):
     context = MagicMock()
-    context.is_overlay_hide_on_timeout = False
+    context.overlay = OverlayRules(
+        show=OverlayShow.ALWAYS, timeout_s=1, is_border=False
+    )
     context.is_drag_ui = False
-    context.is_disable_overlay = False
-    context.is_show_overlay_border = False
-    context.overlay_timeout = 1
+    context.is_overlay_suppressed = False
     context.synced_view = None
     context.lists = MediaListsRegistry()
     context.bookmarks = BookmarksRegistry()
@@ -140,6 +146,16 @@ class TestOneFolder:
         block.navigation.previous()
 
         assert _uri(block) == tree / "s1" / "c.mp4"
+
+    def test_none_of_the_kinds_picked_it_stays(self, make_block, tree):
+        block = make_block(tree / "a.mp4", folder_kinds=FolderKinds.PICTURES)
+
+        block.navigation.next()
+
+        # not taken for a file gone
+        assert _uri(block) == tree / "a.mp4"
+        assert not block.is_error
+        assert block.notices == ["No other files to play here"]
 
 
 @pytest.mark.usefixtures("scans_at_once")
@@ -546,14 +562,7 @@ class TestPlaylist:
 
 
 def test_the_menu_offers_it():
-    def items(menu):
-        for item in menu:
-            if isinstance(item, tuple):
-                yield from items(item)
-            else:
-                yield item
-
-    offered = {name for section in SECTIONS.values() for name in items(section)}
+    offered = menu_item_names()
 
     assert "Include Subfolders" in offered
     assert "Play Random File" in offered

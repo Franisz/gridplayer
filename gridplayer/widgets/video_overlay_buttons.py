@@ -22,10 +22,12 @@ from gridplayer.widgets.video_overlay_icons import (
     draw_grow,
     draw_list,
     draw_lock,
+    draw_next,
     draw_pause,
     draw_play,
+    draw_previous,
     draw_shrink,
-    draw_skip,
+    draw_sliders,
     draw_spin_circle,
     draw_volume_off,
     draw_volume_on,
@@ -209,6 +211,13 @@ class OverlayExitButton(OverlayButton):
     def icon_off(self, rect, painter, color_fg, color_bg): ...
 
 
+class OverlayParametersButton(OverlayButton):
+    def icon(self, rect, painter, color_fg, color_bg):
+        return draw_sliders(rect, painter, color_fg, color_bg)
+
+    def icon_off(self, rect, painter, color_fg, color_bg): ...
+
+
 class OverlayCellBiggerButton(OverlayButton):
     def icon(self, rect, painter, color_fg, color_bg):
         return draw_grow(rect, painter, color_fg, color_bg)
@@ -251,6 +260,20 @@ class OverlayLockTileButton(OverlayButton):
     def icon_off(self, rect, painter, color_fg, color_bg): ...
 
 
+class OverlayPreviousButton(OverlayButton):
+    def icon(self, rect, painter, color_fg, color_bg):
+        return draw_previous(rect, painter, color_fg, color_bg)
+
+    def icon_off(self, rect, painter, color_fg, color_bg): ...
+
+
+class OverlayNextButton(OverlayButton):
+    def icon(self, rect, painter, color_fg, color_bg):
+        return draw_next(rect, painter, color_fg, color_bg)
+
+    def icon_off(self, rect, painter, color_fg, color_bg): ...
+
+
 class OverlayPlayPauseButton(OverlayButtonDynamic):
     def icon(self, rect, painter, color_fg, color_bg):
         return draw_play(rect, painter, color_fg, color_bg)
@@ -268,7 +291,8 @@ class OverlayMotionButton(OverlayButton):
         self.is_available = False
 
     def icon(self, rect, painter, color_fg, color_bg):
-        draw_skip(rect, painter, color_fg, forward=self._forward)
+        draw = draw_next if self._forward else draw_previous
+        draw(rect, painter, color_fg, color_bg)
 
     def icon_off(self, rect, painter, color_fg, color_bg): ...
 

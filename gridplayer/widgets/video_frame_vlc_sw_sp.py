@@ -7,6 +7,7 @@ from gridplayer.params.static import (
     SeekAim,
     VideoDeinterlace,
     VideoDeinterlaceMode,
+    VideoTransform,
 )
 from gridplayer.settings import Settings
 from gridplayer.utils.glibc_malloc import give_back_freed_memory
@@ -19,8 +20,8 @@ from gridplayer.vlc_player.player_base import (
 )
 from gridplayer.vlc_player.rgb_buffer import FrameReader, InProcessRgbBuffer
 from gridplayer.vlc_player.static import Media, MediaInput
-from gridplayer.vlc_player.video_driver_base import VLCVideoDriver
-from gridplayer.widgets.video_frame_vlc_base import VideoFrameVLC
+from gridplayer.widgets.video_driver_base import VideoDriverBase
+from gridplayer.widgets.video_frame_base import VideoFrameBase
 from gridplayer.widgets.video_surface_sw import PaintedVideoFrame
 
 
@@ -98,7 +99,7 @@ class PlayerProcessSingleVLCSWSP(QThread, VlcPlayerBase, metaclass=QABC):
 
     @pyqtSlot()
     def _on_vout_reapply(self):
-        self._apply_media_input_view()
+        self._reapply_to_output()
 
     @pyqtSlot()
     def _on_chapters_refresh(self):
@@ -272,7 +273,7 @@ class PlayerProcessSingleVLCSWSP(QThread, VlcPlayerBase, metaclass=QABC):
         self._instance_ready_event.wait()
 
 
-class VideoDriverVLCSWSP(VLCVideoDriver):
+class VideoDriverVLCSWSP(VideoDriverBase):
     cmd_load_video = pyqtSignal(MediaInput)
     cmd_snapshot = pyqtSignal()
     cmd_screenshot = pyqtSignal()
@@ -290,8 +291,12 @@ class VideoDriverVLCSWSP(VLCVideoDriver):
     cmd_add_audio_slave = pyqtSignal(str)
     cmd_set_audio_channel_mode = pyqtSignal(AudioChannelMode)
     cmd_set_deinterlace = pyqtSignal(VideoDeinterlace, VideoDeinterlaceMode)
+    cmd_set_picture = pyqtSignal(object)
+    cmd_set_transform = pyqtSignal(VideoTransform)
     cmd_set_audio_delay = pyqtSignal(int)
     cmd_set_subtitle_delay = pyqtSignal(int)
+    cmd_set_subtitle_style = pyqtSignal(object)
+    cmd_set_audio_effects = pyqtSignal(object)
     cmd_set_log_level_vlc = pyqtSignal(int)
 
     cmd_cleanup = pyqtSignal()
@@ -344,8 +349,12 @@ class VideoDriverVLCSWSP(VLCVideoDriver):
             (self.cmd_add_audio_slave, self.player.add_audio_slave),
             (self.cmd_set_audio_channel_mode, self.player.set_audio_channel_mode),
             (self.cmd_set_deinterlace, self.player.set_deinterlace),
+            (self.cmd_set_picture, self.player.set_picture),
+            (self.cmd_set_transform, self.player.set_transform),
             (self.cmd_set_audio_delay, self.player.set_audio_delay),
             (self.cmd_set_subtitle_delay, self.player.set_subtitle_delay),
+            (self.cmd_set_subtitle_style, self.player.set_subtitle_style),
+            (self.cmd_set_audio_effects, self.player.set_audio_effects),
             (self.cmd_set_log_level_vlc, self.player.set_log_level_vlc),
         )
         # at once, on this thread, not queued behind a wait for VLC
@@ -429,11 +438,23 @@ class VideoDriverVLCSWSP(VLCVideoDriver):
     def set_deinterlace(self, deinterlace, mode):
         self.cmd_set_deinterlace.emit(deinterlace, mode)
 
+    def set_picture(self, picture):
+        self.cmd_set_picture.emit(picture)
+
+    def set_transform(self, transform):
+        self.cmd_set_transform.emit(transform)
+
     def set_audio_delay(self, delay_ms):
         self.cmd_set_audio_delay.emit(delay_ms)
 
     def set_subtitle_delay(self, delay_ms):
         self.cmd_set_subtitle_delay.emit(delay_ms)
+
+    def set_subtitle_style(self, style):
+        self.cmd_set_subtitle_style.emit(style)
+
+    def set_audio_effects(self, effects):
+        self.cmd_set_audio_effects.emit(effects)
 
     def set_log_level_vlc(self, log_level):
         self.cmd_set_log_level_vlc.emit(log_level)
@@ -481,7 +502,7 @@ class VideoDriverVLCSWSP(VLCVideoDriver):
             self._image_dest.present_rgb32(frame, width, height)
 
 
-class VideoFrameVLCSWSP(PaintedVideoFrame, VideoFrameVLC):
+class VideoFrameVLCSWSP(PaintedVideoFrame, VideoFrameBase):
     def driver_setup(self, vlc_options) -> VideoDriverVLCSWSP:
         return VideoDriverVLCSWSP(
             image_dest=self.video_surface,

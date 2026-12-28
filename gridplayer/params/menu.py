@@ -1,13 +1,17 @@
 from types import MappingProxyType
 
+from gridplayer.params.actions import EQUALIZER_ITEMS, LEVELLING_ITEMS
 from gridplayer.params.static import (
     ASPECT_RATIO_PRESETS,
     CROP_RATIO_PRESETS,
     GRID_CROPS,
     GRID_TEMPLATES,
+    PICTURE_TIMES_SEC,
     SINGLE_MODE_CROPS,
     TILE_CROPS,
+    VOLUME_MAXIMUMS,
     GridMode,
+    SeekSyncMode,
     TileOverlap,
     TilePull,
     TileResize,
@@ -29,6 +33,10 @@ SUBMENUS = MappingProxyType(
             "title": translate("Actions", "When Finished"),
             "icon": "playback-finish",
         },
+        "Show Pictures For": {
+            "title": translate("Show Pictures For", "Show Pictures For"),
+            "icon": "picture-time",
+        },
         "At the End of the List": {
             "title": translate("Lists", "At the End of the List"),
             "icon": "list-end",
@@ -41,9 +49,17 @@ SUBMENUS = MappingProxyType(
             "title": translate("Folder Navigation", "Include Subfolders"),
             "icon": "folder-tree",
         },
+        "Play From Folder": {
+            "title": translate("Play From Folder", "Play From Folder"),
+            "icon": "folder-kinds",
+        },
         "Speed": {"title": translate("Actions", "Speed"), "icon": "speed"},
         "Zoom": {"title": translate("Actions", "Zoom"), "icon": "zoom"},
         "Zoom to Cursor": {"title": translate("Zoom", "Zoom to Cursor")},
+        "Picture Scaling": {
+            "title": translate("Picture Scaling", "Picture Scaling"),
+            "icon": "picture-scaling",
+        },
         "View Mode": {"title": translate("Actions", "View Mode"), "icon": "view-mode"},
         "Aspect Ratio": {
             "title": translate("Actions", "Aspect Ratio"),
@@ -53,6 +69,8 @@ SUBMENUS = MappingProxyType(
         "Position": {"title": translate("Actions", "Position"), "icon": "anchor"},
         "Move Past Edges": {"title": translate("Actions", "Move Past Edges")},
         "Transform": {"title": translate("Actions", "Transform"), "icon": "rotate"},
+        #: submenu: the video's brightness, contrast and the rest
+        "Picture": {"title": translate("Actions", "Picture"), "icon": "params-picture"},
         "Deinterlace": {
             "title": translate("Actions", "Deinterlace"),
             "icon": "deinterlace",
@@ -62,6 +80,10 @@ SUBMENUS = MappingProxyType(
         "Allow Cropping": {
             "title": translate("Allow Cropping", "Allow Cropping"),
             "icon": "crop",
+        },
+        "Overlay": {
+            "title": translate("Playlist Settings", "Overlay"),
+            "icon": "empty",
         },
         "Strip Mode": {
             "title": translate("Playlist Settings", "Strip Mode"),
@@ -125,6 +147,12 @@ SUBMENUS = MappingProxyType(
             "title": translate("Actions", "Sync Others"),
             "icon": "sync-others",
         },
+        "Offset": {
+            "title": translate("Actions", "Sync Offset"),
+            "icon": "sync-offset",
+            # grayed out unless seeks are synced by the time: of no use then
+            "enable_if": ("is_seek_sync_mode_set_to", SeekSyncMode.TIMECODE),
+        },
         "Percent": {
             "title": translate("Actions", "Percent"),
             "icon": "seek-sync-percent",
@@ -145,6 +173,19 @@ SUBMENUS = MappingProxyType(
             "title": translate("Actions", "Audio Delay"),
             "icon": "delay",
         },
+        "Maximum Volume": {
+            "title": translate("Actions", "Maximum Volume"),
+            "icon": "volume-max",
+        },
+        "Even Out Volume": {
+            "title": translate("Actions", "Even Out Volume"),
+            "icon": "even-out-volume",
+        },
+        "Night Mode": {
+            "title": translate("Actions", "Night Mode"),
+            "icon": "night-mode",
+        },
+        "Equalizer": {"title": translate("Actions", "Equalizer"), "icon": "equalizer"},
         "Subtitles": {"title": translate("Actions", "Subtitles"), "icon": "subtitles"},
         "Subtitle Delay": {
             "title": translate("Actions", "Subtitle Delay"),
@@ -234,6 +275,19 @@ SECTIONS = MappingProxyType(
                 "Audio Volume - Increase",
                 "Audio Volume - Decrease",
                 "Audio Volume - Mute / Unmute",
+                (
+                    "Maximum Volume",
+                    *(f"Maximum Volume {percent}%" for percent in VOLUME_MAXIMUMS),
+                ),
+                "---",
+                ("Even Out Volume", *(name for name, _ in LEVELLING_ITEMS)),
+                "Night Mode",
+                (
+                    "Equalizer",
+                    *(name for name, _ in EQUALIZER_ITEMS),
+                    "---",
+                    "Equalizer - Custom",
+                ),
             ),
             (
                 "Video",
@@ -246,6 +300,11 @@ SECTIONS = MappingProxyType(
                     "Zoom Reset",
                     "---",
                     "Zoom to Cursor",
+                    (
+                        "Picture Scaling",
+                        "Picture Scaling Smooth",
+                        "Picture Scaling Pixelated",
+                    ),
                 ),
                 (
                     "View Mode",
@@ -308,6 +367,22 @@ SECTIONS = MappingProxyType(
                     "No Transform",
                 ),
                 (
+                    "Picture",
+                    "Brightness Up",
+                    "Brightness Down",
+                    "Contrast Up",
+                    "Contrast Down",
+                    "---",
+                    "Invert",
+                    "Grayscale",
+                    "Sepia",
+                    "Posterize",
+                    "Sharpen",
+                    "Grain",
+                    "---",
+                    "Reset Picture",
+                ),
+                (
                     "Deinterlace",
                     "Deinterlace Auto",
                     "Deinterlace On",
@@ -346,6 +421,16 @@ SECTIONS = MappingProxyType(
                 "Play Next File",
                 "Play Random File",
                 "Include Subfolders",
+                (
+                    "Play From Folder",
+                    "Play From Folder Same Kind",
+                    "---",
+                    "Play From Folder Videos",
+                    "Play From Folder Music",
+                    "Play From Folder Pictures",
+                    "---",
+                    "Play From Folder Everything",
+                ),
                 "---",
                 "List",
                 (
@@ -437,10 +522,32 @@ SECTIONS = MappingProxyType(
                     "When Finished Close",
                 ),
                 (
+                    "Show Pictures For",
+                    *(
+                        f"Show Pictures For {seconds} s"
+                        for seconds in PICTURE_TIMES_SEC
+                    ),
+                    "---",
+                    "Show Pictures For Other",
+                ),
+                (
                     "Speed",
                     "Faster",
                     "Slower",
                     "Normal",
+                ),
+                (
+                    "Offset",
+                    "Offset: %v",
+                    "---",
+                    "Offset +1 Frame",
+                    "Offset -1 Frame",
+                    "Offset +0.1 s",
+                    "Offset -0.1 s",
+                    "Offset +1 s",
+                    "Offset -1 s",
+                    "---",
+                    "Offset Reset",
                 ),
             ),
             (
@@ -479,6 +586,7 @@ SECTIONS = MappingProxyType(
                 "---",
                 "On Network Error Attempts: %v",
             ),
+            "Video Parameters",
             "Close",
         ],
         "video_all": [
@@ -515,6 +623,25 @@ SECTIONS = MappingProxyType(
                     "Audio Volume - Decrease [ALL]",
                     "Audio Volume - Mute [ALL]",
                     "Audio Volume - Unmute [ALL]",
+                    (
+                        "Maximum Volume",
+                        *(
+                            f"Maximum Volume {percent}% [ALL]"
+                            for percent in VOLUME_MAXIMUMS
+                        ),
+                    ),
+                    "---",
+                    (
+                        "Even Out Volume",
+                        *(f"{name} [ALL]" for name, _ in LEVELLING_ITEMS),
+                    ),
+                    ("Night Mode", "Night Mode On [ALL]", "Night Mode Off [ALL]"),
+                    (
+                        "Equalizer",
+                        *(f"{name} [ALL]" for name, _ in EQUALIZER_ITEMS),
+                        "---",
+                        "Equalizer - Custom [ALL]",
+                    ),
                 ),
                 (
                     "Video",
@@ -528,6 +655,11 @@ SECTIONS = MappingProxyType(
                             "Zoom to Cursor",
                             "Zoom to Cursor On [ALL]",
                             "Zoom to Cursor Off [ALL]",
+                        ),
+                        (
+                            "Picture Scaling",
+                            "Picture Scaling Smooth [ALL]",
+                            "Picture Scaling Pixelated [ALL]",
                         ),
                     ),
                     (
@@ -593,6 +725,7 @@ SECTIONS = MappingProxyType(
                         "Anti-transpose [ALL]",
                         "No Transform [ALL]",
                     ),
+                    "Reset Picture [ALL]",
                     "---",
                     "Take Screenshot [ALL]",
                 ),
@@ -616,6 +749,16 @@ SECTIONS = MappingProxyType(
                         "Include Subfolders",
                         "Include Subfolders On [ALL]",
                         "Include Subfolders Off [ALL]",
+                    ),
+                    (
+                        "Play From Folder",
+                        "Play From Folder Same Kind [ALL]",
+                        "---",
+                        "Play From Folder Videos [ALL]",
+                        "Play From Folder Music [ALL]",
+                        "Play From Folder Pictures [ALL]",
+                        "---",
+                        "Play From Folder Everything [ALL]",
                     ),
                     "---",
                     (
@@ -704,12 +847,23 @@ SECTIONS = MappingProxyType(
                         "When Finished Close [ALL]",
                     ),
                     (
+                        "Show Pictures For",
+                        *(
+                            f"Show Pictures For {seconds} s [ALL]"
+                            for seconds in PICTURE_TIMES_SEC
+                        ),
+                        "---",
+                        "Show Pictures For Other [ALL]",
+                    ),
+                    (
                         "Speed",
                         "Faster [ALL]",
                         "Slower [ALL]",
                         "Normal [ALL]",
                     ),
                 ),
+                "---",
+                "Video Parameters [ALL]",
                 "---",
                 "Reload [ALL]",
                 "Auto Reload [ALL]",
@@ -765,6 +919,8 @@ SECTIONS = MappingProxyType(
                     "Seek Sync (Percent)",
                     "Seek Sync (Timecode)",
                 ),
+                "Line Up Here",
+                "Clear Offsets",
                 "---",
                 "Sync Zoom and Position",
                 "Sync Play / Pause",
@@ -800,6 +956,8 @@ SECTIONS = MappingProxyType(
                     "Arrange Tiles",
                     "Arrange Reorder to Fit",
                     ("Tile Crop Limit", *(f"Tile Crop {crop}%" for crop in TILE_CROPS)),
+                    "---",
+                    "Ask Before Auto-Arranging",
                 ),
                 (
                     "Pull to Edge",
@@ -856,14 +1014,19 @@ SECTIONS = MappingProxyType(
                 "Bookmarks in Playlist",
                 "Share Bookmarks",
                 "---",
+                (
+                    "Overlay",
+                    "Overlay When Pointer Stops",
+                    "Overlay Always",
+                    "Overlay Never",
+                    "---",
+                    "Show Overlay Border",
+                ),
                 "Pause Background Videos",
                 "Pause When Minimized",
                 "Disable Mouse Click Events",
                 "Disable Mouse Wheel Events",
-                "Disable Overlay",
-                "Show Overlay Border",
                 "Show Grid Lines",
-                "Hide Overlay After Timeout",
             ),
         ],
         "program": [

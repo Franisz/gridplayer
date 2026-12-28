@@ -4,12 +4,16 @@ See ZoomSelectManager for the selecting, and ViewControl.show_zoom_selection
 for the overlay shown for it.
 """
 
+from functools import partial
+
 import pytest
 from PyQt6.QtCore import QPoint, QRect, Qt
-from PyQt6.QtGui import QFontMetrics, QRegion
+from PyQt6.QtGui import QFontMetrics
 from PyQt6.QtWidgets import QApplication, QWidget
 
-from gridplayer.widgets.video_overlay import OverlayBlock, OverlayBlockFloating
+from gridplayer.models.overlay_rules import OverlayRules
+from gridplayer.params.static import OverlayShow
+from gridplayer.widgets.video_overlay import OverlayBlock
 
 SELECTION = QRect(100, 80, 200, 120)
 
@@ -43,23 +47,6 @@ def overlay():
     holder.close()
 
 
-@pytest.fixture
-def opaque_overlay():
-    holder = QWidget()
-    overlay = OverlayBlockFloating(holder)
-    overlay.make_opaque()
-    overlay = _shown(overlay, holder)
-
-    yield overlay
-
-    overlay.close()
-    holder.close()
-
-
-def _covers(mask: QRegion, rect: QRect) -> bool:
-    return QRegion(rect).subtracted(mask).isEmpty()
-
-
 class TestTheOutline:
     def test_it_is_shown_where_the_selection_is(self, overlay):
         overlay.set_zoom_selection(SELECTION)
@@ -76,51 +63,10 @@ class TestTheOutline:
 
         assert not overlay.zoom_selection.isVisible()
 
-    def test_it_is_not_faded_with_the_rest(self, overlay):
-        """Faded by an effect, all of the cell would be drawn offscreen
-        again at every step of a selection."""
-
-        overlay._set_opacity(0.5)
-
-        assert overlay.zoom_selection.graphicsEffect() is None
-
     def test_it_is_in_the_video_s_colour(self, overlay):
         overlay.set_color("#ff8800")
 
         assert overlay.zoom_selection.color.name() == "#ff8800"
-
-
-class TestOnTheOpaqueOverlay:
-    """Nothing shows through it, so the window is cut to the lines alone."""
-
-    def test_the_window_is_cut_to_the_lines(self, opaque_overlay):
-        opaque_overlay.set_is_chrome_visible(False)
-        opaque_overlay.set_zoom_selection(SELECTION)
-
-        mask = opaque_overlay.mask()
-
-        assert _covers(mask, QRect(100, 80, 200, 3))
-        assert _covers(mask, QRect(100, 197, 200, 3))
-        assert _covers(mask, QRect(100, 80, 3, 120))
-        assert _covers(mask, QRect(297, 80, 3, 120))
-        assert not mask.intersects(SELECTION.adjusted(3, 3, -3, -3))
-
-    def test_it_follows_the_selection(self, opaque_overlay):
-        opaque_overlay.set_is_chrome_visible(False)
-        opaque_overlay.set_zoom_selection(SELECTION)
-        opaque_overlay.set_zoom_selection(QRect(50, 50, 100, 100))
-
-        mask = opaque_overlay.mask()
-
-        assert _covers(mask, QRect(50, 50, 100, 3))
-        assert not mask.intersects(QRect(100, 197, 200, 3))
-
-    def test_done_the_lines_are_out_of_it(self, opaque_overlay):
-        opaque_overlay.set_is_chrome_visible(False)
-        opaque_overlay.set_zoom_selection(SELECTION)
-        opaque_overlay.set_zoom_selection(None)
-
-        assert not opaque_overlay.mask().intersects(SELECTION)
 
 
 class TestItsOwnControls:
@@ -162,13 +108,19 @@ class TestItsOwnControls:
 
 
 def _block(mocker, **ctx):
+    from gridplayer.widgets.video_block import VideoBlock
     from gridplayer.widgets.video_block_view import ViewControl
 
     block = mocker.Mock()
     block.view = ViewControl(block)
     block._ctx.is_drag_ui = False
-    block._ctx.is_disable_overlay = ctx.get("is_disable_overlay", False)
-    block._ctx.is_overlay_hide_on_timeout = True
+    block._ctx.is_overlay_suppressed = False
+    block._ctx.overlay = OverlayRules(show=ctx.get("show", OverlayShow.POINTER))
+    block._is_overlay_trace = False
+    block._is_layout_drag = False
+    block.navigation.is_list_window_shown = False
+    block._sync_overlay_chrome = partial(VideoBlock._sync_overlay_chrome, block)
+    block._is_overlay_held_up = partial(VideoBlock._is_overlay_held_up, block)
 
     return block
 
@@ -214,13 +166,14 @@ class TestTheCellWhileSelecting:
 
     def test_done_an_overlay_that_is_off_goes_again(self, mocker):
 
-        block = _block(mocker, is_disable_overlay=True)
+        block = _block(mocker, show=OverlayShow.NEVER)
+        block.show_overlay.return_value = False
 
         block.view.show_zoom_selection(SELECTION)
         block.view.show_zoom_selection(None)
 
-        block.overlay.hide.assert_called_once_with()
-        block.show_overlay.assert_not_called()
+        # put away, with what stays of it
+        block.settle_overlay.assert_called_once_with()
 
     def test_with_none_going_on_nothing_changes(self, mocker):
 
@@ -318,13 +271,3 @@ class TestTheHint:
         overlay.set_zoom_hint(False)
 
         assert not overlay.zoom_hint.isVisible()
-
-    def test_the_opaque_overlay_is_cut_to_it(self, opaque_overlay):
-        opaque_overlay.set_is_chrome_visible(False)
-        opaque_overlay.set_zoom_hint(True)
-
-        _, box = opaque_overlay.zoom_hint._layout()
-        mask = opaque_overlay.mask()
-
-        assert _covers(mask, box)
-        assert not mask.intersects(QRect(0, 0, 640, box.top()))

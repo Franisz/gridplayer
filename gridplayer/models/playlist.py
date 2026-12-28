@@ -6,10 +6,14 @@ from typing import Any, NoReturn
 from pydantic import BaseModel, Field, ValidationError, model_validator
 from pydantic_extra_types.color import Color
 
+from gridplayer.models.audio_effects import Levelling
 from gridplayer.models.audio_selection import AudioExternal
 from gridplayer.models.file_bookmarks import FileBookmarks
 from gridplayer.models.grid_state import GridState
 from gridplayer.models.media_list import ListItem, MediaList
+from gridplayer.models.overlay_marks import OverlayMarks
+from gridplayer.models.overlay_parts import OverlayParts
+from gridplayer.models.overlay_rules import overlay_from_legacy
 from gridplayer.models.subtitle_selection import SubtitleExternal
 from gridplayer.models.tile_snaps import TileSnaps
 from gridplayer.models.video import Video, migrate_aspect, migrate_end_action
@@ -21,14 +25,18 @@ from gridplayer.params.static import (
     AudioTrackMode,
     Background,
     DropAction,
+    FolderKinds,
     ListEndAction,
     ListFailAction,
     ListUpdate,
     ListView,
     NetworkRetryMode,
+    OverlayShow,
+    PictureScaling,
     SeekSyncMode,
     StripMode,
     StripSide,
+    SubtitleOutline,
     SubtitleTrackMode,
     TileOverlap,
     TilePull,
@@ -77,7 +85,9 @@ class PlaylistVideoDefaults(BaseModel):
     deinterlace: VideoDeinterlace | None = None
     deinterlace_mode: VideoDeinterlaceMode | None = None
     end_action: VideoEndAction | None = None
+    picture_time: int | None = None
     dir_recursive: bool | None = None
+    folder_kinds: FolderKinds | None = None
     list_end_action: ListEndAction | None = None
     list_fail_action: ListFailAction | None = None
     list_fail_wait: int | None = None
@@ -85,17 +95,37 @@ class PlaylistVideoDefaults(BaseModel):
     audio_track_mode: AudioTrackMode | None = None
     audio_languages: str | None = None
     external_audio_autodiscover: bool | None = None
+    # New Videos' Subtitles
     subtitle_track_mode: SubtitleTrackMode | None = None
     subtitle_languages: str | None = None
     subtitle_encoding: str | None = None
     external_subtitle_autodiscover: bool | None = None
+    # ...Subtitle Look
+    subtitle_size: int | None = None
+    subtitle_margin: int | None = None
+    subtitle_color: str | None = None
+    subtitle_font: str | None = None
+    subtitle_bold: bool | None = None
+    # ...and Subtitle Effects
+    subtitle_outline: SubtitleOutline | None = None
+    subtitle_outline_color: str | None = None
+    subtitle_shadow: bool | None = None
+    subtitle_shadow_color: str | None = None
+    subtitle_background: bool | None = None
+    subtitle_background_color: str | None = None
+
     random_loop: bool | None = None
     muted: bool | None = None
     initial_state: VideoInitialState | None = None
     rate: float | None = None
     scale: float | None = None
     zoom_to_cursor: bool | None = None
+    picture_scaling: PictureScaling | None = None
     volume: float | None = None
+    volume_max: int | None = None
+    audio_levelling: Levelling | None = None
+    night_mode: bool | None = None
+    equalizer: str | None = None
     color: Color | None = None
     crop: VideoCrop | None = None
     crop_ratio: str | None = None
@@ -150,7 +180,6 @@ class Playlist(BaseModel):
     shuffle_on_load: bool | None = None
     disable_mouse_click_events: bool | None = None
     disable_mouse_wheel_events: bool | None = None
-    disable_overlay: bool | None = None
     pause_background_videos: bool | None = None
     single_mode_strip: StripMode | None = None
     single_mode_strip_side: StripSide | None = None
@@ -164,12 +193,23 @@ class Playlist(BaseModel):
     tile_pull: TilePull | None = None
     tile_animate: bool | None = None
     tile_auto_lock: bool | None = None
+    tile_ask_arrange: bool | None = None
     background: Background | None = None
     background_color: str | None = None
     background_title_bar_theme: bool | None = None
-    overlay_hide_on_timeout: bool | None = None
+    overlay_show: OverlayShow | None = None
+    overlay_delayed: bool | None = None
+    overlay_delay: float | None = None
     overlay_timeout: int | None = None
+    overlay_keep_pointed: bool | None = None
+    overlay_fade: bool | None = None
+    overlay_on_load: bool | None = None
     overlay_on_keys: bool | None = None
+    overlay_line: bool | None = None
+    overlay_marks: bool | None = None
+    overlay_marks_shown: OverlayMarks | None = None
+    overlay_opacity: int | None = None
+    overlay_parts: OverlayParts | None = None
     unsaved_changes: UnsavedChangesMode | None = None
     save_window: bool | None = None
     save_position: bool | None = None
@@ -203,6 +243,26 @@ class Playlist(BaseModel):
             data["disable_mouse_wheel_events"] = data.pop("disable_wheel_seek")
         else:
             data.pop("disable_wheel_seek", None)
+
+        return data
+
+    @model_validator(mode="before")
+    @classmethod
+    def _migrate_legacy_overlay(cls, data: Any) -> Any:
+        """Disable overlay and Hide overlay after timeout, now Show
+        overlay's Never and Always (see Settings._migrate_overlay_show)."""
+
+        if not isinstance(data, dict):
+            return data
+
+        settings = overlay_from_legacy(
+            data.pop("disable_overlay", None),
+            data.pop("overlay_hide_on_timeout", None),
+        )
+
+        if "overlay_show" not in data:
+            for name, value in settings.items():
+                data.setdefault(name, value)
 
         return data
 

@@ -8,6 +8,7 @@ import logging
 
 from PyQt6.QtGui import QFontDatabase
 
+from gridplayer.models.audio_effects import EQ_CUSTOM, Levelling, eq_presets
 from gridplayer.params import env
 from gridplayer.params.static import (
     ASPECT_RATIO_PRESETS,
@@ -22,6 +23,7 @@ from gridplayer.params.static import (
     DeleteMode,
     DisplayServer,
     DropAction,
+    FolderKinds,
     GLLineFix,
     GridMode,
     HWCropBorderOffset,
@@ -33,6 +35,10 @@ from gridplayer.params.static import (
     MpvOutput,
     MpvPictureQuality,
     NetworkRetryMode,
+    OverlayMark,
+    OverlayPart,
+    OverlayShow,
+    PictureScaling,
     ProxyMode,
     ScreenshotFormat,
     SeekPrecision,
@@ -47,6 +53,7 @@ from gridplayer.params.static import (
     TileResize,
     TileSnap,
     UnsavedChangesMode,
+    UpdateInterval,
     URLResolver,
     VideoAnchor,
     VideoCellViewMode,
@@ -56,6 +63,7 @@ from gridplayer.params.static import (
     VideoEndAction,
     VideoInitialState,
     VideoTransform,
+    YtdlpChannel,
 )
 from gridplayer.params.subtitle_encodings import SUBTITLE_ENCODINGS
 from gridplayer.utils import log_config
@@ -108,6 +116,46 @@ def tile_resize() -> dict:
     }
 
 
+def overlay_shows() -> dict:
+    """Shown in the menu too, under Overlay."""
+
+    return {
+        OverlayShow.POINTER: translate("Show Overlay", "When the pointer stops"),
+        OverlayShow.ALWAYS: translate("Show Overlay", "Always"),
+        OverlayShow.NEVER: translate("Show Overlay", "Never"),
+    }
+
+
+def overlay_parts() -> dict:
+    return {
+        OverlayPart.TITLE: translate("Show Overlay", "Title"),
+        OverlayPart.LIST_PLACE: translate("Show Overlay", "Place in list"),
+        OverlayPart.SIZE: translate("Show Overlay", "Size buttons"),
+        OverlayPart.PARAMETERS: translate("Show Overlay", "Parameters"),
+        OverlayPart.CLOSE: translate("Show Overlay", "Close"),
+        OverlayPart.PLAY_PAUSE: translate("Show Overlay", "Play/Pause"),
+        OverlayPart.PREVIOUS_NEXT: translate("Show Overlay", "Previous/Next"),
+        OverlayPart.TIME: translate("Show Overlay", "Time"),
+        OverlayPart.SEEK_BAR: translate("Show Overlay", "Seek bar"),
+        OverlayPart.VOLUME: translate("Show Overlay", "Volume"),
+    }
+
+
+def overlay_marks() -> dict:
+    return {
+        OverlayMark.PAUSED: translate("Show Overlay", "Paused"),
+        OverlayMark.SOUND_ON: translate("Show Overlay", "Sound on"),
+        OverlayMark.LOUD: translate("Show Overlay", "Volume above 100%"),
+        OverlayMark.LIVE: translate("Show Overlay", "Live"),
+        OverlayMark.SPEED: translate("Show Overlay", "Speed"),
+        OverlayMark.ZOOMED: translate("Show Overlay", "Zoomed"),
+        OverlayMark.SYNC_OFFSET: translate("Show Overlay", "Sync offset"),
+        OverlayMark.LOOP: translate("Show Overlay", "Loop"),
+        OverlayMark.EFFECTS: translate("Show Overlay", "Effects"),
+        OverlayMark.LIST_PLACE: translate("Show Overlay", "Place in list"),
+    }
+
+
 def strip_modes() -> dict:
     return {
         StripMode.OFF: translate("Playlist Settings", "Off"),
@@ -136,6 +184,67 @@ def single_mode_crops() -> dict:
         30: translate("Playlist Settings", "30%"),
         50: translate("Playlist Settings", "50%"),
         NO_FILL_LIMIT: translate("Playlist Settings", "Any"),
+    }
+
+
+def levellings() -> dict:
+    """Shown in the menu and the Parameters window too, under Even Out
+    Volume."""
+
+    return {
+        #: the effect turned off
+        Levelling.OFF: translate("Even Out Volume", "Off"),
+        #: how much the volume is evened out: a little
+        Levelling.LIGHT: translate("Even Out Volume", "Light"),
+        #: how much the volume is evened out: a lot
+        Levelling.STRONG: translate("Even Out Volume", "Strong"),
+    }
+
+
+def equalizer_presets() -> dict:
+    """A new video's equalizer: off or a preset, Custom being a video's own
+    bands."""
+
+    return {key: name for key, name in eq_presets().items() if key != EQ_CUSTOM}
+
+
+def unavailable_audio_effect(name: str):
+    """A setting's reason to be greyed out where this MPV's FFmpeg hasn't
+    the effect's filters (by its name in AudioEffects); VLC has them all."""
+
+    def unavailable() -> str | None:
+        from gridplayer.mpv_player.audio_effects import unavailable_effects
+
+        if name not in unavailable_effects(_mpv_abilities()):
+            return None
+
+        #: why a setting is greyed out: the MPV library in use can't do it
+        return translate("SettingsDialog", "Not available in this MPV")
+
+    return unavailable
+
+
+def volume_maximums() -> dict:
+    """Shown in the menu too, under Maximum Volume."""
+
+    return {
+        100: translate("Maximum Volume", "100%"),
+        150: translate("Maximum Volume", "150%"),
+        200: translate("Maximum Volume", "200%"),
+    }
+
+
+def picture_times() -> dict:
+    """The menu's Show Pictures For choices, by seconds."""
+
+    return {
+        0: translate("Show Pictures For", "Keep Showing"),
+        3: translate("Show Pictures For", "3 Seconds"),
+        5: translate("Show Pictures For", "5 Seconds"),
+        10: translate("Show Pictures For", "10 Seconds"),
+        15: translate("Show Pictures For", "15 Seconds"),
+        30: translate("Show Pictures For", "30 Seconds"),
+        60: translate("Show Pictures For", "1 Minute"),
     }
 
 
@@ -177,14 +286,18 @@ def mpv_outputs() -> dict:
         MpvOutput.GL: translate("SettingsDialog", "Shared"),
     }
 
+    # imported here, it asks the session, which is not there on import
+    from gridplayer.utils.compositor_linux import is_compositor_running
+
     # mpv drawing into its own windows: not on macOS so far, and on Linux only
-    # with X11 (see is_mpv_window_output and advanced._DIRECT_OFF_WHEN), and
-    # only if this libmpv can (the Flatpak's had no X11)
+    # with X11 and a compositor (see is_mpv_window_output), and only if this
+    # libmpv can (the Flatpak's had no X11)
     known = _mpv_abilities()
     can_draw_into_windows = known is None or known.draws_into_windows()
 
     if can_draw_into_windows and (
-        env.IS_WINDOWS or (env.IS_LINUX and env.has_x_server())
+        env.IS_WINDOWS
+        or (env.IS_LINUX and env.has_x_server() and is_compositor_running())
     ):
         outputs[MpvOutput.WINDOW] = translate("SettingsDialog", "Direct")
 
@@ -441,6 +554,28 @@ def end_actions() -> dict:
     }
 
 
+def picture_scalings() -> dict:
+    return {
+        PictureScaling.SMOOTH: translate("Picture Scaling", "Smooth"),
+        PictureScaling.PIXELATED: translate("Picture Scaling", "Pixelated"),
+    }
+
+
+def folder_kinds() -> dict:
+    return {
+        FolderKinds.SAME: translate("Play From Folder", "Same kind"),
+        FolderKinds.VIDEOS: translate("Play From Folder", "Videos"),
+        FolderKinds.MUSIC: translate("Play From Folder", "Music"),
+        FolderKinds.PICTURES: translate("Play From Folder", "Pictures"),
+        FolderKinds.VIDEOS_MUSIC: translate("Play From Folder", "Videos and music"),
+        FolderKinds.VIDEOS_PICTURES: translate(
+            "Play From Folder", "Videos and pictures"
+        ),
+        FolderKinds.MUSIC_PICTURES: translate("Play From Folder", "Music and pictures"),
+        FolderKinds.EVERYTHING: translate("Play From Folder", "Everything"),
+    }
+
+
 def list_end_actions() -> dict:
     return {
         ListEndAction.START_OVER: translate("Lists", "Start over"),
@@ -532,8 +667,8 @@ def stream_qualities() -> dict:
 def font_families() -> dict:
     """Every font on this machine, with VLC's own pick at the top.
 
-    Default is an empty name rather than a font, so that nothing is
-    passed and VLC goes on choosing for itself.
+    Default is an empty name rather than a font: VLC takes its own family
+    for it, MPV is given its own (mpv_player/subtitles.py).
     """
 
     families = QFontDatabase.families()
@@ -573,6 +708,26 @@ def cache_modes() -> dict:
     return {
         CacheMode.DISK: translate("SettingsDialog", "On disk"),
         CacheMode.MEMORY: translate("SettingsDialog", "In memory"),
+    }
+
+
+def update_intervals() -> dict:
+    return {
+        #: how often to check for updates
+        UpdateInterval.DAILY: translate("SettingsDialog", "Daily"),
+        #: how often to check for updates
+        UpdateInterval.WEEKLY: translate("SettingsDialog", "Weekly"),
+        #: how often to check for updates
+        UpdateInterval.MONTHLY: translate("SettingsDialog", "Monthly"),
+    }
+
+
+def ytdlp_channels() -> dict:
+    return {
+        #: yt-dlp's releases, about monthly
+        YtdlpChannel.STABLE: translate("SettingsDialog", "Stable"),
+        #: yt-dlp's builds made each day it changes
+        YtdlpChannel.NIGHTLY: translate("SettingsDialog", "Nightly"),
     }
 
 
@@ -630,6 +785,7 @@ def unavailable_video_drivers() -> dict:
     libraries, without loading them, so only when a form is being built."""
 
     # imported here, it asks the session, which is not there on import
+    from gridplayer.utils.compositor_linux import is_compositor_running
     from gridplayer.utils.media_libs import lib_of_driver, lib_problem_text
     from gridplayer.utils.video_driver import is_hw_video_possible
 
@@ -643,7 +799,11 @@ def unavailable_video_drivers() -> dict:
 
     # Installing a library wouldn't help with this, so it goes over it. With
     # an X server, a restart on X11 does: see the notice
-    if not is_hw_video_possible():
+    if not is_compositor_running():
+        #: why VLC Hardware is greyed out on Linux: X11 with nothing to
+        #: compose windows, so the controls would hide the video
+        reasons[VideoDriver.VLC_HW] = translate("SettingsDialog", "Needs a compositor")
+    elif not is_hw_video_possible():
         #: why VLC Hardware is greyed out on Linux
         reasons[VideoDriver.VLC_HW] = translate("SettingsDialog", "Needs X11")
 

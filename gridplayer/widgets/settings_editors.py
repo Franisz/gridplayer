@@ -494,6 +494,7 @@ class _SpinEditor(Editor):
         widget = self._spin_box()
         widget.setMinimumWidth(SPIN_MIN_WIDTH)
         widget.setRange(self.spec.minimum, self.spec.maximum)
+        widget.setSingleStep(self.spec.step)
         if self.spec.special_text is not None:
             widget.setSpecialValueText(self.spec.special_text)
         return widget
@@ -506,16 +507,24 @@ class _SpinEditor(Editor):
         return self.widget.valueChanged
 
     def set_value(self, value):
-        self.widget.setValue(self._number(value))
+        self.widget.setValue(self._scaled(value))
 
     def value(self):
-        return self.widget.value()
+        if self.spec.scale == 1:
+            return self.widget.value()
+        return self.widget.value() / self.spec.scale
 
     def text_of(self, shown):
+        shown = self._scaled(shown)
         if self.spec.special_text is not None and shown == self.spec.minimum:
             return self.spec.special_text
-        number = self.widget.textFromValue(self._number(shown))
+        number = self.widget.textFromValue(shown)
         return number if self.spec.suffix is None else f"{number} {self.spec.suffix}"
+
+    def _scaled(self, value):
+        """A stored value as the box shows it."""
+
+        return self._number(round(value * self.spec.scale, 6))
 
 
 class _FloatSpinEditor(_SpinEditor):
@@ -526,7 +535,6 @@ class _FloatSpinEditor(_SpinEditor):
     def _make_widget(self):
         widget = super()._make_widget()
         widget.setDecimals(self.spec.decimals)
-        widget.setSingleStep(self.spec.step)
         return widget
 
 

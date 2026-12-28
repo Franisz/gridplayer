@@ -12,7 +12,7 @@ from gridplayer.params.static import VideoEndAction
 from gridplayer.utils.camera_archive import DAY_SECONDS
 from gridplayer.widgets.archive_timeline import MOTION_COLOR
 
-SETTINGS = {"playlist/overlay_hide_on_timeout": False}
+SETTINGS = {"playlist/overlay_show": "always"}
 
 
 def scenario(d):

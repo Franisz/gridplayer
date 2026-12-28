@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from gridplayer.models.media_list import ListItem, ListSource
-from gridplayer.params.static import AddMode, ListSourceKind
+from gridplayer.params.static import AddMode, FolderKinds, ListSourceKind
 from gridplayer.utils import list_files
 from gridplayer.utils.list_progress import ReadingEnough
 from gridplayer.utils.media_import import (
@@ -81,11 +81,15 @@ class TestReadingWhatIsAdded:
 
     def test_a_camera_folder_plays_dav_but_not_its_sidecars(self, tmp_path):
         videos = _touch(tmp_path, "dav/01/a.dav", "dav/02/b.DAV")
-        _touch(tmp_path, "dav/01/a.idx", "jpg/snapshot.jpg")
+        _, snapshot, photo = _touch(
+            tmp_path, "dav/01/a.idx", "JPG/snapshot.jpg", "photos/photo.jpg"
+        )
 
         (group,) = _expand([tmp_path]).groups
 
-        assert [item.uri for item in group.items] == videos
+        assert [item.uri for item in group.items] == [*videos, photo]
+        pictures = folder_list(tmp_path, ScanRules(kinds=FolderKinds.PICTURES))
+        assert [item.uri for item in pictures.items] == [snapshot, photo]
 
     def test_a_list_file_is_its_list(self, tmp_path):
         path = tmp_path / "shows.m3u"

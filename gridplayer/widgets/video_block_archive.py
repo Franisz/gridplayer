@@ -18,12 +18,10 @@ from gridplayer.utils.off_thread import OffThread
 from gridplayer.utils.qt import translate
 from gridplayer.widgets.archive_timeline import MOTION_COLOR, RECORDING_COLOR
 from gridplayer.widgets.video_block_guards import VideoBlockPart, only_initialized
-from gridplayer.widgets.video_surface_sw import SoftwareVideoSurface
 
 PREFETCH_BYTES = 1024 * 1024
 PREFETCH_TAIL_BYTES = 2 * PREFETCH_BYTES
 START_BEFORE_EOF_MS = 1_000
-TRANSITION_FRAME_MS = 750
 
 
 def _warm_recording(path, include_tail):
@@ -187,14 +185,6 @@ class ArchivePlayback(VideoBlockPart):
     def _warm_finished(self, _what, _result, _error):
         self._warming = False
         self.warm_neighbors()
-
-    def hold_frame_for(self, uri):
-        block = self._block
-        if uri not in self._positions or block.video_params.uri not in self._positions:
-            return
-        surface = getattr(block.video_driver, "video_surface", None)
-        if isinstance(surface, SoftwareVideoSurface) and surface.has_frame():
-            block.video_status.hold_frame(surface.grab(), TRANSITION_FRAME_MS)
 
     def _clip_bounds(self, index, length=None):
         clip = self._recordings[index]

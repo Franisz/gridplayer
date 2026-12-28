@@ -9,10 +9,8 @@ from gridplayer.vlc_player.instance import InstanceProcessVLC
 from gridplayer.vlc_player.player_base_threaded import VlcPlayerThreaded
 from gridplayer.vlc_player.static import Media
 from gridplayer.vlc_player.video_driver_base_threaded import VLCVideoDriverThreaded
-from gridplayer.widgets.video_frame_vlc_base import (
-    NATIVE_VIEW_RESIZE_INTERVAL_MS,
-    VideoFrameVLCProcess,
-)
+from gridplayer.widgets.video_frame_base import NATIVE_VIEW_RESIZE_INTERVAL_MS
+from gridplayer.widgets.video_frame_vlc_process import VideoFrameVLCProcess
 
 # Keep the Qt-owned X window alive until VLC has stopped presenting into it.
 HW_PLAYER_RELEASE_TIMEOUT_S = 5
@@ -52,6 +50,10 @@ class InstanceProcessVLCHW(InstanceProcessVLC):
 
 
 class PlayerProcessSingleVLCHW(VlcPlayerThreaded):
+    is_picture_on_gpu = True
+    is_gl_output = env.IS_LINUX
+    is_placed_by_vlc = True
+
     def __init__(
         self,
         player_id,

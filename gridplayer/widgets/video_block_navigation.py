@@ -22,10 +22,13 @@ from gridplayer.models.media_list import (
     merged_details,
 )
 from gridplayer.params.static import (
+    FOLDER_KINDS,
     NO_CROP_RATIO,
     OWN_ASPECT_RATIO,
+    FolderKinds,
     ListEndAction,
     ListSourceKind,
+    MediaKind,
     VideoCrop,
     VideoEndAction,
     VideoInitialState,
@@ -34,6 +37,7 @@ from gridplayer.utils.bookmarks import file_key
 from gridplayer.utils.folder_navigator import FolderNavigator, FolderStep
 from gridplayer.utils.list_errors import ReadErrorKind
 from gridplayer.utils.list_navigator import ListNavigator
+from gridplayer.utils.next_file import cell_kinds
 from gridplayer.utils.qt import count_txt, translate
 from gridplayer.utils.url_resolve.static import ResolvedList
 from gridplayer.utils.video_errors import ShownError, file_error
@@ -157,6 +161,20 @@ class NavigationControl(VideoBlockPart):
             self._navigator.step(FolderStep.RANDOM, is_end=is_end)
         else:
             self._navigator.step(FolderStep.NEXT, is_end=is_end)
+
+    @property
+    def has_others(self) -> bool:
+        """Whether Previous and Next have anything to go to: another item
+        of its list; for a file, its folder, not looked into ahead of time
+        (on a network share that may take a while)."""
+
+        if self._block.video_params is None:
+            return False
+
+        if self._block.media_list is not None:
+            return self._block.recovery.can_skip
+
+        return self._block.is_local_file
 
     @only_navigable
     def shuffle(self, is_end=False):
@@ -474,6 +492,7 @@ class NavigationControl(VideoBlockPart):
         """Say over the video which item of its list the cell plays."""
 
         self._block.list_place_change.emit(self.list_place_txt)
+        self._block.overlay.set_can_step(self.has_others)
 
     @property
     def list_place_txt(self) -> str:
@@ -645,6 +664,38 @@ class NavigationControl(VideoBlockPart):
         else:
             params.dir_root = None
 
+    def set_folder_kinds(self, kinds: FolderKinds):
+        """Which files of the folder next, previous and random files are.
+        Kept for a video stopped or still loading too, and for a URL."""
+
+        self._block.video_params.folder_kinds = kinds
+
+    def toggle_folder_kind(self, kind: MediaKind):
+        """Files of this kind too, or not any more: the same kind as the
+        file playing if none is left. Of the same kind, ticked as well as
+        the kind playing."""
+
+        params = self._block.video_params
+
+        if params.folder_kinds == FolderKinds.SAME and params.is_local_file:
+            kinds = cell_kinds(FolderKinds.SAME, params.uri) | {kind}
+        else:
+            kinds = FOLDER_KINDS.get(params.folder_kinds, frozenset()) ^ {kind}
+
+        self.set_folder_kinds(
+            next(
+                (picked for picked, its in FOLDER_KINDS.items() if its == kinds),
+                FolderKinds.SAME,
+            )
+        )
+
+    def is_folder_kind(self, kind: MediaKind) -> bool:
+        """Files of this kind picked, of the same kind or not."""
+
+        return kind in FOLDER_KINDS.get(
+            self._block.video_params.folder_kinds, frozenset()
+        )
+
     def _tell_once_loaded(self, notice: str):
         self._notice_once_loaded = notice
 
@@ -681,7 +732,9 @@ class NavigationControl(VideoBlockPart):
     ):
         """Put another file or link in the cell's place, the one after
         this one or before it, in the folder or on the list; the cell's
-        settings stay as they are."""
+        settings stay as they are, but for what was set to fit the file
+        that was here: its loop, its sync offset, its sound's and its
+        subtitles' delays and the files added to it."""
 
         # the file deleted all there was: none other found
         if (
@@ -713,10 +766,14 @@ class NavigationControl(VideoBlockPart):
 
         self.cancel_steps()
 
-        self._block.archive.hold_frame_for(new_video)
         self._block.loop.reset()
+        self._block.sync.forget_offset()
         self._block.video_params.current_position = start_position or 0
         self._forget_files_of_previous_video()
+        # set to fit that file, and the files added to it, gone with it:
+        # kept, the next one would be out of step with nothing to say so
+        self._block.video_params.audio_delay_ms = 0
+        self._block.video_params.subtitle_delay_ms = 0
         # its bookmarks, if it has any, come with the file: see bookmarks
         self._block.video_params.uri = new_video
         if not (keep_pause and self._block.video_params.is_paused):

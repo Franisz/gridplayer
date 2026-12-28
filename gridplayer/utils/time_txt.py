@@ -45,16 +45,34 @@ def timed_title(name: str, start_ms: int, length_ms: int) -> str:
     return "{}\t{}".format(name.replace("&", "&&"), start_txt)
 
 
-def ms_time_txt(time_ms: int, length_ms: int | None = None, strip: bool = False) -> str:
+def ms_time_txt(
+    time_ms: int, length_ms: int | None = None, strip: bool = False, digits: int = 3
+) -> str:
     """A time to the millisecond, laid out as get_time_txt lays out the
-    seconds: 03:27.412, or 3:27.412 stripped."""
+    seconds: 03:27.412, or 3:27.412 stripped; to the tenth with one digit."""
 
     time_ms = max(0, time_ms)
     length_s = None if length_ms is None else length_ms // 1000
 
     whole_txt = get_time_txt(time_ms // 1000, length_s, strip=strip)
+    part = time_ms % 1000 // 10 ** (3 - digits)
 
-    return f"{whole_txt}.{time_ms % 1000:03d}"
+    return f"{whole_txt}.{part:0{digits}d}"
+
+
+# a video shorter than this moves its bar smoothly and shows tenths: see
+# ShortTimeControl
+SHORT_VIDEO_MS = 10_000
+
+
+def is_short_video(length_ms: int) -> bool:
+    return 0 < length_ms < SHORT_VIDEO_MS
+
+
+def tenths_time_txt(time_ms: int, length_ms: int | None = None) -> str:
+    """A time to the tenth of a second, for a short video: 00:03.4."""
+
+    return ms_time_txt(time_ms, length_ms, digits=1)
 
 
 def parse_time_txt(text: str) -> int | None:
@@ -86,6 +104,20 @@ def parse_time_txt(text: str) -> int | None:
     return seconds * 1000 + fraction_ms
 
 
+def parse_offset_txt(text: str) -> int | None:
+    """An offset typed the way offset_txt shows one, in ms: +0:03, -1:00.5,
+    or 3 for +0:03; None for anything else."""
+
+    text = text.strip()
+    sign = -1 if text[:1] in {"-", "\u2212"} else 1
+    if text[:1] in {"+", "-", "\u2212"}:
+        text = text[1:]
+
+    time_ms = parse_time_txt(text)
+
+    return None if time_ms is None else sign * time_ms
+
+
 def timestamp_txt(time_ms: int, length_ms: int, is_precise: bool = False) -> str:
     """A time the way a video's description lists one: 3:27, or 1:02:03 in
     a video an hour long, in whole seconds; or precisely, to the
@@ -112,3 +144,16 @@ def _fmt_time(seconds, seconds_cnt):
         return time.strftime("%M:%S", time.gmtime(seconds))
 
     return time.strftime("0:%S", time.gmtime(seconds))
+
+
+def offset_txt(offset_ms: int) -> str:
+    """An offset as it reads, signed, since which way it goes is the point:
+    +0:03, -1:00, +0:00.100; the milliseconds only where there are some."""
+
+    if not offset_ms:
+        return "0:00"
+
+    sign = "+" if offset_ms > 0 else "-"
+    whole_ms = abs(offset_ms)
+
+    return sign + timestamp_txt(whole_ms, 0, is_precise=bool(whole_ms % 1000))

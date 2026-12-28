@@ -45,7 +45,7 @@ def scenario(d):
     QTest.keyClick(d.player, Qt.Key.Key_Left, Qt.KeyboardModifier.ControlModifier)
     d.check(
         "the last frame covers the loading screen during the clip change",
-        tile.video_status.isVisible() and not tile.video_status._held_frame.isNull(),
+        tile.video_status.isVisible() and tile.video_status.is_holding,
     )
     d.shot("switching-clips")
     if not d.wait_until(
@@ -59,7 +59,7 @@ def scenario(d):
         return
     d.check(
         "the old frame is released as soon as the new clip is shown",
-        tile.video_status.isHidden() and tile.video_status._held_frame.isNull(),
+        tile.video_status.isHidden() and not tile.video_status.is_holding,
     )
     d.check(
         "crossing into another clip keeps playback paused", tile.video_params.is_paused

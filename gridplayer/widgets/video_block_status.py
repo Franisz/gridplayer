@@ -15,14 +15,18 @@ from gridplayer.dialogs.error_details import (
     ErrorDetailsDialog,
     code_rows,
 )
+from gridplayer.params.extensions import is_picture_vlc_cant_show
 from gridplayer.utils.gl_window_size import repaint_now
 from gridplayer.utils.list_errors import ReadErrorKind
+from gridplayer.utils.media_libs import MediaLib
 from gridplayer.utils.qt import translate
 from gridplayer.utils.video_errors import (
     ShownError,
     file_error,
+    picture_error,
     player_error,
     proxy_error,
+    unshown_picture_error,
 )
 from gridplayer.widgets.video_block_guards import VideoBlockPart
 from gridplayer.widgets.video_overlay import OverlayMode
@@ -45,7 +49,7 @@ class StatusControl(VideoBlockPart):
         self._error_tries = 0
 
         # the loading status left over a video just loaded until there is a
-        # picture of it on show, see VideoFrameVLC.is_picture_pending
+        # picture of it on show, see VideoFrameBase.is_picture_pending
         self.is_kept_for_picture = False
 
     def resolve_failed(self, error: ShownError):
@@ -62,6 +66,12 @@ class StatusControl(VideoBlockPart):
         if self._block.is_playing_file:
             if not self._block.archive.is_current_recording and not uri.exists():
                 return file_error(ReadErrorKind.MISSING, uri)
+
+            if self._block.is_picture:
+                return picture_error(message)
+
+            if media_lib is MediaLib.VLC and is_picture_vlc_cant_show(uri.name):
+                return unshown_picture_error(message)
 
             return player_error(message, vlc_lines, media_lib=media_lib)
 
@@ -222,6 +232,9 @@ class StatusControl(VideoBlockPart):
         if self._block.is_stopped:
             return OverlayMode.STOPPED
 
+        if self._block.video_status.is_holding:
+            return OverlayMode.HELD
+
         # the status over the cell, whatever player is still behind it, as
         # a reload says so before the old one is gone
         is_status_shown = not self._block.video_status.isHidden()
@@ -242,7 +255,9 @@ class StatusControl(VideoBlockPart):
             )
 
         self._block.overlay.set_mode(mode)
-        self._block.overlay.set_is_on_chrome(mode is not OverlayMode.VIDEO)
+        self._block.overlay.set_is_on_chrome(
+            mode not in {OverlayMode.VIDEO, OverlayMode.HELD}
+        )
 
     def set_text(self, info_text):
         self._block.video_status.status_text = translate("Video Status", info_text)
@@ -263,6 +278,8 @@ class StatusControl(VideoBlockPart):
         self._block.video_status.show_loading(
             stage, text, detail, percent, steps=self._steps_at(stage)
         )
+        # not what was played before, as a list moving on keeps its player
+        self.sync_overlay_mode()
 
     def _steps_at(self, stage: LoadStage) -> tuple[tuple[str, StepState], ...]:
         steps = self.load_steps

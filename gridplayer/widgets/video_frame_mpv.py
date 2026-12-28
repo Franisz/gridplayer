@@ -18,12 +18,13 @@ from PyQt6.QtCore import QRectF, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QImage
 
 from gridplayer.models.stream import Stream
+from gridplayer.mpv_player import abilities
 from gridplayer.mpv_player.conf import conf_lines
+from gridplayer.mpv_player.picture import unavailable_fields
 from gridplayer.mpv_player.player import MpvPlayer
 from gridplayer.mpv_player.renderer import MpvRenderService, RenderedVideo
 from gridplayer.mpv_player.subtitles import (
     SubtitleView,
-    current_subtitle_style,
     subtitle_view,
 )
 from gridplayer.params.static import (
@@ -41,8 +42,8 @@ from gridplayer.utils.aspect_calc import (
 from gridplayer.utils.media_libs import MediaLib
 from gridplayer.utils.qt import translate
 from gridplayer.vlc_player.static import DISABLED_TRACK, NO_TRACK, Media, MediaInput
-from gridplayer.vlc_player.video_driver_base import VLCVideoDriver
-from gridplayer.widgets.video_frame_vlc_base import VideoFrameVLC, native_px
+from gridplayer.widgets.video_driver_base import VideoDriverBase
+from gridplayer.widgets.video_frame_base import VideoFrameBase, native_px
 from gridplayer.widgets.video_surface_gl import GLVideoSurface
 from gridplayer.widgets.video_surface_sw import (
     PaintedVideoFrame,
@@ -233,7 +234,7 @@ class MpvGLVideoSurface(MpvSurfaceView, GLVideoSurface):
             self.own_texture()
 
 
-class VideoDriverMpv(VLCVideoDriver):
+class VideoDriverMpv(VideoDriverBase):
     def __init__(
         self,
         render_service: MpvRenderService,
@@ -375,7 +376,6 @@ class VideoDriverMpv(VLCVideoDriver):
             is_software=self._is_software,
             cpu_when_low=self._cpu_when_low,
             log_level=Settings().get("logging/log_level_mpv"),
-            subtitle_style=current_subtitle_style(),
             wake_renderer=self._render_service.wake,
             conf=conf_lines() if Settings().get("player/mpv_conf") else None,
             **options,
@@ -660,7 +660,7 @@ class VideoDriverMpv(VLCVideoDriver):
         self._set_option("mute", "yes" if is_muted else "no")
 
     def audio_set_volume(self, volume):
-        self._set_option("volume", str(int(volume * 100)))
+        self._set_option("volume", str(round(volume * 100)))
 
     def set_audio_track(self, track_id):
         if self._media is None:
@@ -727,9 +727,25 @@ class VideoDriverMpv(VLCVideoDriver):
     def set_subtitle_delay(self, delay_ms):
         self._set_option("sub-delay", str(delay_ms / 1000))
 
+    def set_subtitle_style(self, style):
+        if self._player is not None:
+            self._player.set_subtitle_style(style)
+
+    def set_audio_effects(self, effects):
+        if self._player is not None:
+            self._player.set_audio_effects(effects)
+
     def set_deinterlace(self, deinterlace, mode):
         if self._player is not None:
             self._player.set_deinterlace(deinterlace, mode)
+
+    def set_picture(self, picture):
+        if self._player is not None:
+            self._player.set_picture(picture)
+
+    def set_transform(self, transform):
+        if self._player is not None:
+            self._player.set_transform(transform)
 
 
 class MpvFrame:
@@ -739,7 +755,6 @@ class MpvFrame:
     is_picky_about_audio_files = False
     must_reload_for_system_device = False
     is_late_with_subtitles = False
-    must_reload_for_subtitle_style = False
     must_reload_for_automatic_deinterlace = False
     media_lib = MediaLib.MPV
     has_adaptive_demuxer = False
@@ -852,7 +867,7 @@ class MpvFrame:
         raise NotImplementedError
 
 
-class VideoFrameMpv(MpvFrame, PaintedVideoFrame, VideoFrameVLC):
+class VideoFrameMpv(MpvFrame, PaintedVideoFrame, VideoFrameBase):
     def __init__(
         self,
         render_service: MpvRenderService,
@@ -882,6 +897,17 @@ class VideoFrameMpv(MpvFrame, PaintedVideoFrame, VideoFrameVLC):
 
         # shown for the first time, it goes to its size for good right away
         self._is_first_size_due = True
+
+    def unavailable_picture_fields(self) -> frozenset[str]:
+        """The software renderer's are lavfi's filters, which a small libmpv
+        lacks some of: see mpv_player/picture.py."""
+
+        if not self._is_software:
+            return frozenset()
+
+        known = abilities.known()
+
+        return frozenset() if known is None else unavailable_fields(known.has_filters)
 
     def grab(self, *args):
         # the picture, not the hole the window has for it

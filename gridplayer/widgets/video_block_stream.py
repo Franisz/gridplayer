@@ -26,6 +26,7 @@ from gridplayer.models.stream import (
     Streams,
     short_quality_name,
 )
+from gridplayer.params.static import MAX_RELOAD_MIN
 from gridplayer.utils.qt import translate
 from gridplayer.utils.video_errors import ProxyFailure
 from gridplayer.vlc_player.static import MediaInput, StreamAudio
@@ -160,7 +161,7 @@ class StreamControl(VideoBlockPart):
             special_text=translate("Auto Reload Timer", "Disabled"),
             initial_value=self._block.video_params.auto_reload_timer_min,
             _min=0,
-            _max=1000,
+            _max=MAX_RELOAD_MIN,
         )
 
         self.set_reload_timer(time_min)
@@ -390,7 +391,7 @@ class StreamControl(VideoBlockPart):
         # a new player: the site's subtitle picked goes in with the video
         self._block.subtitles.take_files_for_load()
 
-        self._block.load_video.emit(
+        self._block.send_load(
             MediaInput(
                 uri=url,
                 is_live=self._block.is_live,

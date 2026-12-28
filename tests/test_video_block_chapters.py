@@ -5,6 +5,7 @@ was given.
 """
 
 import dataclasses
+from functools import partial
 from operator import attrgetter
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -14,10 +15,12 @@ from PyQt6.QtCore import QObject, QSettings, pyqtSignal
 from PyQt6.QtWidgets import QWidget
 
 from gridplayer.models.chapter import Chapter
+from gridplayer.models.overlay_rules import OverlayRules
 from gridplayer.models.seek_mark import SeekMark, SeekMarkKind
 from gridplayer.models.stream import Stream, Streams
 from gridplayer.models.video import Video
 from gridplayer.params.static import (
+    OverlayShow,
     SeekAim,
     SeekSyncMode,
     VideoEndAction,
@@ -71,11 +74,11 @@ def _isolated_settings(tmp_path):
 
 def _context():
     context = MagicMock()
-    context.is_overlay_hide_on_timeout = False
+    context.overlay = OverlayRules(
+        show=OverlayShow.ALWAYS, timeout_s=1, is_border=False
+    )
     context.is_drag_ui = False
-    context.is_disable_overlay = False
-    context.is_show_overlay_border = False
-    context.overlay_timeout = 1
+    context.is_overlay_suppressed = False
     context.synced_view = None
     context.lists = MediaListsRegistry()
 
@@ -694,10 +697,20 @@ class TestAStepByThePlayersOwnFrames:
 class TestTheOthersFollowingAStep:
     @pytest.fixture
     def cells(self):
-        leader = SimpleNamespace(time=5200, position=0.25)
+        leader = SimpleNamespace(
+            time=5200, position=0.25, is_seekable=True, is_video_initialized=True
+        )
+        # 2 s into its file, the moment the others have at 0
+        leader.sync = SimpleNamespace(
+            shared_time=lambda time_ms: time_ms - 2000,
+            stop_catching_up=lambda: None,
+        )
         others = [MagicMock(), MagicMock()]
         manager = SimpleNamespace(
             _ctx=SimpleNamespace(video_blocks=[others[0], leader, others[1]])
+        )
+        manager.seek_others_timecode = partial(
+            VideoBlocksManager.seek_others_timecode, manager
         )
 
         return manager, leader, others
@@ -705,7 +718,7 @@ class TestTheOthersFollowingAStep:
     @pytest.mark.parametrize(
         ("mode", "method", "arg"),
         [
-            (SeekSyncMode.TIMECODE, "seek", 5200),
+            (SeekSyncMode.TIMECODE, "sync.go_to", 3200),
             (SeekSyncMode.PERCENT, "seek_percent", 0.25),
         ],
     )
@@ -716,7 +729,7 @@ class TestTheOthersFollowingAStep:
         VideoBlocksManager.sync_frame_step(manager, leader)
 
         for vb in others:
-            getattr(vb, method).assert_called_once_with(arg)
+            attrgetter(method)(vb).assert_called_once_with(arg)
 
     def test_none_where_seeks_are_not_synced(self, cells):
         manager, leader, others = cells

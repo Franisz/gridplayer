@@ -15,6 +15,14 @@ import os
 import re
 import sys
 import time
+from types import SimpleNamespace
+
+from scripts.translations.screenshots.cell_texts import cell_notes
+from scripts.translations.screenshots.checkups import checkup_results
+from scripts.translations.screenshots.cookies import browser_cookies
+from scripts.translations.screenshots.list_window import list_states
+from scripts.translations.screenshots.prompts import prompts
+from scripts.translations.screenshots.settings_states import settings_states
 
 SETTINGS = {
     "player/language": "en_US",
@@ -42,6 +50,27 @@ GALLERY_HOST = "example.com"
 GALLERY_HTTP = (400, 401, 403, 404, 405, 408, 410, 416, 429, 451, 500, 502, 503, 504)
 # how long ago loading started, for the time it has taken to show
 GALLERY_ELAPSED_S = (12, 75)
+# how far reading a list has got, as list_progress.reading_txt takes it:
+# bytes of a download of no known size and of one, files, items
+GALLERY_LIST_READS = (
+    ("bytes", 2_400_000),
+    ("bytes", 2_400_000, 9_600_000),
+    ("files", 120),
+    ("items", 40, 25),
+)
+# a .strm file with nothing in it to play
+GALLERY_STRM = "film.strm"
+# the tries of a failure in its details
+GALLERY_TRIES = 3
+# as many tries as allowed, said beside them
+GALLERY_TRY_LIMIT = 5
+# the list the failed video is on: its name, items, and the video's place
+GALLERY_LIST_NAME = "Music"
+GALLERY_LIST_ITEMS = 20
+GALLERY_LIST_PLACE = 3
+# what the player said of a failure, in its own words (English, as players
+# say it)
+GALLERY_PLAYER_LINES = ("[vd] Could not open codec.",)
 # bookmarks added to the feature cell's own at 5 s, and the loop set across
 # them: one before it, one in it, the one at 5 s after it
 BOOKMARK_TIMES_MS = (500, 2000)
@@ -82,6 +111,12 @@ TIP_SCREEN_WIDTH = 1920
 WINDOW_WAIT_S = 3
 # where the list and the broken file are served, the same each run
 SERVED_PORT = 47811
+
+# the Parameters window's tabs, in order, by their screens' names
+PARAMETER_TABS = ("playback", "video", "audio", "subtitles")
+# the feature cell's picture while all are picked: unlike the others', for
+# a ring on the slider for each video and a switch half on
+FEATURE_PICTURE = {"brightness": 30, "sepia": True}
 
 # dialogs a cell's menu opens: the action, and the screen's name
 CELL_DIALOGS = [
@@ -200,6 +235,33 @@ def scenario(d):
         # only a cell with subtitles has it
         window("subtitle-delay", lambda: d.act(feature, "Subtitle Delay: %v"))
         _bookmark_states(d, feature, window, capture, capture_layers, seen_menus)
+        _parameters(
+            d,
+            feature,
+            window,
+            capture,
+            capture_over,
+            tips,
+            menus_in,
+            seen_choices,
+        )
+
+    # what the player asks and warns of, and dialogs no menu here opens
+    prompts(d, window, capture, block, feature)
+    cell_notes(d, capture, block)
+    checkup_results(d, window)
+    list_states(
+        d,
+        window,
+        capture,
+        tips,
+        menus_in,
+        lambda under, view, index, name: _item_tip(
+            d, under, view, index, name, capture_layers
+        ),
+        block,
+        base,
+    )
 
     def pages(prefix, extra=None):
         def look(dialog):
@@ -237,6 +299,21 @@ def scenario(d):
     window(
         "playlist", lambda: d.act(block, "Edit Playlist Settings"), pages("playlist")
     )
+
+    # after the dialogs' own screens, which take every tip shown there
+    # first: the cookies taken from a browser, the dialogs in states of
+    # their own
+    browser_cookies(d, window, capture, tips, block)
+    settings_states(
+        d,
+        window,
+        capture,
+        tips,
+        lambda under, view, index, name: _item_tip(
+            d, under, view, index, name, capture_layers
+        ),
+        block,
+    )
     window(
         "about",
         lambda: d.act(block, "About"),
@@ -254,7 +331,7 @@ def scenario(d):
     _grid_templates(d, block, window)
     _edit_grid_kinds(d, block, capture_layers, tips)
     # last of all: every cell is closed for it
-    _status_gallery(d, base, capture)
+    _status_gallery(d, base, capture, window)
 
     (d.out / "tags.json").write_text(
         json.dumps(shots, ensure_ascii=False, indent=1), encoding="utf-8"
@@ -311,13 +388,15 @@ def _hold_still(d):
     d.pump(1)
 
 
-def _choices(d, dialog, prefix, capture_over, seen):
-    """The lists of choices of a page's drop-downs, opened one by one, each
-    shown open in the dialog, scrolled to where it is. A list with the same
-    items as one already shot is left out."""
+def _choices(d, dialog, prefix, capture_over, seen, page=None):
+    """The lists of choices of a page's drop-downs (the page shown, by
+    default), opened one by one, each shown open in the dialog, scrolled to
+    where it is. A list with the same items as one already shot is left
+    out."""
     from PyQt6.QtWidgets import QComboBox
 
-    page = dialog.section_page.currentWidget()
+    if page is None:
+        page = dialog.section_page.currentWidget()
     combos = [
         c for c in page.findChildren(QComboBox) if c.isVisible() and c.count() > 1
     ]
@@ -329,6 +408,9 @@ def _choices(d, dialog, prefix, capture_over, seen):
         seen.add(items)
 
         _scroll_to(d, combo)
+        # all of them, none scrolled out of sight (the equalizer's presets)
+        visible = combo.maxVisibleItems()
+        combo.setMaxVisibleItems(combo.count())
         combo.showPopup()
         d.pump(0.2)
         popup = combo.view().window()
@@ -336,6 +418,7 @@ def _choices(d, dialog, prefix, capture_over, seen):
             n += 1
             capture_over(f"{prefix}-choices-{n}", dialog, popup, texts_in(popup))
         combo.hidePopup()
+        combo.setMaxVisibleItems(visible)
         d.pump(0.1)
 
     _scroll_back(page)
@@ -1055,6 +1138,342 @@ def _bookmark_states(d, feature, window, capture, capture_layers, seen):
         del registry.disagreeing
 
 
+def _parameters(
+    d, feature, window, capture, capture_over, tips, menus_in, seen_choices
+):
+    """The Parameters window: each tab for the feature cell, its whole page,
+    lists, tips and menus, every part a button shows shown; Apply to All
+    and Paste. Then as for videos of kinds the run hasn't (_parameter_states)
+    and in other states (_state_lines); with every cell picked, the
+    feature's picture unlike the others', for the rings, the half-on
+    switches and a slider for each; with the syncs on; with none picked, a
+    cell that failed and a list; and in Free Tiles. A screen after the
+    first tags only what is new, and is left out with nothing new."""
+    from gridplayer.dialogs.video_parameters_each import EachButton
+    from gridplayer.models.video_picture import VideoPicture
+    from gridplayer.params.static import SeekSyncMode
+    from gridplayer.playlist_settings import PlaylistSettings
+
+    manager = d.player._managers_inst["video_parameters"]
+    picked_state = manager._picked_state
+    commands = d.ctx.commands
+    seen = set()
+
+    def new(text):
+        return text not in seen
+
+    def shoot(shown, name, widget=None, first=False):
+        """A screen of widget (shown, by default); after the first of it,
+        only if it shows something new, only that tagged."""
+        widget = widget or shown
+        texts = {t["text"] for t in texts_in(widget)}
+        if first:
+            capture(name, widget)
+            seen.add(_plain(shown.windowTitle()))
+        elif texts - seen:
+            capture(name, widget, only=new)
+        seen.update(texts)
+
+    def tabs(shown, prefix, first=False):
+        for index, tab in enumerate(PARAMETER_TABS):
+            shown.tabs.set_current(index)
+            d.pump(0.3)
+            scroll = shown._tab_pages[index][2]
+            page = scroll.widget()
+            _show_parts(d, page)
+            name = f"{prefix}-{tab}"
+            shoot(shown, name, first=first)
+            if page.height() > scroll.viewport().height() + 8:
+                shoot(shown, f"{name}-all", page, first=first)
+            _choices(d, shown, name, capture_over, seen_choices, page)
+            tips(name, shown)
+            menus_in(name, shown)
+            scroll.verticalScrollBar().setValue(0)
+            d.pump(0.1)
+
+    def card(shown, name, button):
+        """The card a button opens over the window: Paste's, Apply to
+        All's."""
+        if not button.isEnabled():
+            d.note(f"{name}: its button is greyed out")
+            return
+        button.click()
+        d.pump(0.3)
+        opened = next(
+            (c for c in (shown.paste_card, shown.apply_card) if c.isVisible()), None
+        )
+        if opened is None:
+            d.note(f"{name}: no card")
+            return
+        capture_over(name, shown, opened, texts_in(opened))
+        tips(name, opened)
+        button.click()
+        d.pump(0.2)
+
+    def each(shown, prefix):
+        """A slider for each video, opened under the first slider of the
+        Video tab, and under the volume, with a mute for each."""
+        for tab in ("video", "audio"):
+            shown.tabs.set_current(PARAMETER_TABS.index(tab))
+            d.pump(0.3)
+            button = next(
+                (b for b in shown.findChildren(EachButton) if b.isVisible()), None
+            )
+            if button is None:
+                d.note(f"{prefix}: no slider for each video on {tab}")
+                continue
+            name = f"{prefix}-{tab}"
+            button.click()
+            d.pump(0.3)
+            _scroll_to(d, button)
+            shoot(shown, name)
+            tips(name, shown)
+            button.click()
+            d.pump(0.2)
+
+    def as_if(shown, name, change, all_tabs=True):
+        """The window as it is for videos of another kind than these:
+        change, a function of the state the window is shown, gives it."""
+        manager._picked_state = lambda cells: change(picked_state(cells))
+        try:
+            manager._refresh()
+            d.pump(0.3)
+            if all_tabs:
+                tabs(shown, name)
+            else:
+                shoot(shown, name)
+        finally:
+            del manager._picked_state
+            manager._refresh()
+            d.pump(0.2)
+
+    def synced(shown):
+        """With every sync on: their switches' tips. Then put back, the
+        playlist's own settings too, which the Playlist window shows."""
+        toggles = [
+            (commands.is_view_sync, commands.toggle_view_sync),
+            (commands.is_pause_sync, commands.toggle_pause_sync),
+            (commands.is_rate_sync, commands.toggle_rate_sync),
+        ]
+        were = [is_on() for is_on, _toggle in toggles]
+        seek_mode = d.ctx.seek_sync_mode
+        overrides = PlaylistSettings().as_dict()
+
+        for is_on, toggle in toggles:
+            if not is_on():
+                toggle()
+        commands.set_seek_sync_mode(SeekSyncMode.PERCENT)
+        d.pump(0.5)
+        try:
+            tabs(shown, "parameters-synced")
+        finally:
+            for (is_on, toggle), was in zip(toggles, were):
+                if is_on() != was:
+                    toggle()
+            commands.set_seek_sync_mode(seek_mode)
+            PlaylistSettings().replace(overrides)
+            d.pump(0.5)
+
+    def stacked(shown):
+        """Free Tiles' Bring to Front and Send to Back, and the count of
+        tiles under others, as if there were one."""
+        show_map = shown.show_map
+
+        def with_one_hidden(*args, **kwargs):
+            show_map(*args, **kwargs)
+            shown.hidden_button.setText("1")
+            shown.hidden_button.show()
+
+        manager._stackable = lambda: (True, True, True)
+        shown.show_map = with_one_hidden
+        try:
+            manager.open([feature.video_id])
+            d.pump(0.5)
+            shoot(shown, "parameters-free-tiles")
+            tips("parameters-free-tiles", shown)
+        finally:
+            del manager._stackable
+            del shown.show_map
+
+    def look(shown):
+        tabs(shown, "parameters", first=True)
+        card(shown, "parameters-apply-to-all", shown.apply_to_all_button)
+        shown.copy_asked.emit()
+        others = [c for c in d.cells if c is not feature and c.is_playable]
+        if others:
+            manager.open([others[0].video_id])
+            d.pump(0.5)
+            card(shown, "parameters-paste", shown.paste_button)
+
+        for n, change in enumerate(_parameter_states(), 1):
+            as_if(shown, f"parameters-as-if-{n}", change)
+        for n, line in enumerate(_state_lines(1), 1):
+            as_if(shown, f"parameters-state-{n}", line, all_tabs=False)
+
+        feature.set_picture(VideoPicture(**FEATURE_PICTURE))
+        manager.open([c.video_id for c in d.cells])
+        d.pump(0.5)
+        tabs(shown, "parameters-all")
+        each(shown, "parameters-each")
+        for n, change in enumerate(_parameter_states(several=True), 1):
+            as_if(shown, f"parameters-all-as-if-{n}", change)
+        for n, line in enumerate(_state_lines(3), 1):
+            as_if(shown, f"parameters-all-state-{n}", line, all_tabs=False)
+        synced(shown)
+
+        manager.open([])
+        d.pump(0.5)
+        shoot(shown, "parameters-none")
+        for name in ("broken.mp4", "list.m3u"):
+            try:
+                cell = d.cell(name)
+            except LookupError:
+                d.note(f"parameters: no {name}")
+                continue
+            manager.open([cell.video_id])
+            d.pump(0.5)
+            tabs(shown, f"parameters-{_slug(name)}")
+
+        stacked(shown)
+
+    try:
+        window(
+            "parameters",
+            lambda: manager.open([feature.video_id]),
+            inspect=look,
+        )
+    finally:
+        feature.set_picture(VideoPicture())
+        d.pump(0.3)
+
+
+def _parameter_states(several=False) -> list:
+    """What the Parameters window shows only for videos of other kinds
+    than the run's, each a change of the state it is shown: a live stream
+    playing, with qualities, files added, a custom crop and a list's
+    shapes, what this player can't do; then none with sound or subtitles,
+    a site translating them. With several, their mutes and loops unlike,
+    as live streams."""
+    import dataclasses
+
+    from gridplayer.dialogs.video_parameters_view import CUSTOM_CHOICE, LIST_CHOICE
+    from gridplayer.player.managers import video_parameters as manager
+
+    replace = dataclasses.replace
+    ratios = {"16:9", "4:3"} if several else {"16:9"}
+    cannot = frozenset({"sharpen", "sharpen_amount"})
+
+    def unlike(values, one, other):
+        """One value, the rest another: as many as values."""
+        return [one] + [other] * (len(values) - 1) if several else values
+
+    def first(state):
+        playback, audio, view = state.playback, state.audio, state.view
+        return replace(
+            state,
+            unavailable=cannot,
+            each_unavailable=[cannot] * len(state.each_unavailable),
+            view=view
+            and replace(
+                view,
+                aspect=[LIST_CHOICE] * len(view.aspect),
+                aspect_list_title=manager._list_title("Aspect Ratio", ratios),
+                crop=[CUSTOM_CHOICE] * len(view.crop),
+                crop_list_title=manager._list_title("Crop", ratios),
+            ),
+            playback=replace(
+                playback,
+                live=len(playback.videos),
+                is_playing=True,
+                chapters=[],
+                chapter=None,
+                has_chapters=False,
+                reload_min=[30] * len(playback.retry_mode),
+                qualities=[("best", "Best"), ("720p", "720p")],
+                quality="best",
+                loop_start=unlike(playback.loop_start, "0:01", None),
+            ),
+            audio=replace(
+                audio,
+                can_remove_files=True,
+                unavailable_effects=frozenset({"levelling", "is_night_mode"}),
+                muted=unlike(audio.muted, True, False),
+            ),
+            subtitles=replace(state.subtitles, can_remove_files=True),
+        )
+
+    def second(state):
+        return replace(
+            state,
+            audio=replace(
+                state.audio,
+                sound_videos=[],
+                volume=[],
+                volume_max=[],
+                muted=[],
+                delay=[],
+                mode=[],
+                device=[],
+                effects=[],
+            ),
+            subtitles=replace(
+                state.subtitles,
+                delay_videos=[],
+                delay=[],
+                styles=[],
+                can_translate=True,
+                translation_name=None,
+            ),
+        )
+
+    return [first, second]
+
+
+def _state_lines(count) -> list:
+    """The line saying how the videos picked are doing, for count of them,
+    as the manager makes it for states the run's cells are not in: each a
+    change of the window's state."""
+    import dataclasses
+    from types import SimpleNamespace
+
+    from gridplayer.player.managers import video_parameters as manager
+
+    if count == 1:
+        kinds = [[manager.PLAYING], [manager.STOPPED], [manager.LOADING]]
+    else:
+        kinds = [[manager.PLAYING, manager.STOPPED, manager.LOADING]]
+
+    def line(states):
+        blocks = [
+            SimpleNamespace(video_params=SimpleNamespace(is_muted=False), is_live=True)
+            for _ in states
+        ]
+        of = {id(b): state for b, state in zip(blocks, states)}
+        state_of, is_sound_alone = manager._state_of, manager._is_sound_alone
+        manager._state_of = lambda b: of[id(b)]
+        manager._is_sound_alone = lambda b: True
+        try:
+            return manager._state_line(blocks)
+        finally:
+            manager._state_of, manager._is_sound_alone = state_of, is_sound_alone
+
+    return [
+        lambda state, parts=line(states): dataclasses.replace(state, state=parts)
+        for states in kinds
+    ]
+
+
+def _show_parts(d, page):
+    """Every part of a page that a button shows (a preview, the
+    equalizer's bands) shown."""
+    from gridplayer.dialogs.video_parameters_controls import ShowButton
+
+    for button in page.findChildren(ShowButton):
+        if button.isVisible() and button.isEnabled() and not button.isChecked():
+            button.click()
+    d.pump(0.3)
+
+
 def _shortcut_editor(d, dialog, window, capture, capture_layers, seen):
     """The Shortcuts page's own windows and states: an action's menu, the
     windows adding a key, a mouse button and a drag, a key taken by another
@@ -1481,8 +1900,8 @@ def _help_boxes(window, dialog):
         window(f"settings-help-video-output-{system}", on(is_windows, is_macos))
 
     for w in dialog.findChildren(QWidget):
-        if hasattr(w, "show_wildcard_help"):
-            window("settings-help-wildcard", w.show_wildcard_help)
+        if hasattr(w, "show_pattern_examples"):
+            window("settings-help-patterns", w.show_pattern_examples)
             break
 
 
@@ -1626,7 +2045,7 @@ def _all_text(d, window, name, capture):
         d.pump(0.2)
 
 
-def _status_gallery(d, base, capture):
+def _status_gallery(d, base, capture, window):
     """What a cell can say as it loads and when it fails, set on a few
     failed cells by the app's own makers of it, a few states to a screen:
     every kind of error, for a video and for a list, the HTTP statuses,
@@ -1652,6 +2071,9 @@ def _status_gallery(d, base, capture):
         d.note("the gallery cells did not fail")
         return
     cells = list(d.cells)
+    # what the first one failed with, before the states below change it
+    # (one of them clears it)
+    failure = cells[0].status.last_error
     states = _status_states(cells[0])
 
     for n, start in enumerate(range(0, len(states), GALLERY_CELLS), 1):
@@ -1659,6 +2081,70 @@ def _status_gallery(d, base, capture):
             state(cell)
         d.pump(0.3)
         capture(f"cells-{n}", d.player)
+
+    _error_details(cells[0], failure, window)
+    _error_actions(d, cells[0], capture)
+
+
+def _error_details(cell, failure, window):
+    """The Details window of failure, the cell's own, as a list was read,
+    tried a few times; and as the player said more of it, MPV's and VLC's
+    words."""
+    from gridplayer.utils.media_libs import MediaLib
+    from gridplayer.utils.video_errors import player_error
+    from gridplayer.widgets.video_status import LoadStage
+
+    status = cell.status
+    saved = status.last_error, status._error_stage, status._error_tries
+    try:
+        status.last_error = failure
+        status._error_stage = LoadStage.LIST
+        status._error_tries = GALLERY_TRIES
+        # tried so many times of as many as allowed: the gallery turned
+        # retrying off, which leaves the count alone
+        kind = type(cell.recovery)
+        retry_limit = kind.retry_limit
+        kind.retry_limit = property(lambda self: GALLERY_TRY_LIMIT)
+        # and the list the video is on, and where
+        block_kind = type(cell)
+        media_list = block_kind.media_list
+        on_list = SimpleNamespace(
+            name=GALLERY_LIST_NAME, items=range(GALLERY_LIST_ITEMS)
+        )
+        block_kind.media_list = property(lambda self: on_list)
+        cell.navigation.place = lambda: SimpleNamespace(
+            is_found=True, index=GALLERY_LIST_PLACE - 1
+        )
+        try:
+            window("error-details-list", status.show_error_details)
+        finally:
+            kind.retry_limit = retry_limit
+            block_kind.media_list = media_list
+            del cell.navigation.place
+
+        status._error_stage = LoadStage.VIDEO
+        status._error_tries = 0
+        for lib in (MediaLib.MPV, MediaLib.VLC):
+            # the failure the cell had, as the player said it
+            status.last_error = player_error(
+                failure.title, GALLERY_PLAYER_LINES, media_lib=lib
+            )
+            window(f"error-details-{lib.name.lower()}", status.show_error_details)
+    finally:
+        status.last_error, status._error_stage, status._error_tries = saved
+
+
+def _error_actions(d, cell, capture):
+    """A failed cell's overlay up, offering Details and the next or the
+    previous video of its list."""
+    overlay = cell.overlay
+    for is_going_back, name in ((False, "next"), (True, "previous")):
+        # after it is shown, which sets them as the cell has them: no list
+        cell.show_overlay()
+        overlay.set_error_actions(True, True, is_going_back)
+        d.pump(0.3)
+        capture(f"error-overlay-{name}", cell)
+    overlay.set_error_actions(False, False)
 
 
 def _status_states(block) -> list:
@@ -1668,10 +2154,13 @@ def _status_states(block) -> list:
 
     from gridplayer.params.static import ListSourceKind
     from gridplayer.utils.list_errors import ReadError, ReadErrorKind
+    from gridplayer.utils.list_progress import reading_txt
+    from gridplayer.utils.strm import NoLinkError, UnplayableLinkError
     from gridplayer.utils.video_errors import (
         empty_link_list_error,
         shown_read_error,
         stream_offline_error,
+        strm_error,
         unresolved_error,
     )
     from gridplayer.widgets.video_status import LoadStage
@@ -1703,6 +2192,8 @@ def _status_states(block) -> list:
         stream_offline_error(url),
         unresolved_error(url),
         empty_link_list_error(url),
+        strm_error(NoLinkError(), GALLERY_STRM),
+        strm_error(UnplayableLinkError(), GALLERY_STRM),
     ]
 
     said = _recovery_texts(block)
@@ -1745,6 +2236,11 @@ def _status_states(block) -> list:
     def player_says(text):
         return lambda b: b.status.show_stage(LoadStage.VIDEO, text)
 
+    # how far reading a list has got
+    def list_read(*args):
+        text, percent = reading_txt(*args)
+        return lambda b: b.status.show_stage(LoadStage.LIST, text, percent=percent)
+
     states += [
         cant_play,
         noted(said["next"]),
@@ -1757,6 +2253,8 @@ def _status_states(block) -> list:
         player_says("Parsing media"),
         player_says("Preparing video output"),
         *(taking(seconds) for seconds in GALLERY_ELAPSED_S),
+        lambda b: b._present_waiting(),
+        *(list_read(*args) for args in GALLERY_LIST_READS),
     ]
     return states
 
@@ -1811,7 +2309,11 @@ def _painted_texts(widget, module=None, grabbed=None) -> list[tuple[str, object]
 
     class Recording(QPainter):
         def drawText(self, *args):
-            if len(args) >= 3 and isinstance(args[2], str):
+            if (
+                len(args) >= 3
+                and isinstance(args[0], (QRect, QRectF))
+                and isinstance(args[2], str)
+            ):
                 rect = args[0]
                 if isinstance(rect, QRectF):
                     rect = rect.toAlignedRect()
@@ -1879,24 +2381,35 @@ def texts_in(root) -> list[dict]:
         QRect,
         Qt,
     )
+    from PyQt6.QtGui import QTextCursor
     from PyQt6.QtWidgets import (
         QAbstractButton,
         QAbstractItemView,
+        QAbstractSpinBox,
         QComboBox,
         QGroupBox,
         QHeaderView,
         QLabel,
         QLineEdit,
         QMenu,
+        QPlainTextEdit,
         QTabBar,
         QTextEdit,
         QWidget,
     )
 
+    from gridplayer.dialogs import video_parameters_head
+    from gridplayer.widgets import video_overlay_elements
+    from gridplayer.dialogs.video_parameters import VideoParametersWindow
     from gridplayer.widgets.settings_controls import SegmentedChoice
+    from gridplayer.widgets.video_overlay_elements import OverlayWidget
     from gridplayer.widgets.video_status import VideoStatus
 
     found = []
+    # the Parameters window's controls named for screen readers, as "Grid
+    # map", "31 Hz": tagged where they are, if not shown as text too
+    named = []
+    is_named = isinstance(root.window(), VideoParametersWindow)
 
     def add(text, rect, widget, shortcut=False):
         text = _plain(text, shortcut)
@@ -1926,18 +2439,60 @@ def texts_in(root) -> list[dict]:
         if not w.isVisible():
             continue
         whole = QRect(0, 0, w.width(), w.height())
+        # one that is its tip too is tagged on the tip's own screen
+        if is_named and w.accessibleName() not in {"", w.toolTip()}:
+            named.append((w.accessibleName(), whole, w))
         if isinstance(w, QLabel):
-            add(w.text(), whole, w)
+            # all of one cut short with "…" (OneLineLabel)
+            text = getattr(w, "_full_text", "") or w.text()
+            add(text, whole, w)
+            # and each of its lines, which may be strings of their own (a
+            # checkup's hint, its settings one to a line)
+            lines = _BREAK.split(text)
+            if len(lines) > 1:
+                for line in lines:
+                    add(line, whole, w)
+            # a link set after a text ("VLC not found. How to fix"): the
+            # link's words, and the text without it, its last stop too
+            for line in lines:
+                if "<a" not in line:
+                    continue
+                for link in _LINK.findall(line):
+                    add(link, whole, w)
+                rest = _plain(_LINK.sub(" ", line)).strip()
+                add(rest, whole, w)
+                add(rest.removesuffix("."), whole, w)
         elif isinstance(w, QAbstractButton):
-            add(w.text(), whole, w, shortcut=True)
+            # without the arrow after it of one that opens a menu (the List
+            # window's "Updated just now ▾")
+            add(w.text().removesuffix(" ▾"), whole, w, shortcut=True)
         elif isinstance(w, QGroupBox):
             add(w.title(), QRect(0, 0, w.width(), 24), w)
         elif isinstance(w, QLineEdit):
             add(w.placeholderText(), whole, w)
         elif isinstance(w, QComboBox):
-            add(w.currentText(), whole, w)
+            add(w.currentText() or w.placeholderText(), whole, w)
+        elif isinstance(w, QAbstractSpinBox):
+            # its unit: " ms", " px" (the Parameters window's own boxes
+            # keep theirs in _unit; a time box has none)
+            for part in ("prefix", "suffix"):
+                if hasattr(w, part):
+                    add(getattr(w, part)(), whole, w)
+            add(getattr(w, "_unit", ""), whole, w)
         elif isinstance(w, VideoStatus):
             for text, rect in _painted_texts(w):
+                add(text, rect, w)
+        elif isinstance(w, OverlayWidget):
+            # a cell's overlay paints its words: a note, the time, a button,
+            # each with the painter of its own module
+            module = sys.modules.get(type(w).__module__)
+            if module is None or not hasattr(module, "QPainter"):
+                module = video_overlay_elements
+            for text, rect in _painted_texts(w, module):
+                add(text, rect, w)
+        elif isinstance(w, video_parameters_head.StateLine):
+            # "Paused · Muted": each part painted on its own
+            for text, rect in _painted_texts(w, video_parameters_head):
                 add(text, rect, w)
         elif isinstance(w, SegmentedChoice):
             # drawn, not buttons: each text in its segment; an icon's text
@@ -1975,6 +2530,15 @@ def texts_in(root) -> list[dict]:
                     rect.translate(top_left - QPoint(dx, dy))
                     add(text, rect, w.viewport())
                 block = block.next()
+        elif isinstance(w, QPlainTextEdit):
+            # each line where it is (an error's raw text: the player's
+            # words under a heading of ours)
+            block = w.document().begin()
+            while block.isValid():
+                at = w.cursorRect(QTextCursor(block))
+                rect = QRect(0, at.y(), w.viewport().width(), at.height())
+                add(block.text(), rect, w.viewport())
+                block = block.next()
         elif isinstance(w, QTabBar):
             for i in range(w.count()):
                 add(w.tabText(i), w.tabRect(i), w)
@@ -1987,6 +2551,12 @@ def texts_in(root) -> list[dict]:
             if module is not None and hasattr(module, "QPainter"):
                 for text, rect in _painted_texts(w, module, viewport):
                     add(text, rect, viewport)
+
+            # what a row says under its title, drawn by the style: a
+            # site's views and dates of a video (the List window's)
+            details_role = getattr(
+                sys.modules.get(type(w.model()).__module__), "DETAILS_ROLE", None
+            )
 
             def rows(parent, depth=0, w=w, viewport=viewport):
                 model = w.model()
@@ -2003,12 +2573,23 @@ def texts_in(root) -> list[dict]:
                         text = index.data(Qt.ItemDataRole.DisplayRole)
                         if isinstance(text, str):
                             add(text, w.visualRect(index), viewport)
+                        details = (
+                            None if details_role is None else index.data(details_role)
+                        )
+                        if isinstance(details, str):
+                            for part in details.split(" · "):
+                                add(part, w.visualRect(index), viewport)
                     first = model.index(r, 0, parent)
                     if not flat and depth < 3 and model.hasChildren(first):
                         rows(first, depth + 1)
 
             rows(QModelIndex())
 
+    shown = {t["text"] for t in found}
+    for text, rect, widget in named:
+        if _plain(text) not in shown:
+            add(text, rect, widget)
+            shown.add(_plain(text))
     return found
 
 
@@ -2031,8 +2612,13 @@ def _visible(rect, widget, root):
 
 
 _TAG = re.compile(r"<[^>]+>")
-# where a text breaks into lines, plain or rich
-_BREAK = re.compile(r"\n|<br\s*/?>", re.IGNORECASE)
+# a style sheet in rich text, words of no one's
+_STYLE = re.compile(r"<style[^>]*>.*?</style>", re.IGNORECASE | re.DOTALL)
+# where a text breaks into lines, plain or rich, or ends a paragraph (one
+# added to another, as a help box adds what only macOS needs)
+_BREAK = re.compile(r"\n|<br\s*/?>|</p>", re.IGNORECASE)
+# a link in rich text, its words
+_LINK = re.compile(r"<a\b[^>]*>(.*?)</a>", re.IGNORECASE | re.DOTALL)
 
 
 def _plain(text, shortcut=False) -> str:
@@ -2040,7 +2626,7 @@ def _plain(text, shortcut=False) -> str:
     if not isinstance(text, str):
         return ""
     if "<" in text:
-        text = html.unescape(_TAG.sub(" ", text))
+        text = html.unescape(_TAG.sub(" ", _STYLE.sub(" ", text)))
     if shortcut:
         text = text.replace("&&", "\0").replace("&", "").replace("\0", "&")
     # a menu item's key, after a tab

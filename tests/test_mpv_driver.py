@@ -3,8 +3,10 @@ is in tests/real_app/scenarios/mpv_basics.py."""
 
 import ctypes
 import logging
+import os
 import threading
 import time
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -13,6 +15,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication
 
 from gridplayer.models.audio_device import AudioDevice
+from gridplayer.models.audio_effects import AudioEffects
 from gridplayer.models.audio_selection import (
     AudioDisabled,
     AudioExternal,
@@ -24,7 +27,9 @@ from gridplayer.models.subtitle_selection import (
     SubtitleExternal,
     SubtitleTrackId,
 )
+from gridplayer.models.subtitle_style import SubtitleStyle
 from gridplayer.models.video import Video
+from gridplayer.models.video_picture import VideoPicture
 from gridplayer.mpv_player import abilities
 from gridplayer.mpv_player import player as player_module
 from gridplayer.mpv_player.conf import parse_conf
@@ -66,6 +71,7 @@ from gridplayer.mpv_player.subtitles import (
     subtitle_view,
 )
 from gridplayer.params.static import (
+    VOLUME_MAXIMUMS,
     AudioChannelMode,
     MpvCpuDecoding,
     MpvOutput,
@@ -81,7 +87,6 @@ from gridplayer.params.static import (
     VideoTransform,
     ViewParams,
 )
-from gridplayer.params.subtitle_style import SUBTITLE_STYLE_DEFAULTS
 from gridplayer.player.managers.video_driver import VideoDriverManager
 from gridplayer.settings import Settings
 from gridplayer.utils.aspect_calc import (
@@ -545,7 +550,6 @@ def _player(
         media_input,
         hwdec=hwdec,
         wake_renderer=MagicMock(),
-        subtitle_style=SUBTITLE_STYLE_DEFAULTS,
         skip_frames=skip_frames,
         direct_rendering=direct_rendering,
         is_software=is_software,
@@ -1710,6 +1714,51 @@ def test_a_live_stream_has_no_length_whatever_mpv_says():
     assert player._media_from_tracks().is_live
 
 
+def test_a_live_feed_mpv_marks_an_image_is_no_still():
+    # a camera's MJPEG feed, with no sound
+    player = _player(is_live=True)
+    player.mpv.duration = None
+    player.mpv.track_list = [
+        {"type": "video", "id": 1, "image": True, "demux-w": 640, "demux-h": 480}
+    ]
+
+    media = player._media_from_tracks()
+
+    assert not media.is_still
+    assert media.is_live
+
+
+def test_a_feed_mpv_marks_an_image_is_no_still_unless_named_one():
+    # a camera's MJPEG feed not marked live
+    feed = _player(uri="http://camera.local/video")
+    feed.mpv.duration = None
+    feed.mpv.track_list = [{"type": "video", "id": 1, "image": True}]
+
+    assert not feed._media_from_tracks().is_still
+
+    picture = _player(uri="http://example.com/a.jpg")
+    picture.mpv.duration = None
+    picture.mpv.track_list = [{"type": "video", "id": 1, "image": True}]
+
+    assert picture._media_from_tracks().is_still
+
+
+def test_a_link_to_a_picture_with_a_query_is_a_still():
+    player = _player(uri="https://cdn.example.com/photo.jpg?w=800#top")
+    player.mpv.duration = None
+    player.mpv.track_list = [{"type": "video", "id": 1, "image": True}]
+
+    assert player._media_from_tracks().is_still
+
+
+def test_a_file_mpv_marks_an_image_is_a_still():
+    player = _player(uri="C:/pictures/a.avif")
+    player.mpv.duration = None
+    player.mpv.track_list = [{"type": "video", "id": 1, "image": True}]
+
+    assert player._media_from_tracks().is_still
+
+
 def _preloaded(player):
     player._on_event(
         SimpleNamespace(event_id=SimpleNamespace(value=25), data=SimpleNamespace(id=7))
@@ -2014,6 +2063,55 @@ def test_video_turned_off_and_on_at_once_through_the_render_api():
 
     due.assert_not_called()
     assert _vid_told(player) == [("set", "vid", "no"), ("set", "vid", "1")]
+
+
+def _seeks_in_place(player):
+    return [c for c in player.mpv.commands if c == ("seek", 0, "relative+exact")]
+
+
+def _read_with_video(player, is_paused, is_live=False):
+    _video_tracks(player)
+    player._media = player._media_from_tracks()
+    player._is_media_read = True
+    player.is_paused = is_paused
+    player.media_input.is_live = is_live
+
+
+def test_video_back_on_while_paused_shows_its_frame():
+    """mpv draws black for it otherwise, and nothing after while paused."""
+
+    player = _player()
+    _read_with_video(player, is_paused=True)
+
+    player.select_track("vid", DISABLED_TRACK)
+    assert _seeks_in_place(player) == []
+
+    player.select_track("vid", 1)
+    assert _seeks_in_place(player) == [("seek", 0, "relative+exact")]
+
+    # another track, the picture never gone
+    player.select_track("vid", 2)
+    assert len(_seeks_in_place(player)) == 1
+
+
+def test_video_back_on_while_playing_needs_no_seek():
+    player = _player()
+    _read_with_video(player, is_paused=False)
+
+    player.select_track("vid", DISABLED_TRACK)
+    player.select_track("vid", 1)
+
+    assert _seeks_in_place(player) == []
+
+
+def test_video_back_on_on_a_paused_live_stream_needs_no_seek():
+    player = _player()
+    _read_with_video(player, is_paused=True, is_live=True)
+
+    player.select_track("vid", DISABLED_TRACK)
+    player.select_track("vid", 1)
+
+    assert _seeks_in_place(player) == []
 
 
 def test_random_start_is_picked_before_anything_is_decoded():
@@ -4696,7 +4794,7 @@ def test_a_character_set_of_seven_bits_is_taken_at_its_word():
     assert subtitle_codepage("KOI8-R") == "KOI8-R"
 
 
-_STYLE = dict(SUBTITLE_STYLE_DEFAULTS)
+_STYLE = SubtitleStyle()
 
 
 def test_subtitle_style_of_nothing_touched_has_everything_to_go_back_to():
@@ -4711,34 +4809,34 @@ def test_subtitle_style_of_nothing_touched_has_everything_to_go_back_to():
 
 
 @pytest.mark.parametrize(
-    ("setting", "value", "option", "expected"),
+    ("name", "value", "option", "expected"),
     [
-        ("subtitles/font", "Arial", "sub-font", "Arial"),
-        ("subtitles/size_scale", 200, "sub-scale", "2.0000"),
-        ("subtitles/color", "#ff0000", "sub-color", "#ff0000"),
-        ("subtitles/bold", True, "sub-bold", "yes"),
-        ("subtitles/outline", SubtitleOutline.NONE, "sub-outline-size", "0"),
-        ("subtitles/outline_color", "#00ff00", "sub-outline-color", "#00ff00"),
-        ("subtitles/shadow", False, "sub-shadow-offset", "0"),
-        ("subtitles/shadow_color", "#0000ff", "sub-shadow-color", "#800000ff"),
-        ("subtitles/background", True, "sub-border-style", "background-box"),
+        ("font", "Arial", "sub-font", "Arial"),
+        ("size", 200, "sub-scale", "2.0000"),
+        ("color", "#ff0000", "sub-color", "#ff0000"),
+        ("bold", True, "sub-bold", "yes"),
+        ("outline", SubtitleOutline.NONE, "sub-outline-size", "0"),
+        ("outline_color", "#00ff00", "sub-outline-color", "#00ff00"),
+        ("shadow", False, "sub-shadow-offset", "0"),
+        ("shadow_color", "#0000ff", "sub-shadow-color", "#800000ff"),
+        ("background", True, "sub-border-style", "background-box"),
     ],
 )
-def test_subtitle_style_says_what_each_setting_asks(setting, value, option, expected):
-    assert subtitle_options({**_STYLE, setting: value}, SubtitleView())[option] == (
-        expected
-    )
+def test_subtitle_style_says_what_each_setting_asks(name, value, option, expected):
+    style = SubtitleStyle(**{name: value})
+
+    assert subtitle_options(style, SubtitleView())[option] == expected
 
 
 def test_subtitle_colour_that_isnt_one_is_the_usual():
-    style = {**_STYLE, "subtitles/color": "not a colour"}
+    style = SubtitleStyle(color="not a colour")
 
     assert subtitle_options(style, SubtitleView())["sub-color"] == "#ffffff"
 
 
 def test_subtitle_raised_goes_for_what_mpv_doesnt_style_too():
     # sub-pos reaches ASS, where sub-margin-y doesn't
-    style = {**_STYLE, "subtitles/margin": 72}
+    style = SubtitleStyle(margin=72)
 
     assert subtitle_options(style, SubtitleView())["sub-pos"] == "90.00"
 
@@ -4760,13 +4858,13 @@ def test_subtitle_raised_goes_by_the_more_pixels(
     size = (frame_height, frame_height)
     view = subtitle_view(source, size, size, picture_height)
 
-    style = {**_STYLE, "subtitles/margin": 72}
+    style = SubtitleStyle(margin=72)
 
     assert subtitle_options(style, view)["sub-pos"] == expected
 
 
 def test_subtitle_raised_past_the_top_stays_at_the_top():
-    style = {**_STYLE, "subtitles/margin": 500}
+    style = SubtitleStyle(margin=500)
     view = subtitle_view((0, 0, 360, 360), (360, 360), (360, 360), 360)
 
     assert subtitle_options(style, view)["sub-pos"] == "0.00"
@@ -4815,11 +4913,7 @@ def _limits_of(version):
 
 @pytest.mark.parametrize("version", ["0.37"])
 def test_subtitle_outline_goes_by_its_old_name_on_an_old_libmpv(version):
-    style = {
-        **_STYLE,
-        "subtitles/outline": SubtitleOutline.THICK,
-        "subtitles/outline_color": "#00ff00",
-    }
+    style = SubtitleStyle(outline=SubtitleOutline.THICK, outline_color="#00ff00")
 
     options = subtitle_options(style, SubtitleView(), _limits_of(version))
 
@@ -4835,11 +4929,7 @@ def test_subtitle_box_is_only_its_colour_on_an_old_libmpv(version):
 
     plain = subtitle_options(_STYLE, SubtitleView(), limits)
     boxed = subtitle_options(
-        {
-            **_STYLE,
-            "subtitles/background": True,
-            "subtitles/background_color": "#123456",
-        },
+        SubtitleStyle(background=True, background_color="#123456"),
         SubtitleView(),
         limits,
     )
@@ -4850,10 +4940,12 @@ def test_subtitle_box_is_only_its_colour_on_an_old_libmpv(version):
 
 
 def test_subtitle_box_colour_is_only_there_with_a_box():
-    style = {**_STYLE, "subtitles/background_color": "#123456"}
+    style = SubtitleStyle(background_color="#123456")
 
     plain = subtitle_options(style, SubtitleView())
-    boxed = subtitle_options({**style, "subtitles/background": True}, SubtitleView())
+    boxed = subtitle_options(
+        style.model_copy(update={"background": True}), SubtitleView()
+    )
 
     assert plain["sub-back-color"] == "#00000000"
     assert boxed["sub-back-color"] == "#FF123456"
@@ -4890,14 +4982,14 @@ def test_subtitle_options_a_player_sends_are_for_its_libmpv():
 
 
 def test_subtitle_size_of_nothing_in_a_hand_edited_file_is_the_least_there_is():
-    style = {**_STYLE, "subtitles/size_scale": 0}
+    style = SubtitleStyle(size=0)
 
     assert subtitle_options(style, SubtitleView())["sub-scale"] == "0.1000"
 
 
 def test_subtitle_margins_dont_grow_with_its_size():
     plain = subtitle_options(_STYLE, SubtitleView())
-    double = subtitle_options({**_STYLE, "subtitles/size_scale": 200}, SubtitleView())
+    double = subtitle_options(SubtitleStyle(size=200), SubtitleView())
 
     assert int(double["sub-margin-y"]) == int(plain["sub-margin-y"]) / 2
     assert int(double["sub-margin-x"]) == round(int(plain["sub-margin-x"]) / 2)
@@ -4934,8 +5026,35 @@ def test_subtitle_options_go_on_only_when_they_change():
     player.set_subtitle_view(SubtitleView())
     assert len(_option_sets(player)) == told
 
-    player.set_subtitle_style({**SUBTITLE_STYLE_DEFAULTS, "subtitles/bold": True})
+    player.set_subtitle_style(SubtitleStyle(bold=True))
     assert _option_sets(player)[told:] == [("sub-bold", "yes")]
+
+
+def test_a_video_s_style_changed_as_it_plays():
+    player = _player()
+    player.start((100, 100))
+    told = len(_option_sets(player))
+
+    player.set_subtitle_style(SubtitleStyle(color="#ff8800"))
+
+    assert _option_sets(player)[told:] == [("sub-color", "#ff8800")]
+    assert player.media_input.video.subtitle_color == "#ff8800"
+
+    player.set_subtitle_style(SubtitleStyle())
+
+    assert _option_sets(player)[-1] == ("sub-color", "#ffffff")
+
+
+def test_a_video_opens_with_its_own_subtitle_style():
+    plain = _player()
+    plain.start((100, 100))
+    own = _player(subtitle_size=200)
+    own.start((100, 100))
+
+    def scale(player):
+        return float(dict(_option_sets(player))["sub-scale"])
+
+    assert scale(own) == 2 * scale(plain)
 
 
 def test_render_size_keeps_a_small_picture_small_with_nothing_to_keep_sharp():
@@ -4975,6 +5094,52 @@ def _software_player(file_turn=0, **video):
     player.mpv.track_list = [{"type": "video", "id": 1, "demux-rotation": file_turn}]
 
     return player
+
+
+def test_turned_as_it_plays():
+    player = _player()
+    player.mpv.commands.clear()
+
+    player.set_transform(VideoTransform.ROTATE_270)
+    player.set_transform(VideoTransform.HFLIP)
+
+    assert [c for c in player.mpv.commands if c[0] == "set"] == [
+        ("set", "video-rotate", 270),
+        # the flip is the frame's
+        ("set", "video-rotate", 0),
+    ]
+    assert player.media_input.video.transform == VideoTransform.HFLIP
+
+
+def test_software_turned_as_it_plays_by_its_filter():
+    player = _software_player(90)
+    _preloaded(player)
+
+    player.set_transform(VideoTransform.ROTATE_90)
+    player.set_transform(VideoTransform.ROTATE_270)
+
+    assert _filters_sent(player) == [
+        "lavfi=[transpose=clock]",
+        "lavfi=[hflip,vflip]",
+        "",
+    ]
+
+
+def test_software_turned_on_its_side_takes_its_size_turned():
+    """video-params is of the picture before the filters: it says nothing."""
+
+    player = _software_player()
+    _preloaded(player)
+    player._dims = (1920, 1080)
+
+    player.set_transform(VideoTransform.ROTATE_90)
+    assert player._dims == (1080, 1920)
+
+    player.set_transform(VideoTransform.ROTATE_270)
+    assert player._dims == (1080, 1920)
+
+    player.set_transform(VideoTransform.NONE)
+    assert player._dims == (1920, 1080)
 
 
 def test_software_leaves_turns_to_filters_and_scales_cheaply():
@@ -5150,7 +5315,6 @@ def test_flip_in_mpv_is_a_shader_for_as_long_as_it_is_asked(tmp_path):
     shader = tmp_path / "mpv_flip_across.hook"
 
     assert player.mpv.commands == [
-        ("change-list", "glsl-shaders", "clr", ""),
         ("change-list", "glsl-shaders", "append", str(shader)),
     ]
     assert "1.0 - HOOKED_pos.x" in shader.read_text()
@@ -5159,7 +5323,9 @@ def test_flip_in_mpv_is_a_shader_for_as_long_as_it_is_asked(tmp_path):
     assert not player.set_flip_in_mpv(None)
     assert not player.set_flip_in_mpv(None)
 
-    assert player.mpv.commands == [("change-list", "glsl-shaders", "clr", "")]
+    assert player.mpv.commands == [
+        ("change-list", "glsl-shaders", "remove", str(shader))
+    ]
 
 
 def test_flip_in_mpv_that_cant_be_written_stays_painted(tmp_path):
@@ -5780,3 +5946,370 @@ def test_not_on_auto_no_room_is_asked_for():
         _preloaded(player)
 
     room.assert_not_called()
+
+
+def _picture_set(player) -> list[tuple]:
+    return [
+        command[1:]
+        for command in player.mpv.commands
+        if command[0] == "set"
+        and command[1] in {"brightness", "contrast", "saturation", "hue", "gamma"}
+    ]
+
+
+def test_a_picture_as_it_is_tells_mpv_nothing():
+    options = _player().mpv.options
+
+    assert not {"brightness", "contrast", "saturation", "hue", "gamma"} & set(options)
+
+
+def test_mpv_starts_with_the_picture_changed():
+    options = _player(picture=VideoPicture(brightness=20, gamma=-10)).mpv.options
+
+    assert options["brightness"] == 20
+    assert options["gamma"] == -10
+    assert "contrast" not in options
+
+
+def test_a_picture_changed_sends_what_changed():
+    player = _player(picture=VideoPicture(brightness=20))
+
+    player.set_picture(VideoPicture(brightness=20, hue=30))
+    player.set_picture(VideoPicture(hue=30))
+
+    assert _picture_set(player) == [("hue", 30), ("brightness", 0)]
+    assert player.media_input.video.picture == VideoPicture(hue=30)
+
+
+def test_the_software_renderer_starts_with_the_picture_in_its_filters():
+    player = _software_player(picture=VideoPicture(brightness=50))
+    _preloaded(player)
+
+    assert _filters_sent(player) == [
+        "lavfi=[eq=brightness=0.5:contrast=1:saturation=1:gamma=1]"
+    ]
+    assert "gamma" not in player.mpv.options
+
+
+def test_the_software_renderer_changes_its_filters():
+    player = _software_player(90)
+    _preloaded(player)
+
+    player.set_picture(VideoPicture(hue=50))
+    player.set_picture(VideoPicture())
+
+    assert _filters_sent(player) == [
+        "lavfi=[transpose=clock]",
+        "lavfi=[hue=h=-90],lavfi=[transpose=clock]",
+        "lavfi=[transpose=clock]",
+    ]
+    assert _picture_set(player) == []
+
+
+def test_the_software_renderer_without_eq_takes_lutyuv(monkeypatch):
+    """As the Mac package's libmpv, which has no eq or hue."""
+
+    monkeypatch.setattr(
+        abilities,
+        "_known",
+        abilities.Abilities(frozenset({"lutyuv", "negate"}), frozenset()),
+    )
+    player = _software_player()
+    _preloaded(player)
+
+    player.set_picture(VideoPicture(brightness=10, hue=50))
+
+    assert _filters_sent(player)[-1].startswith("lavfi=[lutyuv=")
+    assert "hue" not in _filters_sent(player)[-1]
+
+
+def _shaders_sent(player) -> list[tuple]:
+    return [
+        command[2:]
+        for command in player.mpv.commands
+        if command[:2] == ("change-list", "glsl-shaders")
+    ]
+
+
+@pytest.fixture
+def cache_dir(tmp_path):
+    with patch.object(player_module, "get_app_cache_dir", return_value=tmp_path):
+        yield tmp_path
+
+
+def test_grayscale_is_the_saturation_property():
+    player = _player()
+
+    player.set_picture(VideoPicture(grayscale=True, saturation=30))
+
+    assert _picture_set(player) == [("saturation", -100)]
+    assert _shaders_sent(player) == []
+
+
+def test_an_effect_is_a_shader_of_its_own(cache_dir):
+    player = _player()
+
+    player.set_picture(VideoPicture(invert=True))
+
+    (shader,) = cache_dir.glob("mpv_effects_*.hook")
+    assert "1.0 - c.rgb" in shader.read_text()
+    assert _shaders_sent(player) == [("append", str(shader))]
+
+
+def test_the_same_shader_is_not_sent_again(cache_dir):
+    player = _player(picture=VideoPicture(invert=True))
+    player.mpv.commands.clear()
+
+    # an amount kept for an effect that's off
+    player.set_picture(VideoPicture(invert=True, sepia_amount=40))
+
+    assert _shaders_sent(player) == []
+
+
+def test_with_an_effect_on_brightness_is_the_shaders(cache_dir):
+    """After the effects, as VLC: mpv's own comes before any shader."""
+
+    player = _player(picture=VideoPicture(brightness=20))
+    player.mpv.commands.clear()
+
+    player.set_picture(VideoPicture(invert=True, brightness=20))
+
+    assert _picture_set(player) == [("brightness", 0)]
+    ((_, shader_file),) = _shaders_sent(player)
+    assert "+ 0.5 + 0.2" in Path(shader_file).read_text()
+
+    player.mpv.commands.clear()
+    player.set_picture(VideoPicture(brightness=20))
+
+    assert _picture_set(player) == [("brightness", 20)]
+
+
+def test_an_amount_changed_is_another_shader(cache_dir):
+    """mpv reads a file once: the same name would never be read again."""
+
+    player = _player()
+
+    player.set_picture(VideoPicture(sharpen=True, sharpen_amount=50))
+    player.set_picture(VideoPicture(sharpen=True, sharpen_amount=60))
+
+    first, second = (sent[1] for sent in _shaders_sent(player) if sent[0] == "append")
+    assert first != second
+    assert "* dot(c.rgb - around" in (cache_dir / second).read_text()
+
+
+def test_the_effects_go_before_a_flip(cache_dir):
+    player = _player()
+    player.set_flip_in_mpv((True, False))
+    player.mpv.commands.clear()
+
+    player.set_picture(VideoPicture(sepia=True))
+    player.set_picture(VideoPicture())
+
+    flip = str(cache_dir / "mpv_flip_across.hook")
+    effects = next(cache_dir.glob("mpv_effects_*.hook"))
+    assert _shaders_sent(player) == [
+        ("remove", flip),
+        ("append", str(effects)),
+        ("append", flip),
+        ("remove", str(effects)),
+        ("remove", flip),
+        ("append", flip),
+    ]
+
+
+def test_mpv_starts_with_its_effects(cache_dir):
+    player = _player(picture=VideoPicture(posterize=True))
+
+    player.start((640, 360))
+
+    effects = next(cache_dir.glob("mpv_effects_*.hook"))
+    assert _shaders_sent(player) == [("append", str(effects))]
+
+
+def test_mpv_confs_shaders_are_left(cache_dir):
+    """Ours are taken out by name, never the whole list."""
+
+    player = _player()
+
+    player.set_picture(VideoPicture(invert=True))
+    player.set_picture(VideoPicture())
+
+    assert all(sent[0] in ("append", "remove") for sent in _shaders_sent(player))
+
+
+def test_a_shader_cleared_by_another_copy_is_written_again(cache_dir):
+    picture = VideoPicture(invert=True)
+    path = Path(player_module._effects_shader_file(picture))
+    path.unlink()
+
+    assert player_module._effects_shader_file(picture) == str(path)
+    assert path.exists()
+
+
+def test_the_gpu_renderer_has_no_picture_filter(cache_dir):
+    """Its picture is properties and a shader: the filters sent for
+    deinterlacing carry none of it."""
+
+    player = _player(picture=VideoPicture(brightness=30, invert=True))
+
+    assert player._filter_chain() == ""
+
+
+def test_old_effects_shaders_go(tmp_path):
+    old = tmp_path / "mpv_effects_000000000000.hook"
+    old.write_text("")
+    os.utime(old, (0, 0))
+    kept = tmp_path / "mpv_effects_111111111111.hook"
+    kept.write_text("")
+
+    with patch.object(player_module, "get_app_cache_dir", return_value=tmp_path):
+        player_module._effects_shader_file(VideoPicture(invert=True))
+
+    assert not old.exists()
+    assert kept.exists()
+
+
+def test_the_software_renderer_has_its_effects_as_filters(cache_dir):
+    player = _software_player()
+    _preloaded(player)
+
+    player.set_picture(VideoPicture(invert=True, sharpen=True))
+
+    assert _filters_sent(player)[-1] == "lavfi=[unsharp=lx=3:ly=3:la=1,negate]"
+    assert _shaders_sent(player) == []
+    assert not list(cache_dir.glob("*.hook"))
+
+
+def test_a_small_libmpv_leaves_sharpen_out(monkeypatch):
+    """As the Mac package's: no unsharp."""
+
+    monkeypatch.setattr(
+        abilities,
+        "_known",
+        abilities.Abilities(frozenset({"lutyuv", "lutrgb", "negate"}), frozenset()),
+    )
+    player = _software_player()
+    _preloaded(player)
+
+    player.set_picture(VideoPicture(sharpen=True, sepia=True))
+
+    assert _filters_sent(player)[-1].startswith("lavfi=[lutyuv=u=")
+    assert "unsharp" not in _filters_sent(player)[-1]
+
+
+def test_a_volume_up_to_the_highest_maximum_taken():
+    """mpv's own refuses past 130%."""
+
+    assert _player().mpv.options["volume_max"] == max(VOLUME_MAXIMUMS)
+
+
+def _moved_band():
+    """A player with Rock on, its first band moved since."""
+
+    player = _audio_player()
+    player._media = Media(length=1000, video_tracks={}, audio_tracks={})
+    rock = AudioEffects().with_preset("rock")
+    player.set_audio_effects(rock)
+    player.mpv.commands.clear()
+
+    player.set_audio_effects(rock.with_band(0, 2.0))
+
+    return player
+
+
+def _af_set(player):
+    return [value for name, value in _option_sets(player) if name == "af"]
+
+
+def test_bands_moved_where_they_are_and_kept_as_the_sound_starts_over():
+    player = _moved_band()
+
+    assert [command[0] for command in player.mpv.commands] == ["af-command"]
+    assert _af_set(player) == []
+
+    # a track picked: mpv makes the chain anew from its af
+    player.select_track("aid", 1)
+
+    (af,) = _af_set(player)
+    assert "entry(60,2.0)" in af
+
+
+def test_bands_a_chain_not_made_yet_refuses_set_anew():
+    player = _moved_band()
+    (command,) = player.mpv.commands
+
+    player.mpv.callbacks[command](RuntimeError("no such filter"), None)
+
+    (af,) = _af_set(player)
+    assert "entry(60,2.0)" in af
+
+
+class TestAskedOneAtATime:
+    """A stream gone bad restarts thousands of times a second: one ask out
+    for all of them, and one more after."""
+
+    def _asks(self, sent=True):
+        from gridplayer.mpv_player.player import _AskedOneAtATime
+
+        out = []
+
+        def send(on_read):
+            out.append(on_read)
+            return sent
+
+        return _AskedOneAtATime(send), out
+
+    def test_one_out_at_a_time(self):
+        asks, out = self._asks()
+
+        for _ in range(1000):
+            asks.ask()
+
+        assert len(out) == 1
+
+    def test_once_more_after_if_asked_meanwhile(self):
+        asks, out = self._asks()
+
+        asks.ask()
+        asks.ask()
+        asks.ask()
+        out[0]()
+
+        assert len(out) == 2
+
+        out[1]()
+        assert len(out) == 2
+
+    def test_not_again_if_not_asked_meanwhile(self):
+        asks, out = self._asks()
+
+        asks.ask()
+        out[0]()
+        asks.ask()
+
+        assert len(out) == 2
+
+    def test_one_not_sent_is_not_waited_for(self):
+        asks, out = self._asks(sent=False)
+
+        asks.ask()
+        asks.ask()
+
+        assert len(out) == 2
+
+
+def test_a_full_queue_drops_the_command(caplog):
+    from gridplayer.mpv_player.player import MpvPlayer
+
+    player = SimpleNamespace(
+        _telling=threading.RLock(),
+        _is_closing=False,
+        _log=logging.getLogger("MpvPlayer"),
+        mpv=MagicMock(),
+    )
+    player.mpv.command_async.side_effect = MemoryError("mpv event queue full")
+
+    with caplog.at_level(logging.WARNING):
+        assert MpvPlayer.command(player, "expand-text", "x") is False
+
+    assert "expand-text not sent" in caplog.text

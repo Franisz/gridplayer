@@ -1,6 +1,8 @@
 """What of its picture a video block shows: zoomed, cropped, moved, and
 the same as another video shows of its own, where views are synced."""
 
+from typing import NamedTuple
+
 from PyQt6.QtCore import QRect, QRectF
 from PyQt6.QtGui import QCursor
 
@@ -8,20 +10,68 @@ from gridplayer.params.static import (
     NO_CROP_RATIO,
     NO_FILL_LIMIT,
     OWN_ASPECT_RATIO,
+    PictureScaling,
     VideoAnchor,
     VideoCellViewMode,
     VideoCrop,
     VideoShift,
+    VideoTransform,
     ViewParams,
     is_crop_unpicked,
 )
-from gridplayer.utils.aspect_calc import SyncedView
+from gridplayer.playlist_settings import PlaylistSettings
+from gridplayer.utils.aspect_calc import (
+    SyncedView,
+    calc_frame_pixel_shape,
+    calc_shown_pixel_aspect,
+)
 from gridplayer.utils.step_sizes import zoom_stepped
 from gridplayer.widgets.video_block_guards import (
     VideoBlockPart,
     only_initialized,
     only_with_video_tacks,
 )
+
+
+class ViewState(NamedTuple):
+    """How a video's picture is shown, as the viewer set it: what the
+    Parameters window's View and Zoom and position pages copy, reset and
+    undo, in parts."""
+
+    aspect_ratio: str
+    crop_ratio: str
+    crop: VideoCrop
+    transform: VideoTransform
+    cell_view_mode: VideoCellViewMode
+    scale: float
+    anchor: VideoAnchor
+    shift: VideoShift
+    is_shift_past_edges: bool
+    is_zoom_to_cursor: bool
+
+
+# what of a view the View page sets, and what the Zoom and position page does
+SHAPE_FIELDS = ("aspect_ratio", "crop_ratio", "crop", "transform", "cell_view_mode")
+ZOOM_FIELDS = ("scale", "anchor", "shift", "is_shift_past_edges", "is_zoom_to_cursor")
+
+
+def new_video_view() -> ViewState:
+    """As a new video is shown: the defaults for new videos."""
+
+    settings = PlaylistSettings()
+
+    return ViewState(
+        aspect_ratio=settings.get("video_defaults/aspect_ratio"),
+        crop_ratio=settings.get("video_defaults/crop_ratio"),
+        crop=settings.get("video_defaults/crop"),
+        transform=settings.get("video_defaults/transform"),
+        cell_view_mode=settings.get("video_defaults/cell_view_mode"),
+        scale=settings.get("video_defaults/scale"),
+        anchor=settings.get("video_defaults/anchor"),
+        shift=VideoShift(0, 0),
+        is_shift_past_edges=settings.get("video_defaults/shift_past_edges"),
+        is_zoom_to_cursor=settings.get("video_defaults/zoom_to_cursor"),
+    )
 
 
 class ViewControl(VideoBlockPart):
@@ -39,6 +89,8 @@ class ViewControl(VideoBlockPart):
         self._view_to_follow: SyncedView | None = None
         # see ViewParams.fill_limit: Single Mode's, while shown big
         self.fill_limit = NO_FILL_LIMIT
+        # how many times the view followed another's late (take_followed)
+        self.late_follows = 0
 
     def set_fill_limit(self, fill_limit: int):
         """Fill the cell only where it cuts no more of the picture than this,
@@ -80,6 +132,7 @@ class ViewControl(VideoBlockPart):
         self._block.video_params.scale = scale
 
         self._block.video_driver.set_scale(scale)
+        self._block.sync_mark_state()
 
         if not is_silent:
             self._block.info_change.emit(f"Zoom: {scale}")
@@ -95,13 +148,143 @@ class ViewControl(VideoBlockPart):
 
         self._set_zoom(scale, self._block.video_driver.zoomed_shift(scale, focus))
 
-    def _set_zoom(self, scale, shift: VideoShift):
+    @only_with_video_tacks
+    @only_initialized
+    def place(self, scale, shift: VideoShift):
+        """Zoom and move the picture in one: a zoom about a point of the
+        cell worked out elsewhere, as the position preview's."""
+
+        self._set_zoom(scale, shift, is_silent=True)
+
+    def _set_zoom(self, scale, shift: VideoShift, is_silent=False):
         self._block.video_params.scale = scale
         self._block.video_params.shift = shift
 
         self._block.video_driver.set_zoom(scale, shift)
+        self._block.sync_mark_state()
 
-        self._block.info_change.emit(f"Zoom: {scale}")
+        if not is_silent:
+            self._block.info_change.emit(f"Zoom: {scale}")
+
+    def state(self) -> ViewState:
+        params = self._block.video_params
+
+        return ViewState(
+            aspect_ratio=params.aspect_ratio,
+            crop_ratio=params.crop_ratio,
+            crop=params.crop,
+            transform=params.transform,
+            cell_view_mode=params.cell_view_mode,
+            scale=params.scale,
+            anchor=params.anchor,
+            shift=params.shift,
+            is_shift_past_edges=params.is_shift_past_edges,
+            is_zoom_to_cursor=params.is_zoom_to_cursor,
+        )
+
+    @only_with_video_tacks
+    @only_initialized
+    def take_state(self, state: ViewState):
+        """Shown just as it says, quietly: put back, or reset."""
+
+        self.set_aspect_ratio(state.aspect_ratio, is_silent=True)
+        self._take_crop(state)
+        self._block.set_transform(state.transform)
+        self._take_cell_view_mode(state.cell_view_mode)
+        self.set_anchor(state.anchor)
+        self.set_shift_past_edges(state.is_shift_past_edges)
+        self.set_zoom_to_cursor(state.is_zoom_to_cursor)
+        self._set_zoom(state.scale, state.shift, is_silent=True)
+
+    def _take_cell_view_mode(self, mode: VideoCellViewMode):
+        if mode != self._block.video_params.cell_view_mode:
+            self.set_cell_view_mode(mode)
+
+    @only_with_video_tacks
+    @only_initialized
+    def take_view_of(
+        self, state: ViewState, synced: SyncedView | None, fields: frozenset
+    ):
+        """Shown as another video is, in these of its ViewState's fields: its
+        shape, crop, turn and fit as they are, the crop's margins no bigger
+        than this frame; zoomed and placed (any of ZOOM_FIELDS) to show the
+        same part of the picture, as Sync does."""
+
+        if "aspect_ratio" in fields:
+            self.set_aspect_ratio(state.aspect_ratio, is_silent=True)
+
+        if "crop" in fields or "crop_ratio" in fields:
+            width, height = self.crop_frame()[0]
+            if not state.crop_ratio and width and height:
+                crop = state.crop
+                state = state._replace(
+                    crop=VideoCrop(
+                        min(crop.Left, width),
+                        min(crop.Top, height),
+                        min(crop.Right, width),
+                        min(crop.Bottom, height),
+                    )
+                )
+            self._take_crop(state)
+
+        if "transform" in fields:
+            self._block.set_transform(state.transform)
+
+        if "cell_view_mode" in fields:
+            self._take_cell_view_mode(state.cell_view_mode)
+
+        if not fields & set(ZOOM_FIELDS):
+            return
+
+        self.set_shift_past_edges(state.is_shift_past_edges)
+        self.set_zoom_to_cursor(state.is_zoom_to_cursor)
+
+        if synced is None:
+            # the anchor puts the picture back on it: its shift after
+            self.set_anchor(state.anchor)
+            self._set_zoom(state.scale, state.shift, is_silent=True)
+        else:
+            self.follow(synced)
+
+    def _take_crop(self, state: ViewState):
+        if state.crop_ratio:
+            self.set_crop_ratio(state.crop_ratio, is_silent=True)
+        else:
+            self.set_crop(state.crop, is_silent=True)
+
+    def crop_frame(self) -> tuple[tuple[int, int], tuple[float, float]]:
+        """The frame the crop's margins are in: its size, (0, 0) where it
+        isn't known, and how wide and tall one of its pixels is on screen.
+
+        The margins are in frame pixels along the axes the picture is shown
+        in, which need not be square (see calc_frame_pixel_shape): a turn
+        keeps the frame at its unturned size and squeezes the turned
+        picture into it, so Left and Right still take from the raw width,
+        and a video can be stored narrower than it is shown.
+        """
+
+        block = self._block
+        tracks = block.video_tracks or {}
+        track = tracks.get(block.video_params.video_track_id)
+        if track is None and tracks:
+            track = next(iter(tracks.values()))
+
+        if track is None:
+            return (0, 0), (1.0, 1.0)
+
+        width, height = track.video_dimensions
+        # turned by VLC before it is cropped, see VideoTrack.is_turned
+        dimensions = (height, width) if track.is_turned else (width, height)
+
+        if not all(dimensions):
+            return (0, 0), (1.0, 1.0)
+
+        transform = block.video_params.transform
+        pixel_aspect = calc_shown_pixel_aspect(
+            dimensions, transform, block.shown_aspect_ratio, track.pixel_aspect
+        )
+
+        return dimensions, calc_frame_pixel_shape(dimensions, transform, pixel_aspect)
 
     def _zoom_focus(self) -> tuple[int, int] | None:
         """Where in the pane a zoom goes about, None for the anchor's place.
@@ -134,7 +317,7 @@ class ViewControl(VideoBlockPart):
         """Fit a part of the picture into the cell, in its middle.
 
         The part is in this cell's pixels, where it was selected over the
-        picture as drawn; see VideoFrameVLC.selection_zoom.
+        picture as drawn; see VideoFrameBase.selection_zoom.
         """
 
         video_driver = self._block.video_driver
@@ -239,14 +422,10 @@ class ViewControl(VideoBlockPart):
             block.overlay.show()
             return
 
-        block.overlay.set_is_chrome_visible(not block._ctx.is_drag_ui)
+        block._sync_overlay_chrome()
 
-        if block._ctx.is_disable_overlay:
-            block.overlay_hide_timer.stop()
-            block.overlay.hide()
-            return
-
-        block.show_overlay()
+        if not block.show_overlay():
+            block.settle_overlay()
 
     @only_with_video_tacks
     @only_initialized
@@ -278,7 +457,7 @@ class ViewControl(VideoBlockPart):
 
         Quietly, the other saying what it shows. One that is not playing yet
         shows it once it is (see load_video_finish), and one waiting for its
-        frame's size once that is known (see VideoFrameVLC.follow_view).
+        frame's size once that is known (see VideoFrameBase.follow_view).
         """
 
         block = self._block
@@ -297,12 +476,21 @@ class ViewControl(VideoBlockPart):
         if view is not None:
             self.remember_followed(view)
 
+    def take_followed(self, view: ViewParams):
+        """The view another's was followed to late, once the frame's size
+        was known (see follow_view): the app's doing."""
+
+        self.late_follows += 1
+        self.remember_followed(view)
+
     def remember_followed(self, view: ViewParams):
         video_params = self._block.video_params
 
         video_params.scale = view.scale
         video_params.anchor = view.anchor
         video_params.shift = view.shift
+
+        self._block.sync_mark_state()
 
     def follow_synced(self):
         """Show the view this one was to follow once playing, or else the
@@ -333,6 +521,15 @@ class ViewControl(VideoBlockPart):
         """
 
         self._block.video_params.is_zoom_to_cursor = is_zoom_to_cursor
+
+    def set_picture_scaling(self, scaling: PictureScaling):
+        """How a picture Qt draws is drawn bigger than it is. Kept for any
+        video, to be used once a picture is on show."""
+
+        self._block.video_params.picture_scaling = scaling
+
+        if self._block.is_picture:
+            self._block.video_driver.set_picture_scaling(scaling)
 
     @only_with_video_tacks
     def set_cell_view_mode(self, mode: VideoCellViewMode):

@@ -9,12 +9,14 @@ from PyQt6.QtCore import (
     QSize,
     Qt,
     QTimer,
+    QVariantAnimation,
     pyqtSignal,
     pyqtSlot,
 )
 from PyQt6.QtGui import QGuiApplication, QPainter, QPalette, QRegion
 from PyQt6.QtWidgets import (
     QApplication,
+    QGraphicsOpacityEffect,
     QHBoxLayout,
     QLayout,
     QStackedLayout,
@@ -22,17 +24,16 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from gridplayer.models.overlay_rules import OverlayRules
 from gridplayer.models.seek_mark import SeekMarkKind
 from gridplayer.params import env
-from gridplayer.params.static import OVERLAY_ACTIVITY_EVENT
+from gridplayer.params.static import OVERLAY_ACTIVITY_EVENT, OverlayMark, OverlayPart
 from gridplayer.utils.camera_archive import DAY_MILLISECONDS
-from gridplayer.utils.compositor_linux import (
-    is_compositor_running,
-    should_make_overlay_opaque,
-)
+from gridplayer.utils.compositor_linux import is_compositor_running
 from gridplayer.utils.drop_zone import DropIndicator
+from gridplayer.utils.macos_window import without_window_animation
 from gridplayer.utils.qt import MILLISECONDS, qt_connect, translate
-from gridplayer.utils.time_txt import get_time_txt
+from gridplayer.utils.time_txt import get_time_txt, is_short_video, tenths_time_txt
 from gridplayer.widgets.video_overlay_buttons import (
     OverlayButton,
     OverlayCellBiggerButton,
@@ -44,27 +45,51 @@ from gridplayer.widgets.video_overlay_buttons import (
     OverlayListPlaceButton,
     OverlayLockTileButton,
     OverlayMotionButton,
+    OverlayNextButton,
+    OverlayParametersButton,
     OverlayPlayPauseButton,
+    OverlayPreviousButton,
     OverlayTextButton,
     OverlayVolumeButton,
 )
 from gridplayer.widgets.video_overlay_elements import (
     BOX_SHADOW_MARGIN,
+    DISC_OPACITY,
     OverlayBar,
     OverlayBookmarkMarkers,
     OverlayBorder,
+    OverlayCellMarks,
+    OverlayCellTag,
     OverlayDropIndicator,
     OverlayLabel,
     OverlayListWindowTag,
+    OverlayOffsetTag,
     OverlayProgressBar,
+    OverlaySeekLine,
     OverlayShortLabel,
     OverlayShortLabelFloating,
+    OverlayStatusMarks,
+    OverlayTraceLine,
     OverlayVolumeBar,
     OverlayWidget,
     OverlayZoomHint,
     OverlayZoomSelection,
+    StatusMark,
+    draw_effects_mark,
+    draw_offset_mark,
 )
-from gridplayer.widgets.video_overlay_icons import draw_play, draw_stop
+from gridplayer.widgets.video_overlay_icons import (
+    draw_pause,
+    draw_play,
+    draw_stop,
+    draw_volume_on,
+)
+from gridplayer.widgets.video_overlay_spinner import OverlaySpinner
+
+# how long the controls take to come, and to go; a fade cut short goes
+# back from where it got to, in as much of the time as is left
+FADE_IN_MS = 150
+FADE_OUT_MS = 250
 
 # how far in from the cell's edges the controls are: over a video, and as
 # far in over a cell with no picture, clear of its frame, which runs close
@@ -81,6 +106,53 @@ TITLE_MIN_WIDTH = 40
 PROGRESS_BAR_MIN_WIDTH = 40
 VOLUME_BAR_MIN_HEIGHT = 40
 
+# the band along the bottom edge of a Mini cell that seeks
+SEEK_LINE_BAND_PX = 10
+
+
+class OverlayLayout(Enum):
+    """What the overlay shows over a video, by its cell's size: in a smaller
+    cell, fewer of its controls, all at once, rather than one by one as
+    room runs out (see layout_for)."""
+
+    # play, previous and next, close, and a line along the bottom edge to
+    # seek with
+    MINI = 0
+    # the title, parameters and close; play, previous and next, and the bar
+    STRIP = 1
+    # all but the size buttons
+    COMPACT = 2
+    FULL = 3
+
+
+# the least size of each, in logical pixels: below Strip's, Mini
+LAYOUT_MIN_SIZES = {
+    OverlayLayout.FULL: (560, 300),
+    OverlayLayout.COMPACT: (300, 160),
+    OverlayLayout.STRIP: (160, 90),
+}
+
+# a cell changes layout only this far past a size line: dragging a grid line
+# across one doesn't make it flicker
+LAYOUT_SLACK_PX = 16
+
+
+def layout_for(width: int, height: int, current: OverlayLayout | None) -> OverlayLayout:
+    """The layout for a cell of this size, coming from the one it has."""
+
+    for layout, (least_width, least_height) in LAYOUT_MIN_SIZES.items():
+        if current is None:
+            slack = 0
+        elif layout.value > current.value:
+            slack = LAYOUT_SLACK_PX
+        else:
+            slack = -LAYOUT_SLACK_PX
+
+        if width >= least_width + slack and height >= least_height + slack:
+            return layout
+
+    return OverlayLayout.MINI
+
 
 class OverlayMode(Enum):
     """What the cell under the overlay shows, which says what it offers."""
@@ -91,6 +163,12 @@ class OverlayMode(Enum):
     STOPPED = auto()
     # still loading: a way to stop it
     LOADING = auto()
+    # another on its way, what was shown kept up a moment (see
+    # VideoStatus.hold_picture): its buttons kept where they were, to go
+    # on to the next one again, Play/Pause dim till it is there; no time,
+    # bar or volume until the next one has them; the spinner once it is
+    # slow to come
+    HELD = auto()
     # failed: try again, more about why, and on to the next of its list
     ERROR = auto()
 
@@ -111,9 +189,8 @@ PROPAGATED_EVENTS_FILTERED = (
     QEvent.Type.Drop,
 )
 
-# what a widget on the opaque overlay does that changes the shape the window
-# is cut to
-SHAPE_EVENTS = frozenset(
+# what a box does that takes its shadow somewhere else, see _track_shadow
+SHADOW_EVENTS = frozenset(
     {QEvent.Type.Show, QEvent.Type.Hide, QEvent.Type.Move, QEvent.Type.Resize}
 )
 
@@ -139,6 +216,9 @@ class OverlayBlock(QWidget):
     play_pause_clicked = pyqtSignal()
     mute_unmute_clicked = pyqtSignal()
 
+    # one of its controls pressed, whatever it does
+    controls_pressed = pyqtSignal()
+
     # a bookmark's marker clicked, by the bookmark's time
     bookmark_clicked = pyqtSignal(tuple)
 
@@ -159,6 +239,17 @@ class OverlayBlock(QWidget):
     fill_space_clicked = pyqtSignal()
     fit_video_clicked = pyqtSignal()
     lock_tile_clicked = pyqtSignal()
+
+    # the Video Parameters window asked for, for its video
+    parameters_clicked = pyqtSignal()
+
+    # the item of its list or file of its folder before this one, or after
+    previous_file_clicked = pyqtSignal()
+    next_file_clicked = pyqtSignal()
+
+    # whether it has anything to show with its controls out of sight may
+    # have changed, see has_trace
+    trace_changed = pyqtSignal()
 
     # the actions of a cell still loading, or failed
     stop_clicked = pyqtSignal()
@@ -183,12 +274,24 @@ class OverlayBlock(QWidget):
         self._archive_day = None
         self._archive_offset = None
         self._archive_marks = ()
+        # what a still picture shows in place of the time, "" for nothing;
+        # None for no still (see StillControl)
+        self._still_txt: str | None = None
+        # whether that still has a time to pause: Play/Pause shown for it
+        self._is_still_pausable = False
         self._volume_button_wanted = True
         self._cell_size_wanted = False
         self._cell_size_picker_wanted = False
         self._tile_buttons_wanted = False
         self._fill_buttons_wanted = True
         self._is_cell_size_in_title = True
+        # the parts of it shown over a video, as the playlist picks them: a
+        # cell with no picture offers all it has; and whether there is
+        # anything for Previous and Next to go to
+        self._parts = frozenset(OverlayPart)
+        # what its cell's size makes room for, see layout_for
+        self._layout: OverlayLayout | None = None
+        self._can_step = False
 
         # whether each of the controls is wanted, by what the cell shows;
         # those there is no room for in a small cell are left out, see
@@ -201,9 +304,36 @@ class OverlayBlock(QWidget):
         self._can_go_next = False
         self._is_going_back = False
 
-        self.ui_setup()
+        # shown with only what stays of it, its controls out of sight: the
+        # line and the marks, as wanted, and the active cell's border
+        self._is_trace = False
+        self._is_line_wanted = True
+        self._is_marks_wanted = True
+        self._mark_kinds = frozenset(OverlayMark)
+        self._has_trace = False
+        # its video waiting, see BufferingControl: the spinner, whatever is
+        # shown of the rest
+        self._is_waiting = False
+        # held a while for the next one (see VideoStatus.hold_is_slow)
+        self._is_held_slow = False
+        # what the marks are made from, past what the controls show
+        self._rate = 1.0
+        self._is_live = False
+        # as it plays, 1.0 for 100%
+        self._volume = 1.0
+        self._zoom = 1.0
+        self._has_effects = False
 
-        self._set_opacity(0.5)
+        # the controls let through this much as they come and go, see
+        # fade_in; and what is done once they are gone
+        self._controls_opacity = 1.0
+        self._fade_done = None
+        self._fade = QVariantAnimation(self)
+        self._fade.valueChanged.connect(self._set_controls_opacity)
+        self._fade.finished.connect(self._fade_finished)
+
+        self.ui_setup()
+        self._map_parts()
 
         self.ui_customize_dynamic()
 
@@ -228,6 +358,7 @@ class OverlayBlock(QWidget):
             (self.list_place_button, False),
             *((button, False) for button in self._cell_size_buttons()),
             (self.label_list_window, False),
+            (self.label_cell_tag, False),
             (self.label_progress, False),
             (self.progress_bar, False),
             (self.play_button, False),
@@ -261,6 +392,9 @@ class OverlayBlock(QWidget):
             (self.fill_space_button.clicked, self.fill_space_clicked),
             (self.fit_video_button.clicked, self.fit_video_clicked),
             (self.lock_tile_button.clicked, self.lock_tile_clicked),
+            (self.parameters_button.clicked, self.parameters_clicked),
+            (self.previous_file_button.clicked, self.previous_file_clicked),
+            (self.next_file_button.clicked, self.next_file_clicked),
             (self.play_pause_button.clicked, self.play_pause),
             (
                 self.previous_motion_button.clicked,
@@ -270,6 +404,7 @@ class OverlayBlock(QWidget):
             (self.previous_day_button.clicked, lambda: self.day_requested.emit(False)),
             (self.next_day_button.clicked, lambda: self.day_requested.emit(True)),
             (self.progress_bar.position_changed, self.emit_position),
+            (self.seek_line.position_changed, self.emit_position),
             (self.volume_button.clicked, self.mute_unmute),
             (self.volume_bar.position_changed, self.emit_volume_position),
             (self.play_button.clicked, self.play_pause),
@@ -294,12 +429,30 @@ class OverlayBlock(QWidget):
         self.border_widget = OverlayBorder(parent=self)
         self.border_widget.hide()
 
+        # its number and ring while the Video Parameters window is open, and
+        # the mark of its picture changed
+        self.cell_marks = OverlayCellMarks(parent=self)
+        self.cell_marks.hide()
+
+        # what stays with the controls out of sight
+        self.trace_line = OverlayTraceLine(parent=self)
+        self.trace_line.hide()
+        self.status_marks = OverlayStatusMarks(parent=self)
+        self.status_marks.hide()
+        self.spinner = OverlaySpinner(parent=self)
+        self.spinner.hide()
+
+        # the bar of a Mini cell: on its bottom edge alone, placed as it's
+        # resized, see resizeEvent
+        self.seek_line = OverlaySeekLine(parent=self)
+        self.seek_line.hide()
+
         layout_control = QVBoxLayout(self.control_widget)
         layout_control.setContentsMargins(
             CONTROL_MARGIN, CONTROL_MARGIN, CONTROL_MARGIN, CONTROL_MARGIN
         )
 
-        self.drop_indicator = OverlayDropIndicator(parent=self)
+        self.drop_indicator = OverlayDropIndicator(opacity=DISC_OPACITY, parent=self)
         self.drop_indicator.hide()
 
         self.zoom_selection = OverlayZoomSelection(parent=self)
@@ -307,6 +460,10 @@ class OverlayBlock(QWidget):
 
         layout_main.addWidget(self.control_widget)
         layout_main.addWidget(self.border_widget)
+        layout_main.addWidget(self.cell_marks)
+        layout_main.addWidget(self.trace_line)
+        layout_main.addWidget(self.status_marks)
+        layout_main.addWidget(self.spinner)
         layout_main.addWidget(self.drop_indicator)
         layout_main.addWidget(self.zoom_selection)
         layout_main.addWidget(self.zoom_hint)
@@ -338,6 +495,9 @@ class OverlayBlock(QWidget):
         self.fit_video_button = OverlayFitVideoButton(parent=self)
         self.lock_tile_button = OverlayLockTileButton(parent=self)
 
+        # the Video Parameters window, for this video
+        self.parameters_button = OverlayParametersButton(parent=self)
+
         self.title_bar = QHBoxLayout()
         self.title_bar.addWidget(self.list_place_button)
         self.title_bar.addWidget(self.label_text, 1)
@@ -345,6 +505,7 @@ class OverlayBlock(QWidget):
         self.title_bar.addStretch()
         for button in self._cell_size_buttons():
             self.title_bar.addWidget(button)
+        self.title_bar.addWidget(self.parameters_button)
         self.title_bar.addWidget(self.exit_button)
 
         self.label_info = OverlayShortLabel(parent=self)
@@ -354,8 +515,12 @@ class OverlayBlock(QWidget):
         #: tag on a cell: the List window open now is this cell's list
         self.label_list_window.text = translate("Lists", "Current list")
 
+        # the same marks, under the title with the controls shown
+        self.label_cell_tag = OverlayCellTag(parent=self)
+
         self.info_bar = QHBoxLayout()
         self.info_bar.addWidget(self.label_list_window)
+        self.info_bar.addWidget(self.label_cell_tag)
         self.info_bar.addWidget(self.label_info)
         self.info_bar.addStretch()
 
@@ -381,6 +546,8 @@ class OverlayBlock(QWidget):
         self.next_motion_button = OverlayMotionButton(
             forward=True, label=translate("Camera Archive", "Next Motion"), parent=self
         )
+        self.previous_file_button = OverlayPreviousButton(parent=self)
+        self.next_file_button = OverlayNextButton(parent=self)
         self.label_progress = OverlayShortLabel(parent=self)
         self.progress_bar = OverlayProgressBar(parent=self)
         self.progress_bar_placeholder = QWidget(parent=self)
@@ -416,8 +583,8 @@ class OverlayBlock(QWidget):
         )
 
         self.bottom_bar.addWidget(self.play_pause_button)
-        self.bottom_bar.addWidget(self.previous_motion_button)
-        self.bottom_bar.addWidget(self.next_motion_button)
+        self.bottom_bar.addWidget(self.previous_file_button)
+        self.bottom_bar.addWidget(self.next_file_button)
         self.bottom_bar.addWidget(self.play_button)
         self.bottom_bar.addWidget(self.stop_button)
         self.bottom_bar.addWidget(self.retry_button)
@@ -425,6 +592,8 @@ class OverlayBlock(QWidget):
         self.bottom_bar.addWidget(self.label_progress)
         self.bottom_bar.addWidget(self.progress_bar, 1)
         self.bottom_bar.addWidget(self.progress_bar_placeholder, 1)
+        self.bottom_bar.addWidget(self.previous_motion_button)
+        self.bottom_bar.addWidget(self.next_motion_button)
         self.bottom_bar.addWidget(self.previous_day_button)
         self.bottom_bar.addWidget(self.archive_day_label)
         self.bottom_bar.addWidget(self.next_day_button)
@@ -438,6 +607,16 @@ class OverlayBlock(QWidget):
         )
         self.bookmark_markers.lower()
 
+        # the cell's offset in seeks synced by the time, right above the
+        # time, outside of the layout too and as far under the rest
+        self.offset_tag = OverlayOffsetTag(
+            bar=self.progress_bar,
+            time_label=self.label_progress,
+            strip=self.bookmark_markers,
+            parent=self.control_widget,
+        )
+        self.offset_tag.lower()
+
         self.floating_progress = OverlayShortLabelFloating(parent=self)
 
     def customEvent(self, event):
@@ -445,9 +624,20 @@ class OverlayBlock(QWidget):
             QGuiApplication.sendEvent(self.parent(), QEvent(OVERLAY_ACTIVITY_EVENT))
 
     def resizeEvent(self, event):
+        self._layout = layout_for(self.width(), self.height(), self._layout)
+        self.seek_line.setGeometry(
+            0, self.height() - SEEK_LINE_BAND_PX, self.width(), SEEK_LINE_BAND_PX
+        )
+
         self._sync_progress_label()
         self._sync_cell_size_buttons()
         self._fit_controls()
+
+    @property
+    def layout_shown(self) -> OverlayLayout:
+        """Its layout for its cell's size."""
+
+        return self._layout or OverlayLayout.FULL
 
     def paintEvent(self, event):
         self._paint_shadows(event.rect())
@@ -458,9 +648,6 @@ class OverlayBlock(QWidget):
         Painted by the overlay itself: a box's shadow falls past the box,
         where the box cannot paint. The boxes paint over this after.
         """
-
-        if getattr(self, "is_opaque", False):
-            return
 
         painter = None
         reach = BOX_SHADOW_MARGIN
@@ -480,8 +667,19 @@ class OverlayBlock(QWidget):
             if painter is None:
                 painter = QPainter(self)
 
+            painter.setOpacity(self.shadow_opacity(widget))
             pixmap, at = shadow
             painter.drawPixmap(origin + at, pixmap)
+
+    def shadow_opacity(self, widget: QWidget) -> float:
+        """The controls' shadows faded with them; the rest, the active
+        cell's border among them, as solid as what casts them, which stays
+        up as the controls come and go."""
+
+        if self.control_widget.isAncestorOf(widget):
+            return self._controls_opacity
+
+        return 1.0
 
     def _shadow_casters(self) -> list[OverlayWidget]:
         return [
@@ -497,7 +695,7 @@ class OverlayBlock(QWidget):
         if not isinstance(widget, OverlayWidget) or not widget.casts_shadow:
             return
 
-        if event.type() not in SHAPE_EVENTS:
+        if event.type() not in SHADOW_EVENTS:
             return
 
         rects = [widget.geometry()]
@@ -519,7 +717,39 @@ class OverlayBlock(QWidget):
     def eventFilter(self, event_object, event) -> bool:
         self._track_shadow(event_object, event)
 
+        if event.type() == QEvent.Type.MouseButtonPress and self._is_control(
+            event_object
+        ):
+            self.controls_pressed.emit()
+
         return super().eventFilter(event_object, event)
+
+    def _is_control(self, widget: QWidget) -> bool:
+        """One of its boxes, to be pointed at and clicked: the bars' and
+        their buttons, and Mini's line; not what it shows over the picture
+        by itself (the border, the marks, the spinner)."""
+
+        if widget is self.seek_line:
+            return True
+
+        return isinstance(widget, OverlayWidget) and self.control_widget.isAncestorOf(
+            widget
+        )
+
+    def is_on_controls(self, pos: QPoint) -> bool:
+        """Whether the point, on the screen, is on one of its controls in
+        sight."""
+
+        if not self.isVisible() or self.control_widget.isHidden():
+            return False
+
+        controls = [*self.control_widget.findChildren(OverlayWidget), self.seek_line]
+
+        return any(
+            widget.isVisible() and widget.rect().contains(widget.mapFromGlobal(pos))
+            for widget in controls
+            if self._is_control(widget)
+        )
 
     @pyqtSlot(MILLISECONDS, MILLISECONDS)
     def set_position(self, position, length):
@@ -540,6 +770,11 @@ class OverlayBlock(QWidget):
         # time several times a second, laid out again only as that changes
         if (length > 0) != (last_length > 0):
             self._sync_bottom_bar()
+            self._sync_trace()
+
+        if self._still_txt is not None:
+            self.label_progress.text = self._still_txt
+            return
 
         if length <= 0:
             position_txt = get_time_txt(position // 1000)
@@ -549,12 +784,19 @@ class OverlayBlock(QWidget):
             return
 
         position_percent = position / length
-        length_txt = "24:00:00" if archive else get_time_txt(length // 1000)
-        position_txt = (
-            length_txt
-            if archive and position == length
-            else get_time_txt(position // 1000, length // 1000)
-        )
+        if archive:
+            length_txt = "24:00:00"
+            position_txt = (
+                length_txt
+                if position == length
+                else get_time_txt(position // 1000, length // 1000)
+            )
+        elif is_short_video(length):
+            position_txt = tenths_time_txt(position, length)
+            length_txt = tenths_time_txt(length)
+        else:
+            position_txt = get_time_txt(position // 1000, length // 1000)
+            length_txt = get_time_txt(length // 1000)
 
         self.floating_progress.length = length
         self.floating_progress.on_position(position)
@@ -562,11 +804,40 @@ class OverlayBlock(QWidget):
         self.bookmark_markers.set_length(length)
         self.label_progress.text = f"{position_txt} / {length_txt}"
         self.progress_bar.position = position_percent
+        self.trace_line.set_fraction(position_percent)
+        self.seek_line.set_fraction(position_percent)
+
+    @pyqtSlot(object, bool)
+    def set_still_txt(self, still_txt, is_pausable):
+        """What a still picture shows of its time left in place of the time:
+        "Next in 4 s", "" for nothing, None for no still on show; and
+        whether it can be paused or played (VideoBlock.is_pausable),
+        Play/Pause left out where not."""
+
+        if (still_txt, is_pausable) == (self._still_txt, self._is_still_pausable):
+            return
+
+        self._still_txt = still_txt
+        self._is_still_pausable = is_pausable
+
+        if still_txt is not None:
+            self.label_progress.text = still_txt
+
+        self._sync_bottom_bar()
+        self._sync_trace()
+
+    @pyqtSlot(str)
+    def set_offset_tag(self, offset_txt):
+        """The cell's offset, "" for none to show."""
+
+        self.offset_tag.text = offset_txt
+        self._sync_trace()
 
     @pyqtSlot(float)
     def set_loop_start(self, position):
         self._clip_loop_start = position
         self.progress_bar.loop_start = self._day_fraction(position) if position else 0
+        self._sync_trace()
 
     @pyqtSlot(float)
     def set_loop_end(self, position):
@@ -574,6 +845,7 @@ class OverlayBlock(QWidget):
         self.progress_bar.loop_end = (
             self._day_fraction(position) if position < 100 else 100
         )
+        self._sync_trace()
 
     def _day_fraction(self, fraction):
         if self._archive_offset is None:
@@ -648,6 +920,7 @@ class OverlayBlock(QWidget):
             self.list_place_button.text = place_txt
 
         self._set_wanted((self.list_place_button, bool(place_txt)))
+        self._sync_trace()
 
     def set_cell_size_controls(
         self,
@@ -715,10 +988,8 @@ class OverlayBlock(QWidget):
                 self.title_bar.removeWidget(button)
                 self.info_bar.removeWidget(button)
             if is_in_title:
-                at = self.title_bar.indexOf(self.exit_button)
-                # at the end, the close button being in the bottom row
-                if at < 0:
-                    at = self.title_bar.count()
+                # before the parameters and close buttons
+                at = self.title_bar.indexOf(self.parameters_button)
                 for offset, button in enumerate(self._cell_size_buttons()):
                     self.title_bar.insertWidget(at + offset, button)
             else:
@@ -759,6 +1030,34 @@ class OverlayBlock(QWidget):
 
         self._set_wanted((self.label_list_window, is_shown))
 
+    def set_cell_marks(
+        self, number: int | None, is_picked: bool, is_pointed: bool, is_changed: bool
+    ):
+        """See OverlayCellMarks."""
+
+        marks = self.cell_marks
+        if (number, is_picked, is_pointed, is_changed) == (
+            marks.number,
+            marks.is_picked,
+            marks.is_pointed,
+            marks.is_changed,
+        ):
+            return
+
+        self.cell_marks.set_marks(number, is_picked, is_pointed, is_changed)
+        self.label_cell_tag.set_marks(number, is_changed)
+        self._set_wanted((self.label_cell_tag, self.label_cell_tag.has_marks()))
+
+    def _sync_cell_marks(self):
+        """The number and the mark in the corners, where the tag under the
+        title is out of sight; and the marks shown where there are any."""
+
+        is_tag_shown = self.control_widget.isVisibleTo(
+            self
+        ) and self.label_cell_tag.isVisibleTo(self)
+        self.cell_marks.set_badges_shown(not is_tag_shown)
+        self.cell_marks.setVisible(self.cell_marks.has_marks())
+
     @pyqtSlot(str)
     def set_color(self, color):
         for widget in self.findChildren(OverlayWidget):
@@ -766,8 +1065,11 @@ class OverlayBlock(QWidget):
 
     @pyqtSlot(str)
     def set_info_label(self, info_text):
-        self.label_info.text = info_text
-        self._set_wanted((self.label_info, True))
+        # the same again (a held cell's "Ended", at every tick of the others):
+        # only kept up longer, the controls as they are
+        if info_text != self.label_info.text or not self._wanted.get(self.label_info):
+            self.label_info.text = info_text
+            self._set_wanted((self.label_info, True))
         self.label_info_hide_timer.start(1000 * 2)
 
     def _hide_info_label(self):
@@ -780,6 +1082,15 @@ class OverlayBlock(QWidget):
     @pyqtSlot(bool)
     def set_is_paused(self, is_paused):
         self.play_pause_button.is_off = not is_paused
+        self._sync_trace()
+
+    def set_rate(self, rate: float):
+        self._rate = rate
+        self._sync_trace()
+
+    def set_is_live(self, is_live: bool):
+        self._is_live = is_live
+        self._sync_trace()
 
     @property
     def mode(self) -> OverlayMode:
@@ -791,7 +1102,100 @@ class OverlayBlock(QWidget):
             return
 
         self._mode = mode
+        self._is_held_slow = False
+
+        if mode is OverlayMode.HELD:
+            self._start_over()
+
         self._sync_bottom_bar()
+        self._sync_trace()
+
+    def _start_over(self):
+        """Another video on its way: the time and the length of the one
+        before are not its own."""
+
+        self.progress_bar.position = 0
+        self.progress_bar.length = 0
+        self.trace_line.set_fraction(0)
+        self.seek_line.set_fraction(0)
+        self.set_position(0, 0)
+
+    def set_can_step(self, can_step: bool):
+        """Whether Previous and Next have anything to go to."""
+
+        if can_step == self._can_step:
+            return
+
+        self._can_step = can_step
+        # shown over a video only; read again as it shows one
+        if self._is_over_video():
+            self._sync_bottom_bar()
+
+    def _map_parts(self):
+        # which part of it each widget the playlist may leave out is
+        widgets = {
+            OverlayPart.TITLE: (self.label_text,),
+            OverlayPart.LIST_PLACE: (self.list_place_button,),
+            OverlayPart.SIZE: self._cell_size_buttons(),
+            OverlayPart.PARAMETERS: (self.parameters_button,),
+            OverlayPart.CLOSE: (self.exit_button,),
+            OverlayPart.PLAY_PAUSE: (self.play_pause_button,),
+            OverlayPart.PREVIOUS_NEXT: (
+                self.previous_file_button,
+                self.next_file_button,
+            ),
+            OverlayPart.TIME: (self.label_progress,),
+            OverlayPart.SEEK_BAR: (self.progress_bar,),
+            OverlayPart.VOLUME: (self.volume_button, self.volume_bar),
+        }
+        self._part_of = {
+            widget: part
+            for part, part_widgets in widgets.items()
+            for widget in part_widgets
+        }
+
+    def _is_over_video(self) -> bool:
+        return self._mode in {OverlayMode.VIDEO, OverlayMode.HELD}
+
+    def _is_part_left_out(self, widget: QWidget) -> bool:
+        """Over a video, a part the playlist leaves out; what it has to say
+        for a moment under where the title is still said."""
+
+        part = self._part_of.get(widget)
+
+        return part is not None and part not in self._parts and self._is_over_video()
+
+    def _layout_left_out(self) -> frozenset[QWidget]:
+        """Over a video, what its layout has no room for."""
+
+        layout = self.layout_shown
+
+        if layout is OverlayLayout.FULL or not self._is_over_video():
+            return frozenset()
+
+        if layout is OverlayLayout.MINI:
+            # play, previous and next, close, the line for the bar
+            kept = {
+                self.play_pause_button,
+                self.previous_file_button,
+                self.next_file_button,
+                self.exit_button,
+            }
+            return frozenset(self._fitted_controls()) - kept
+
+        left_out = set(self._cell_size_buttons())
+
+        if layout is OverlayLayout.STRIP:
+            left_out |= {
+                self.list_place_button,
+                self.volume_button,
+                self.volume_bar,
+            }
+
+        return frozenset(left_out)
+
+    def _has_bar_part(self) -> bool:
+        return self.progress_bar.isEnabled() and OverlayPart.SEEK_BAR in self._parts
 
     def set_error_actions(
         self, has_details: bool, can_go_next: bool, is_going_back: bool = False
@@ -830,17 +1234,31 @@ class OverlayBlock(QWidget):
         for widget in self.findChildren(OverlayWidget):
             widget.set_on_chrome(is_on_chrome)
 
-        self._sync_border()
+        self._sync_trace()
         self.update()
 
     @pyqtSlot(bool)
     def set_is_muted(self, is_muted):
         self.volume_button.is_off = is_muted
         self._sync_volume_chrome()
+        self._sync_trace()
 
-    @pyqtSlot(float)
-    def set_volume_position(self, position):
-        self.volume_bar.position = position
+    @pyqtSlot(float, float)
+    def set_volume_position(self, volume, maximum):
+        self.volume_bar.set_volume(volume, maximum)
+        self._volume = volume
+        self._sync_trace()
+
+    def set_mark_state(self, zoom: float, has_effects: bool):
+        """What the marks tell of the video that nothing else here shows:
+        how far it is zoomed, and whether its picture or sound is changed."""
+
+        if (zoom, has_effects) == (self._zoom, self._has_effects):
+            return
+
+        self._zoom = zoom
+        self._has_effects = has_effects
+        self._sync_trace()
 
     @pyqtSlot()
     def exit(self):
@@ -859,31 +1277,213 @@ class OverlayBlock(QWidget):
         self.set_vid_pos.emit(position)
 
     @pyqtSlot(float)
-    def emit_volume_position(self, position):
-        self.set_volume.emit(position)
+    def emit_volume_position(self, volume):
+        self.set_volume.emit(volume)
 
     @pyqtSlot(bool)
     def set_is_active(self, is_active):
         self._is_active = is_active
-        self._sync_border()
+        self._sync_trace()
         self.update()
 
     def set_is_chrome_visible(self, visible: bool):
         self._is_chrome_visible = visible
         self._fit_controls()
         self._sync_border()
+        self._sync_spinner()
         self._sync_bottom_bar()
         self.update()
 
-    def _sync_border(self):
-        # over a cell with no picture its frame says it is the active one
-        self.border_widget.setVisible(
-            self._is_active and self._is_chrome_visible and not self._is_on_chrome
+    def apply_rules(self, rules: OverlayRules):
+        """The playlist's overlay settings: whether the line and the marks
+        stay with the controls gone, which marks, and how much of the picture
+        the boxes' fill hides (Opacity). What is written and drawn on the
+        boxes stays solid."""
+
+        alpha = rules.opacity / 100
+        for widget in self.findChildren(OverlayWidget):
+            if widget.has_box_fill:
+                widget.set_fill_alpha(alpha)
+
+        self._is_line_wanted = rules.is_line
+        self._is_marks_wanted = rules.is_marks
+        self._mark_kinds = rules.mark_kinds
+        self._sync_trace()
+
+        if rules.parts != self._parts:
+            self._parts = rules.parts
+            # the time may take the bar's place
+            self._sync_progress_label()
+
+    def set_is_trace(self, is_trace: bool):
+        """Shown with only what stays of it, its controls out of sight
+        (see VideoBlock.put_overlay_away)."""
+
+        if is_trace != self._is_trace:
+            self._is_trace = is_trace
+            self._sync_trace()
+
+    def set_is_waiting(self, is_waiting: bool):
+        """Its video waiting for more of it, or for a seek to land: the
+        spinner, with the controls or without."""
+
+        if is_waiting != self._is_waiting:
+            self._is_waiting = is_waiting
+            self._sync_trace()
+
+    def set_held_is_slow(self):
+        """Held for the next video a while: the spinner, as for a video
+        waiting, until the next one is there."""
+
+        if self._mode is OverlayMode.HELD and not self._is_held_slow:
+            self._is_held_slow = True
+            self._sync_trace()
+
+    def has_trace(self) -> bool:
+        """Whether it has anything to show with its controls out of
+        sight, but the marks the cell has of its own (CellMarks)."""
+
+        return self._has_trace
+
+    def _is_line_shown_alone(self) -> bool:
+        _, length = self._last_position
+
+        return bool(
+            self._is_line_wanted
+            and self._mode is OverlayMode.VIDEO
+            and length > 0
+            and self._still_txt is None
         )
+
+    def _is_border_wanted(self) -> bool:
+        # over a cell with no picture its frame says it is the active one
+        return self._is_active and not self._is_on_chrome
+
+    def _status_marks(self) -> tuple[StatusMark, ...]:
+        """What is unusual about the video: what it shows, in order."""
+
+        if self._mode is not OverlayMode.VIDEO:
+            return ()
+
+        kinds = self._mark_kinds
+        marks = []
+
+        is_pausable = self._still_txt is None or self._is_still_pausable
+        if (
+            OverlayMark.PAUSED in kinds
+            and is_pausable
+            and not self.play_pause_button.is_off
+        ):
+            marks.append(StatusMark(draw=draw_pause))
+
+        # louder than 100% said where it is heard, in place of sound on alone
+        is_heard = self._volume_button_wanted and not self.volume_button.is_off
+        is_loud = is_heard and round(self._volume, 2) > 1
+        if is_loud and OverlayMark.LOUD in kinds:
+            percent = f"{round(self._volume * 100)}%"
+            marks.append(StatusMark(draw=draw_volume_on, text=percent))
+        elif is_heard and OverlayMark.SOUND_ON in kinds:
+            marks.append(StatusMark(draw=draw_volume_on))
+
+        if self._is_live and OverlayMark.LIVE in kinds:
+            #: tag on a cell: the video is a live stream
+            marks.append(StatusMark(text=translate("Overlay", "Live")))
+
+        if self._rate != 1 and not self._is_live and OverlayMark.SPEED in kinds:
+            marks.append(StatusMark(text=f"{self._rate:g}x"))
+
+        zoom = round(self._zoom, 2)
+        if zoom != 1 and OverlayMark.ZOOMED in kinds:
+            #: tag on a cell: its picture zoomed, FACTOR as "2x"
+            text = translate("Overlay", "Zoom {FACTOR}").format(FACTOR=f"{zoom:g}x")
+            marks.append(StatusMark(text=text))
+
+        offset = self.offset_tag.text
+        if offset and OverlayMark.SYNC_OFFSET in kinds:
+            marks.append(StatusMark(draw=draw_offset_mark, text=offset))
+
+        bar = self.progress_bar
+        is_looped = bar.loop_start > 0 or bar.loop_end < 100
+        if is_looped and OverlayMark.LOOP in kinds:
+            #: tag on a cell: it plays a part of the video over and over
+            marks.append(StatusMark(text=translate("Overlay", "Loop")))
+
+        if self._has_effects and OverlayMark.EFFECTS in kinds:
+            marks.append(StatusMark(draw=draw_effects_mark))
+
+        if self._wanted.get(self.list_place_button) and (
+            OverlayMark.LIST_PLACE in kinds
+        ):
+            marks.append(StatusMark(text=self.list_place_button.text))
+
+        return tuple(marks)
+
+    def _sync_trace(self):
+        """What stays of it as it is now; and the cell told, where
+        whether there is any of it changed."""
+
+        marks = self._status_marks() if self._is_marks_wanted else ()
+        is_line = self._is_line_shown_alone()
+
+        self.status_marks.set_marks(marks)
+        self.status_marks.setVisible(self._is_trace and bool(marks))
+        self.trace_line.setVisible(self._is_trace and is_line)
+        self._sync_border()
+        self._sync_spinner()
+
+        has_trace = (
+            is_line
+            or bool(marks)
+            or self._is_border_wanted()
+            or self._is_spinner_wanted()
+        )
+        if has_trace != self._has_trace:
+            self._has_trace = has_trace
+            self.trace_changed.emit()
+
+    def _sync_seek_line(self):
+        """In Mini, the line in place of the bar the cell would show."""
+
+        is_shown = (
+            self.layout_shown is OverlayLayout.MINI
+            and not self.control_widget.isHidden()
+            and self._wanted.get(self.progress_bar, True)
+            and self._has_bar_part()
+        )
+        self.seek_line.setVisible(is_shown)
+        if is_shown:
+            self.seek_line.raise_()
+
+    def _is_spinner_wanted(self) -> bool:
+        if self._mode is OverlayMode.HELD:
+            return self._is_held_slow
+
+        return self._is_waiting and self._mode is OverlayMode.VIDEO
+
+    def _sync_spinner(self):
+        is_shown = self._is_spinner_wanted() and (
+            self._is_chrome_visible or self._is_trace
+        )
+        self.spinner.setVisible(is_shown)
+
+    def _sync_border(self):
+        is_shown = self._is_border_wanted() and (
+            self._is_chrome_visible or self._is_trace
+        )
+        self.border_widget.setVisible(is_shown)
+
+        # what stays, inside it
+        inset = self.border_widget.border_width if is_shown else 0
+        self.trace_line.set_inset(inset)
+        self.seek_line.set_inset(inset)
+        self.status_marks.set_inset(inset)
 
     def _sync_bottom_bar(self):
         mode = self._mode
         is_video = mode is OverlayMode.VIDEO
+        # held for the next one, its buttons where they were over the one
+        # before, to go on again; the bar's place kept empty
+        is_over_video = self._is_over_video()
 
         _, length = self._last_position
         has_bar = is_video and length > 0
@@ -892,14 +1492,25 @@ class OverlayBlock(QWidget):
         self.progress_bar.setEnabled(length > 0)
 
         is_error = mode is OverlayMode.ERROR
+        has_steps = is_over_video and self._can_step
+
+        # nothing to play or pause yet: in its place, before Previous and
+        # Next, dim
+        self.play_pause_button.is_available = mode is not OverlayMode.HELD
         self._wanted.update(
             (
-                (self.play_pause_button, is_video),
                 (self.previous_motion_button, has_day_bar),
                 (self.next_motion_button, has_day_bar),
                 (self.previous_day_button, has_day_bar),
                 (self.archive_day_label, has_day_bar),
                 (self.next_day_button, has_day_bar),
+                (
+                    self.play_pause_button,
+                    is_over_video
+                    and (self._still_txt is None or self._is_still_pausable),
+                ),
+                (self.previous_file_button, has_steps),
+                (self.next_file_button, has_steps),
                 (self.progress_bar, has_bar),
                 (self.play_button, mode is OverlayMode.STOPPED),
                 (self.stop_button, mode is OverlayMode.LOADING),
@@ -914,21 +1525,29 @@ class OverlayBlock(QWidget):
 
     def _sync_progress_label(self):
         too_narrow_to_fit = 250
-        is_wide = self.width() > too_narrow_to_fit
-        self._set_wanted(
-            (
-                self.label_progress,
-                self._mode is OverlayMode.VIDEO
-                and (is_wide or not self.progress_bar.isEnabled()),
-            )
-        )
+        # a Strip has room for the time only in place of the bar
+        is_wide = self.width() > too_narrow_to_fit and self.layout_shown in {
+            OverlayLayout.COMPACT,
+            OverlayLayout.FULL,
+        }
+        if self._still_txt is not None:
+            is_wanted = self._mode is OverlayMode.VIDEO and bool(self._still_txt)
+        else:
+            # in its place, where the bar is not there
+            has_no_bar = not self._has_bar_part()
+            is_wanted = self._mode is OverlayMode.VIDEO and (is_wide or has_no_bar)
+
+        self._set_wanted((self.label_progress, is_wanted))
 
     @pyqtSlot(bool)
     def set_volume_button_visible(self, is_visible):
         self._volume_button_wanted = is_visible
         self._sync_volume_chrome()
+        self._sync_trace()
 
     def _sync_volume_chrome(self):
+        # gone while the next is on its way, as the bar: at the end of the
+        # row, nothing beside it moving
         is_wanted = self._mode is OverlayMode.VIDEO and self._volume_button_wanted
         self._set_wanted(
             (self.volume_button, is_wanted),
@@ -940,7 +1559,11 @@ class OverlayBlock(QWidget):
         self._fit_controls()
 
     def _is_shown(self, widget: QWidget, left_out: set[object]) -> bool:
-        return self._wanted.get(widget, True) and widget not in left_out
+        return (
+            self._wanted.get(widget, True)
+            and widget not in left_out
+            and not self._is_part_left_out(widget)
+        )
 
     def _fit_controls(self):
         """The controls the cell has room for, at its size: in a small
@@ -950,8 +1573,9 @@ class OverlayBlock(QWidget):
         only its frame is shown."""
 
         room = self.size()
-        # the controls left out, and the title row itself, for one row
-        left_out: set[object] = set()
+        # the controls left out, by the layout and then for room, and the
+        # title row itself, for one row
+        left_out: set[object] = set(self._layout_left_out())
         narrower = iter(self._left_out_of_narrower())
         shorter = iter(self._left_out_of_shorter())
 
@@ -975,11 +1599,23 @@ class OverlayBlock(QWidget):
 
         for widget in self._fitted_controls():
             widget.setVisible(self._is_shown(widget, left_out))
+        self._sync_notice()
         self.progress_bar_placeholder.setVisible(self.progress_bar.isHidden())
         self.control_widget.setVisible(self._is_chrome_visible and is_fitting)
+        self._sync_seek_line()
 
         if self.progress_bar.isHidden() or self.control_widget.isHidden():
             self.floating_progress.hide()
+
+        self._sync_cell_marks()
+
+    def _sync_notice(self):
+        """A notice with no room for its own row said in the title box."""
+
+        is_lost = self._wanted.get(self.label_info, False) and (
+            self.label_info.isHidden()
+        )
+        self.label_text.set_notice(self.label_info.text if is_lost else "")
 
     def _left_out_of_narrower(self) -> list[tuple[object, ...]]:
         """What goes as the cell gets narrower, the first first."""
@@ -987,6 +1623,8 @@ class OverlayBlock(QWidget):
         return [
             (self.label_progress,),
             self._cell_size_buttons(),
+            (self.parameters_button,),
+            (self.previous_file_button, self.next_file_button),
             (self.list_place_button,),
             (self.volume_button, self.volume_bar),
             (self.details_button,),
@@ -1009,6 +1647,7 @@ class OverlayBlock(QWidget):
             self.list_place_button,
             self.label_text,
             *cell_size,
+            self.parameters_button,
         )
 
         return [(self.volume_bar,), self._info_row(), title_row]
@@ -1024,23 +1663,36 @@ class OverlayBlock(QWidget):
 
     def _info_row(self) -> tuple[QWidget, ...]:
         cell_size = () if self._is_cell_size_in_title else self._cell_size_buttons()
-        return (self.label_list_window, self.label_info, *cell_size)
+        return (
+            self.label_list_window,
+            self.label_cell_tag,
+            self.label_info,
+            *cell_size,
+        )
 
     def _title_row(self) -> tuple[QWidget, ...]:
         cell_size = self._cell_size_buttons() if self._is_cell_size_in_title else ()
-        return (self.list_place_button, self.label_text, *cell_size, self.exit_button)
+        return (
+            self.list_place_button,
+            self.label_text,
+            *cell_size,
+            self.parameters_button,
+            self.exit_button,
+        )
 
     def _bottom_row(self) -> tuple[QWidget, ...]:
         return (
             self.play_pause_button,
-            self.previous_motion_button,
-            self.next_motion_button,
+            self.previous_file_button,
+            self.next_file_button,
             self.play_button,
             self.stop_button,
             self.retry_button,
             self.details_button,
             self.label_progress,
             self.progress_bar,
+            self.previous_motion_button,
+            self.next_motion_button,
             self.previous_day_button,
             self.archive_day_label,
             self.next_day_button,
@@ -1111,6 +1763,77 @@ class OverlayBlock(QWidget):
             needed.height() + margins.top() + margins.bottom(),
         )
 
+    @property
+    def is_fading_out(self) -> bool:
+        return self._fade_done is not None
+
+    def fade_in(self, is_from_nothing: bool):
+        """The controls faded in: from nothing, just shown; or from where
+        a fade out got to."""
+
+        self._fade_done = None
+
+        start = 0.0 if is_from_nothing else self._controls_opacity
+        self._run_fade(start, 1.0, FADE_IN_MS * (1 - start))
+
+    def fade_out(self, then):
+        """The controls faded out, and then done once they are gone:
+        hidden, or kept up with what stays (see VideoBlock.hide_overlay)."""
+
+        self._fade_done = then
+
+        start = self._controls_opacity
+        self._run_fade(start, 0.0, FADE_OUT_MS * start)
+
+    def stop_fade(self):
+        """The controls as they are to be shown, at once; nothing left to
+        do for a fade out."""
+
+        self._fade_done = None
+        self._fade.stop()
+        self._set_controls_opacity(1.0)
+
+    def _run_fade(self, start: float, end: float, duration_ms: float):
+        self._fade.stop()
+
+        if duration_ms < 1:
+            self._set_controls_opacity(end)
+            self._fade_finished()
+            return
+
+        self._fade.setStartValue(float(start))
+        self._fade.setEndValue(float(end))
+        self._fade.setDuration(round(duration_ms))
+        self._fade.start()
+
+    def _fade_finished(self):
+        then, self._fade_done = self._fade_done, None
+
+        if then is not None:
+            then()
+
+    def _set_controls_opacity(self, opacity: float):
+        """Painted through an effect only while they fade: it draws them
+        into a picture of their own first, every time."""
+
+        if opacity == self._controls_opacity:
+            return
+
+        self._controls_opacity = opacity
+
+        if opacity >= 1:
+            if self.control_widget.graphicsEffect() is not None:
+                self.control_widget.setGraphicsEffect(None)
+        else:
+            effect = self.control_widget.graphicsEffect()
+            if effect is None:
+                effect = QGraphicsOpacityEffect(self.control_widget)
+                self.control_widget.setGraphicsEffect(effect)
+            effect.setOpacity(opacity)
+
+        # the shadows round the boxes, which it paints itself
+        self.update()
+
     def lay_out_now(self):
         """Its controls where they go now, rather than once the event loop
         comes round, for it to be painted at once as it is now."""
@@ -1168,16 +1891,6 @@ class OverlayBlock(QWidget):
             return widget.is_marker_at(widget.mapFrom(self, pos).x())
 
         return isinstance(widget, (OverlayButton, OverlayBar))
-
-    def _set_opacity(self, opacity):
-        # Opacity lives on each OverlayWidget, not on this parent. A single
-        # QGraphicsOpacityEffect here cached the whole tree and left seams
-        # when the seek timer moved. Each widget paints itself see-through,
-        # by its own colours.
-        self.setGraphicsEffect(None)
-        self._overlay_opacity = opacity
-        for widget in self.findChildren(OverlayWidget):
-            widget.set_overlay_opacity(opacity)
 
 
 class OverlayBlockChild(OverlayBlock):
@@ -1253,39 +1966,7 @@ class OverlayBlockFloating(OverlayBlock):
 
         self.init_flags()
 
-        self.is_opaque = False
-
-        if env.IS_LINUX and should_make_overlay_opaque():
-            self.make_opaque()
-
         self.parent().window().installEventFilter(self)
-
-    @pyqtSlot(str)
-    def set_color(self, color):
-        super().set_color(color)
-        self._sync_opaque_window_color()
-
-    @pyqtSlot(bool)
-    def set_is_active(self, is_active):
-        super().set_is_active(is_active)
-        self.refresh_opaque_mask()
-
-    def set_is_chrome_visible(self, visible: bool):
-        super().set_is_chrome_visible(visible)
-        self.refresh_opaque_mask()
-
-    def set_mode(self, mode: OverlayMode):
-        # told again on every move of the mouse: cut again for a change only
-        is_changed = mode is not self.mode
-
-        super().set_mode(mode)
-
-        if is_changed:
-            self.refresh_opaque_mask()
-
-    def set_drop_indicator(self, indicator: DropIndicator):
-        super().set_drop_indicator(indicator)
-        self.refresh_opaque_mask()
 
     @property
     def is_shown(self) -> bool:
@@ -1330,19 +2011,18 @@ class OverlayBlockFloating(OverlayBlock):
         self._is_hidden_meanwhile = False
         super().show()
 
+    def showEvent(self, event):
+        # macOS: hidden at once, not with AppKit's fade, which holds the
+        # GUI thread some 30 ms a window: half a second as 16 cells' go
+        without_window_animation(self)
+        super().showEvent(event)
+
     def set_covered(self, covered: QRegion) -> None:
         if covered == self._covered:
             return
 
         self._covered = covered
-        self._refresh_mask()
-
-    def _refresh_mask(self) -> None:
-        # opaque, cut to its widgets; else cut where it is covered
-        if self.is_opaque:
-            self.refresh_opaque_mask()
-        else:
-            self._apply_covered_mask()
+        self._apply_covered_mask()
 
     def _apply_covered_mask(self) -> None:
         if self._covered.isEmpty():
@@ -1386,37 +2066,6 @@ class OverlayBlockFloating(OverlayBlock):
         if env.IS_LINUX:
             self.setWindowOpacity(0.999)
 
-    def make_opaque(self):
-        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, False)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
-
-        self.setGraphicsEffect(None)
-
-        self._set_opacity(1.0)
-        self.floating_progress.is_opaque = True
-        self.is_opaque = True
-        self._sync_opaque_window_color()
-
-        # Whatever is outside the shape is not painted at all, so a widget
-        # has to be inside it before it paints: the shape is cut again the
-        # moment one is shown, hidden, moved or resized, never later.
-        for widget in self.findChildren(OverlayWidget):
-            widget.installEventFilter(self)
-
-        # the hover label moves with the mouse, and says once it is in place
-        # rather than at every step of getting there
-        self.floating_progress.shape_changed.connect(self.refresh_opaque_mask)
-
-        # the bookmarks' markers come and go without the strip moving
-        self.bookmark_markers.is_opaque = True
-        self.bookmark_markers.update_shape()
-        self.bookmark_markers.shape_changed.connect(self.refresh_opaque_mask)
-
-        # the outline of a selection to zoom to moves about the cell without
-        # the widget it is drawn on moving, and the hint goes with its size
-        self.zoom_selection.shape_changed.connect(self.refresh_opaque_mask)
-        self.zoom_hint.shape_changed.connect(self.refresh_opaque_mask)
-
     def setGeometry(self, rect):
         new_pos = self.parent().mapToGlobal(QPoint())
         rect.moveTopLeft(new_pos)
@@ -1430,72 +2079,10 @@ class OverlayBlockFloating(OverlayBlock):
 
         event.accept()
 
-    def paintEvent(self, event):
-        if not self.is_opaque:
-            super().paintEvent(event)
-            return
-
-        # setMask during paint clips to the old shape, so any newly shown
-        # child (the border ring) would not be drawn this frame.
-        self._apply_opaque_mask(self._opaque_mask())
-
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        if self.is_opaque or not self._covered.isEmpty():
-            self._refresh_mask()
-
-    def refresh_opaque_mask(self):
-        if not self.is_opaque:
-            return
-
-        self._apply_opaque_mask(self._opaque_mask())
-
-    def _apply_opaque_mask(self, new_mask: QRegion) -> None:
-        # X11 Shape setMask briefly unmasks the window. Opaque fill is the
-        # video color (default white), so a redundant reshape flashes the cell.
-        old_mask = self.mask()
-
-        if new_mask == old_mask:
-            return
-
-        self.setMask(new_mask)
-
-        # Qt repaints nothing a window's shape grows into, and shows what it
-        # last painted there: a label that changed while outside the shape
-        # comes up as it was, or blank. Put off by Qt until the paint is done
-        # when this is called from one.
-        revealed = new_mask.subtracted(old_mask)
-
-        if not revealed.isEmpty():
-            self.update(revealed)
-
-    def _opaque_mask(self) -> QRegion:
-        mask = QRegion()
-
-        # As shown once the overlay is, whether it is now or not: a shape
-        # worked out while it is hidden is the one it comes back with, and
-        # only what is inside that is painted when it does.
-        for child in self.findChildren(OverlayWidget):
-            if not child.isVisibleTo(self):
-                continue
-            mask += child.opaque_shape().translated(child.pos())
-        mask -= self._covered
-
-        if not mask.isEmpty():
-            return mask
-
-        # Empty mask is treated as unmasked on X11, so the opaque window
-        # would cover the whole video. Keep a 1px hole while mapped.
-        return QRegion(QRect(0, 0, 1, 1))
-
-    def _sync_opaque_window_color(self):
-        if not self.is_opaque:
-            return
-
-        pal = self.palette()
-        pal.setColor(QPalette.ColorRole.Window, self.border_widget.color)
-        self.setPalette(pal)
-        self.setAutoFillBackground(True)
+        if not self._covered.isEmpty():
+            self._apply_covered_mask()
 
     def move_to_parent(self):
         new_pos = self.parent().mapToGlobal(QPoint())
@@ -1505,17 +2092,6 @@ class OverlayBlockFloating(OverlayBlock):
 
     def eventFilter(self, event_object, event) -> bool:
         """Track parent window move events and follow it"""
-
-        self._track_shadow(event_object, event)
-
-        if isinstance(event_object, OverlayWidget) and event.type() in SHAPE_EVENTS:
-            # the hover label says for itself once it has been put somewhere
-            if event_object is not self.floating_progress or (
-                event.type() == QEvent.Type.Hide
-            ):
-                self.refresh_opaque_mask()
-
-            return False
 
         if event_object == self.parent().window():
             if event.type() == QEvent.Type.Move:
@@ -1599,10 +2175,7 @@ class OverlayFakeInvisible(OverlayBlockFloating):
             return
 
         if self.windowOpacity() == 0:
-            if self.is_opaque:
-                self.clearMask()
-            else:
-                self._apply_covered_mask()
+            self._apply_covered_mask()
             self.setWindowOpacity(1)
 
         super().paintEvent(event)

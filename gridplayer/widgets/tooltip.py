@@ -49,6 +49,7 @@ from gridplayer.params.theme import current_colors
 from gridplayer.utils.compositor_linux import is_compositor_running
 from gridplayer.utils.darkmode import is_dark_mode
 from gridplayer.utils.macos_window import without_window_animation
+from gridplayer.utils.stale_events import filter_first, own_object
 
 # how wide a tip gets before it wraps, in characters of its font
 TIP_MAX_CHARS = 72
@@ -110,6 +111,27 @@ _DISMISS_EVENTS = frozenset(
         QEvent.Type.KeyPress,
     )
 )
+
+
+def paint_shadow(painter: QPainter, box: QRectF, radius: float) -> None:
+    """Rings around a box with round corners, fainter outwards, adding up to
+    a soft shadow that is darkest at its edge, dropped a little."""
+
+    peak = TIP_SHADOW_ALPHA_DARK if is_dark_mode() else TIP_SHADOW_ALPHA_LIGHT
+    steps = TIP_SHADOW
+    step_alpha = peak / (steps / 2)
+
+    painter.save()
+    painter.setPen(Qt.PenStyle.NoPen)
+    shadow = box.translated(0, TIP_SHADOW_DROP)
+    for ring in range(steps, 0, -1):
+        color = QColor(0, 0, 0)
+        color.setAlphaF(step_alpha * (1 - ring / (steps + 1)))
+        painter.setBrush(color)
+        painter.drawRoundedRect(
+            shadow.adjusted(-ring, -ring, ring, ring), radius + ring, radius + ring
+        )
+    painter.restore()
 
 
 def fit_text_width(doc: QTextDocument, max_width: int) -> int:
@@ -352,25 +374,7 @@ class TipWindow(QWidget):
         painter.end()
 
     def _paint_shadow(self, painter, box: QRectF) -> None:
-        """Rings around the box, fainter outwards, adding up to a soft
-        shadow that is darkest at its edge."""
-
-        peak = TIP_SHADOW_ALPHA_DARK if is_dark_mode() else TIP_SHADOW_ALPHA_LIGHT
-        steps = TIP_SHADOW
-        step_alpha = peak / (steps / 2)
-
-        painter.save()
-        painter.setPen(Qt.PenStyle.NoPen)
-        shadow = box.translated(0, TIP_SHADOW_DROP)
-        for ring in range(steps, 0, -1):
-            color = QColor(0, 0, 0)
-            color.setAlphaF(step_alpha * (1 - ring / (steps + 1)))
-            painter.setBrush(color)
-            radius = TIP_RADIUS + ring
-            painter.drawRoundedRect(
-                shadow.adjusted(-ring, -ring, ring, ring), radius, radius
-            )
-        painter.restore()
+        paint_shadow(painter, box, TIP_RADIUS)
 
     def _margins(self) -> QMargins:
         if not self._is_translucent:
@@ -503,6 +507,9 @@ class TooltipManager(QObject):
 
     def eventFilter(self, event_object, event):
         event_type = event.type()
+
+        # the app's first filter, see install_tooltips
+        event = own_object(event, event_type)
 
         if event_type == QEvent.Type.ToolTip:
             if isinstance(event_object, QWidget):
@@ -728,9 +735,11 @@ class TooltipManager(QObject):
 
 
 def install_tooltips(app) -> TooltipManager:
-    """Put our tooltips in place of Qt's for the whole app."""
+    """Put our tooltips in place of Qt's for the whole app. Asked of every
+    event as it is, the manager is also the first filter, which gives each
+    its own object (stale_events.py)."""
 
     manager = TooltipManager(app)
-    app.installEventFilter(manager)
+    filter_first(app, manager)
 
     return manager

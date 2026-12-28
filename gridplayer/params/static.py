@@ -1,4 +1,5 @@
 from enum import Enum, auto
+from types import MappingProxyType
 from typing import NamedTuple
 
 from gridplayer.params import env
@@ -37,6 +38,10 @@ MAX_RATE = 12
 # tune by ear and large enough to get somewhere.
 MIN_AUDIO_DELAY_MS = -60000
 MAX_AUDIO_DELAY_MS = 60000
+
+# a video's offset in seeks synced by the time, either way: a day, as far
+# as the Set Offset dialog's time box goes
+MAX_OFFSET_MS = 24 * 3600 * 1000 - 1
 AUDIO_DELAY_STEP_MS = 50
 
 # The same for the subtitles, over a wider range and in coarser steps. A
@@ -107,6 +112,44 @@ class TileSnap(AutoName):
     EQUAL_GAPS = auto()
 
 
+# when a cell's overlay shows: once the pointer stops on it, always, or
+# never (what stays with its controls gone still does, see OverlayRules)
+class OverlayShow(AutoName):
+    POINTER = auto()
+    ALWAYS = auto()
+    NEVER = auto()
+
+
+# a part of a cell's overlay over a video, which may be left out; in the
+# order they are listed
+class OverlayPart(AutoName):
+    TITLE = auto()
+    LIST_PLACE = auto()
+    SIZE = auto()
+    PARAMETERS = auto()
+    CLOSE = auto()
+    PLAY_PAUSE = auto()
+    PREVIOUS_NEXT = auto()
+    TIME = auto()
+    SEEK_BAR = auto()
+    VOLUME = auto()
+
+
+# a mark on a cell with its controls hidden, for what is unusual about its
+# video; in the order they are shown, from the left
+class OverlayMark(AutoName):
+    PAUSED = auto()
+    SOUND_ON = auto()
+    LOUD = auto()
+    LIVE = auto()
+    SPEED = auto()
+    ZOOMED = auto()
+    SYNC_OFFSET = auto()
+    LOOP = auto()
+    EFFECTS = auto()
+    LIST_PLACE = auto()
+
+
 # Single Mode's strip: none; the others in it, the one picked trading places
 # with the big one; or every video in its own place, the big one's held
 class StripMode(AutoName):
@@ -131,6 +174,14 @@ GRID_CROPS = (0, 5, 10, 20, 30, 50)
 # what Free Tiles' Arrange may cut off each video to fill the room, in
 # percent
 TILE_CROPS = (0, 5, 10, 20, 30, 50)
+
+# how loud a video may be set, in percent: past 100% the players raise it
+# themselves (VLC and MPV alike, cubed: 150% is 3.4 times the signal, 200%
+# 8 times), and a loud video clips
+VOLUME_MAXIMUMS = (100, 150, 200)
+
+# a video's volume of 1.0, in the percent shown
+VOLUME_PERCENT = 100
 
 # a fill limit of all the picture: any cut allowed
 NO_FILL_LIMIT = 100
@@ -395,6 +446,50 @@ class VideoDeinterlaceMode(AutoName):
     IVTC = auto()
 
 
+class MediaKind(AutoName):
+    """What a file is, by its extension: see media_kind."""
+
+    VIDEO = auto()
+    AUDIO = auto()
+    PICTURE = auto()
+
+
+class PictureScaling(AutoName):
+    """How a picture Qt draws is drawn bigger than it was read."""
+
+    SMOOTH = auto()
+    # each pixel a block, for pixel art and screenshots
+    PIXELATED = auto()
+
+
+class FolderKinds(AutoName):
+    """Which files of its folder a cell steps through."""
+
+    # those of the kind of the file playing
+    SAME = auto()
+    VIDEOS = auto()
+    MUSIC = auto()
+    PICTURES = auto()
+    VIDEOS_MUSIC = auto()
+    VIDEOS_PICTURES = auto()
+    MUSIC_PICTURES = auto()
+    EVERYTHING = auto()
+
+
+# the kinds each takes, but for SAME
+FOLDER_KINDS = MappingProxyType(
+    {
+        FolderKinds.VIDEOS: frozenset((MediaKind.VIDEO,)),
+        FolderKinds.MUSIC: frozenset((MediaKind.AUDIO,)),
+        FolderKinds.PICTURES: frozenset((MediaKind.PICTURE,)),
+        FolderKinds.VIDEOS_MUSIC: frozenset((MediaKind.VIDEO, MediaKind.AUDIO)),
+        FolderKinds.VIDEOS_PICTURES: frozenset((MediaKind.VIDEO, MediaKind.PICTURE)),
+        FolderKinds.MUSIC_PICTURES: frozenset((MediaKind.AUDIO, MediaKind.PICTURE)),
+        FolderKinds.EVERYTHING: frozenset(MediaKind),
+    }
+)
+
+
 class VideoEndAction(AutoName):
     LOOP_FILE = auto()
     NEXT_FILE = auto()
@@ -424,6 +519,17 @@ class ListFailAction(AutoName):
 
 # how long a failed item's error may be shown before the next one, in seconds
 MAX_LIST_FAIL_WAIT_SEC = 300
+
+# how long a picture is shown for at the most, in seconds; 0 keeps it shown
+MAX_PICTURE_TIME_SEC = 3600
+# the times the menu offers, in seconds
+PICTURE_TIMES_SEC = (0, 3, 5, 10, 15, 30, 60)
+
+# the most times a network video is reloaded after an error, as asked
+MAX_NETWORK_RETRIES = 1000
+
+# the longest a live stream's auto reload timer is set to, in minutes
+MAX_RELOAD_MIN = 1000
 
 
 class ListEndAction(AutoName):
@@ -705,6 +811,22 @@ class CacheMode(AutoName):
     DISK = auto()
     # in memory, gone when the app closes: nothing on disk
     MEMORY = auto()
+
+
+class UpdateInterval(AutoName):
+    """How often to ask whether a newer version is out."""
+
+    DAILY = auto()
+    WEEKLY = auto()
+    MONTHLY = auto()
+
+
+class YtdlpChannel(AutoName):
+    """Which of yt-dlp's builds GridPlayer updates it to: its releases, about
+    monthly, or its nightly builds, made on each day that sees changes."""
+
+    STABLE = auto()
+    NIGHTLY = auto()
 
 
 class ColorScheme(AutoName):

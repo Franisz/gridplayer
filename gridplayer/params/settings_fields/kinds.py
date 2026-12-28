@@ -111,12 +111,17 @@ class _NumberField(SettingField):
     # shown in place of the lowest value, for when that one means something else
     special_text: str | None = None
     suffix: str | None = None
+    # the number shown for 1 stored: 100 for a fraction shown in percent;
+    # minimum and maximum are as shown
+    scale: int = 1
 
 
 @dataclass(frozen=True, kw_only=True)
 class SpinField(_NumberField):
     minimum: int = 0
     maximum: int
+    # what the arrows add; any value can still be typed
+    step: int = 1
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -200,8 +205,12 @@ class Slot:
         label: str | None = None,
         under_card: bool = False,
         before_field: bool = False,
+        wide: bool = False,
     ):
         self.name = name
+        # the row's width, ending where the fields do, rather than on the
+        # left with the labels
+        self.wide = wide
         # between the label of the field after it in the row and the field
         self.before_field = before_field
         # out of the card it would go in, under it, which goes on after it

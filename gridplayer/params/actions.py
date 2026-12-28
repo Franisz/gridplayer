@@ -1,15 +1,27 @@
 from types import MappingProxyType
 
+from gridplayer.models.audio_effects import (
+    EQ_CUSTOM,
+    EQ_OFF,
+    EQ_PRESETS,
+    Levelling,
+    eq_presets,
+)
 from gridplayer.params.settings_fields import choices
 from gridplayer.params.static import (
     ASPECT_RATIO_PRESETS,
     CROP_RATIO_PRESETS,
+    PICTURE_TIMES_SEC,
     SINGLE_MODE_CROPS,
+    VOLUME_MAXIMUMS,
     AudioChannelMode,
+    FolderKinds,
     GridMode,
     ListEndAction,
     ListFailAction,
+    MediaKind,
     NetworkRetryMode,
+    OverlayShow,
     SeekSyncMode,
     StripMode,
     TileSnap,
@@ -31,6 +43,65 @@ _SINGLE_MODE_CROP_ITEMS = tuple(
     (f"Crop When Big {crop}%", crop) for crop in SINGLE_MODE_CROPS
 )
 
+# the Maximum Volume menu's items, by their names in the keymap
+_VOLUME_MAX_ITEMS = tuple(
+    (f"Maximum Volume {percent}%", percent) for percent in VOLUME_MAXIMUMS
+)
+
+# the Even Out Volume and Equalizer menus' items, by their names in the keymap
+LEVELLING_ITEMS = tuple(
+    (f"Even Out Volume - {levelling.name.title()}", levelling)
+    for levelling in Levelling
+)
+EQUALIZER_ITEMS = tuple(
+    (f"Equalizer - {preset.replace('_', ' ').title()}", preset)
+    for preset in (EQ_OFF, *EQ_PRESETS)
+)
+
+# the Show Pictures For menu's items, by their names in the keymap
+_PICTURE_TIME_ITEMS = tuple(
+    (f"Show Pictures For {seconds} s", seconds) for seconds in PICTURE_TIMES_SEC
+)
+
+# the Play From Folder menu's kinds to tick, by their names in the keymap
+_FOLDER_KIND_ITEMS = (
+    (
+        "Play From Folder Videos",
+        MediaKind.VIDEO,
+        translate("Play From Folder", "Videos"),
+    ),
+    (
+        "Play From Folder Music",
+        MediaKind.AUDIO,
+        translate("Play From Folder", "Music"),
+    ),
+    (
+        "Play From Folder Pictures",
+        MediaKind.PICTURE,
+        translate("Play From Folder", "Pictures"),
+    ),
+)
+
+# and for all: one pick each, with no ticks to mix
+_ALL_FOLDER_KINDS_ITEMS = (
+    ("Same Kind", FolderKinds.SAME, translate("Play From Folder", "Same Kind")),
+    ("Videos", FolderKinds.VIDEOS, translate("Play From Folder", "Videos")),
+    ("Music", FolderKinds.MUSIC, translate("Play From Folder", "Music")),
+    ("Pictures", FolderKinds.PICTURES, translate("Play From Folder", "Pictures")),
+    (
+        "Everything",
+        FolderKinds.EVERYTHING,
+        translate("Play From Folder", "Everything"),
+    ),
+)
+
+# the Overlay menu's items: their names in the keymap
+_OVERLAY_SHOW_ITEMS = (
+    ("Overlay When Pointer Stops", OverlayShow.POINTER),
+    ("Overlay Always", OverlayShow.ALWAYS),
+    ("Overlay Never", OverlayShow.NEVER),
+)
+
 # the Strip Mode menu's items: their names in the keymap, and icons
 _STRIP_MODE_ITEMS = (
     ("Single Mode Strip Off", StripMode.OFF, "empty"),
@@ -47,7 +118,7 @@ ACTIONS = MappingProxyType(
             "icon": ("play", "pause"),
             "toggle": ("is_active_param_set_to", "is_paused", False),
             "func": ("active", "play_pause"),
-            "show_if": "is_active_playable",
+            "show_if": "is_active_pausable",
         },
         "Stop": {
             "title": translate("Actions", "Stop"),
@@ -151,6 +222,29 @@ ACTIONS = MappingProxyType(
             "check_if": ("is_active_param_set_to", "is_dir_recursive", True),
             # a list goes its own way, not through the folder
             "show_if": AND("is_active_local_file", NOT("is_active_list_cell")),
+        },
+        # one pick, beside the kinds ticked
+        **{
+            f"Play From Folder {name}": {
+                "title": title,
+                "icon": "empty",
+                "func": ("active", "navigation.set_folder_kinds", kinds),
+                "check_if": ("is_active_param_set_to", "folder_kinds", kinds),
+                "is_choice": True,
+                "show_if": AND("is_active_local_file", NOT("is_active_list_cell")),
+            }
+            for name, kinds, title in _ALL_FOLDER_KINDS_ITEMS
+            if kinds in {FolderKinds.SAME, FolderKinds.EVERYTHING}
+        },
+        **{
+            name: {
+                "title": title,
+                "icon": "empty",
+                "func": ("active", "navigation.toggle_folder_kind", kind),
+                "check_if": ("active", "navigation.is_folder_kind", kind),
+                "show_if": AND("is_active_local_file", NOT("is_active_list_cell")),
+            }
+            for name, kind, title in _FOLDER_KIND_ITEMS
         },
         "0%": {
             "title": "0%",
@@ -585,6 +679,26 @@ ACTIONS = MappingProxyType(
                 ),
             ),
         },
+        **{
+            name: {
+                "title": choices.picture_times()[seconds],
+                "icon": "empty",
+                "show_if": "is_active_still",
+                "func": ("active", "still.set_time", seconds),
+                "check_if": ("is_active_param_set_to", "picture_time_sec", seconds),
+                "is_choice": True,
+            }
+            for name, seconds in _PICTURE_TIME_ITEMS
+        },
+        "Show Pictures For Other": {
+            "title": translate("Show Pictures For", "Other…"),
+            "keymap_title": translate("Show Pictures For", "Set Time"),
+            "icon": "empty",
+            "show_if": "is_active_still",
+            "func": ("active", "still.time_dialog"),
+            "check_if": ("active", "still.is_time_other"),
+            "is_choice": True,
+        },
         "When Finished Pause": {
             "title": translate("When Finished", "Pause At Start"),
             "icon": "pause",
@@ -676,11 +790,22 @@ ACTIONS = MappingProxyType(
             "check_if": ("is_active_param_set_to", "is_zoom_to_cursor", True),
             "show_if": "is_active_has_video",
         },
+        **{
+            f"Picture Scaling {scaling.name.title()}": {
+                "title": title,
+                "icon": "empty",
+                "func": ("active", "view.set_picture_scaling", scaling),
+                "check_if": ("is_active_param_set_to", "picture_scaling", scaling),
+                "is_choice": True,
+                "show_if": "is_active_picture",
+            }
+            for scaling, title in choices.picture_scalings().items()
+        },
         "Set Crop": {
             "title": translate("Crop", "Custom…"),
             "keymap_title": translate("Actions", "Set Crop"),
             "icon": "empty",
-            "func": "crop_dialog",
+            "func": "open_video_view",
             "check_if": "is_active_crop_custom",
             "is_choice": True,
             "show_if": "is_active_has_video",
@@ -812,7 +937,7 @@ ACTIONS = MappingProxyType(
         "Set Position": {
             "title": translate("Actions", "Set Position"),
             "icon": "empty",
-            "func": "position_dialog",
+            "func": "open_video_zoom",
             "show_if": "is_active_has_video",
         },
         "Position Reset": {
@@ -1247,6 +1372,101 @@ ACTIONS = MappingProxyType(
             "is_choice": True,
             "show_if": "is_active_has_video",
         },
+        "Video Parameters": {
+            #: menu item: opens the window with the video's settings
+            "title": translate("Actions", "Parameters"),
+            "icon": "video-parameters",
+            "func": "open_video_parameters",
+        },
+        "Brightness Up": {
+            #: menu item: the video's picture made a step brighter
+            "title": translate("Actions", "Brighter"),
+            "keymap_title": translate("Actions", "Brightness Up"),
+            "icon": "empty",
+            "func": ("active", "picture.step", "brightness", 1),
+            "show_if": "is_active_has_video",
+        },
+        "Brightness Down": {
+            #: menu item: the video's picture made a step darker
+            "title": translate("Actions", "Darker"),
+            "keymap_title": translate("Actions", "Brightness Down"),
+            "icon": "empty",
+            "func": ("active", "picture.step", "brightness", -1),
+            "show_if": "is_active_has_video",
+        },
+        "Contrast Up": {
+            "title": translate("Actions", "More Contrast"),
+            "keymap_title": translate("Actions", "Contrast Up"),
+            "icon": "empty",
+            "func": ("active", "picture.step", "contrast", 1),
+            "show_if": "is_active_has_video",
+        },
+        "Contrast Down": {
+            "title": translate("Actions", "Less Contrast"),
+            "keymap_title": translate("Actions", "Contrast Down"),
+            "icon": "empty",
+            "func": ("active", "picture.step", "contrast", -1),
+            "show_if": "is_active_has_video",
+        },
+        "Invert": {
+            #: an effect: the picture's colours turned to their opposites
+            "title": translate("Video Parameters", "Invert"),
+            "icon": "empty",
+            "func": ("active", "picture.toggle", "invert"),
+            "check_if": ("is_active_effect_on", "invert"),
+            "enable_if": ("is_active_effect_possible", "invert"),
+            "show_if": "is_active_has_video",
+        },
+        "Grayscale": {
+            "title": translate("Video Parameters", "Grayscale"),
+            "icon": "empty",
+            "func": ("active", "picture.toggle", "grayscale"),
+            "check_if": ("is_active_effect_on", "grayscale"),
+            "enable_if": ("is_active_effect_possible", "grayscale"),
+            "show_if": "is_active_has_video",
+        },
+        "Sepia": {
+            "title": translate("Video Parameters", "Sepia"),
+            "icon": "empty",
+            "func": ("active", "picture.toggle", "sepia"),
+            "check_if": ("is_active_effect_on", "sepia"),
+            "enable_if": ("is_active_effect_possible", "sepia"),
+            "show_if": "is_active_has_video",
+        },
+        "Posterize": {
+            #: an effect: the picture in a few flat colours
+            "title": translate("Video Parameters", "Posterize"),
+            "icon": "empty",
+            "func": ("active", "picture.toggle", "posterize"),
+            "check_if": ("is_active_effect_on", "posterize"),
+            "enable_if": ("is_active_effect_possible", "posterize"),
+            "show_if": "is_active_has_video",
+        },
+        "Sharpen": {
+            #: an effect: the picture's edges made crisper
+            "title": translate("Video Parameters", "Sharpen"),
+            "icon": "empty",
+            "func": ("active", "picture.toggle", "sharpen"),
+            "check_if": ("is_active_effect_on", "sharpen"),
+            "enable_if": ("is_active_effect_possible", "sharpen"),
+            "show_if": "is_active_has_video",
+        },
+        "Grain": {
+            #: an effect: fine noise over the picture, as film has
+            "title": translate("Video Parameters", "Grain"),
+            "icon": "empty",
+            "func": ("active", "picture.toggle", "grain"),
+            "check_if": ("is_active_effect_on", "grain"),
+            "enable_if": ("is_active_effect_possible", "grain"),
+            "show_if": "is_active_has_video",
+        },
+        "Reset Picture": {
+            "title": translate("Actions", "Reset Picture"),
+            "icon": "reset",
+            "func": ("active", "picture.reset"),
+            "show_if": "is_active_has_video",
+            "enable_if": "is_active_picture_changed",
+        },
         "Take Screenshot": {
             "title": translate("Actions", "Take Screenshot"),
             "key": "Alt+S",
@@ -1271,6 +1491,69 @@ ACTIONS = MappingProxyType(
             "icon": "zoom",
             "func": ("active", "view.sync_others"),
             "show_if": "is_active_has_video",
+        },
+        "Offset: %v": {
+            "title": "{}: %v".format(translate("Actions", "Offset")),
+            "keymap_title": translate("Actions", "Set Sync Offset"),
+            "icon": "empty",
+            "func": ("active", "sync.offset_dialog"),
+            "value_getter": ("active", "sync.get_offset"),
+            "show_if": "is_active_seekable",
+        },
+        "Offset +1 Frame": {
+            #: in the Sync Offset menu: the video a frame on, the others staying
+            "title": translate("Actions", "+1 Frame"),
+            "keymap_title": translate("Actions", "Sync Offset +1 Frame"),
+            "icon": "empty",
+            "func": ("active", "sync.shift_offset_frames", 1),
+            "show_if": "is_active_seekable",
+        },
+        "Offset -1 Frame": {
+            #: in the Sync Offset menu: the video a frame back, the others staying
+            "title": translate("Actions", "-1 Frame"),
+            "keymap_title": translate("Actions", "Sync Offset -1 Frame"),
+            "icon": "empty",
+            "func": ("active", "sync.shift_offset_frames", -1),
+            "show_if": "is_active_seekable",
+        },
+        "Offset +0.1 s": {
+            #: in the Sync Offset menu; "s" is short for seconds
+            "title": translate("Actions", "+0.1 s"),
+            "keymap_title": translate("Actions", "Sync Offset +0.1 s"),
+            "icon": "empty",
+            "func": ("active", "sync.shift_offset", 100),
+            "show_if": "is_active_seekable",
+        },
+        "Offset -0.1 s": {
+            #: in the Sync Offset menu; "s" is short for seconds
+            "title": translate("Actions", "-0.1 s"),
+            "keymap_title": translate("Actions", "Sync Offset -0.1 s"),
+            "icon": "empty",
+            "func": ("active", "sync.shift_offset", -100),
+            "show_if": "is_active_seekable",
+        },
+        "Offset +1 s": {
+            #: in the Sync Offset menu; "s" is short for seconds
+            "title": translate("Actions", "+1 s"),
+            "keymap_title": translate("Actions", "Sync Offset +1 s"),
+            "icon": "empty",
+            "func": ("active", "sync.shift_offset", 1000),
+            "show_if": "is_active_seekable",
+        },
+        "Offset -1 s": {
+            #: in the Sync Offset menu; "s" is short for seconds
+            "title": translate("Actions", "-1 s"),
+            "keymap_title": translate("Actions", "Sync Offset -1 s"),
+            "icon": "empty",
+            "func": ("active", "sync.shift_offset", -1000),
+            "show_if": "is_active_seekable",
+        },
+        "Offset Reset": {
+            "title": translate("Actions", "Reset"),
+            "keymap_title": translate("Actions", "Reset Sync Offset"),
+            "icon": "empty",
+            "func": ("active", "sync.reset_offset"),
+            "show_if": "is_active_seekable",
         },
         "Stream Quality": {
             "title": translate("Actions", "Stream Quality"),
@@ -1469,6 +1752,71 @@ ACTIONS = MappingProxyType(
             "icon": "volume-decrease",
             "show_if": "is_active_has_audio",
             "func": ("active", "audio.volume_decrease"),
+        },
+        **{
+            name: {
+                "title": choices.volume_maximums()[percent],
+                "icon": "empty",
+                "show_if": "is_active_has_audio",
+                "func": ("active", "audio.set_volume_max", percent),
+                "check_if": ("is_active_param_set_to", "volume_max", percent),
+                "is_choice": True,
+            }
+            for name, percent in _VOLUME_MAX_ITEMS
+        },
+        **{
+            name: {
+                "title": choices.levellings()[levelling],
+                "icon": "empty",
+                "show_if": "is_active_has_audio",
+                "enable_if": ("is_audio_effect_possible", "levelling"),
+                "func": ("active", "audio.set_levelling", levelling),
+                "check_if": (
+                    "is_active_param_set_to",
+                    "audio_effects.levelling",
+                    levelling,
+                ),
+                "is_choice": True,
+            }
+            for name, levelling in LEVELLING_ITEMS
+        },
+        "Night Mode": {
+            "title": translate("Actions", "Night Mode"),
+            "icon": "night-mode",
+            "show_if": "is_active_has_audio",
+            "enable_if": ("is_audio_effect_possible", "is_night_mode"),
+            "func": ("active", "audio.toggle_night_mode"),
+            "check_if": ("is_active_param_set_to", "audio_effects.is_night_mode", True),
+        },
+        **{
+            name: {
+                "title": eq_presets()[preset],
+                "icon": "empty",
+                "show_if": "is_active_has_audio",
+                "enable_if": ("is_audio_effect_possible", "eq_preset"),
+                "func": ("active", "audio.set_eq_preset", preset),
+                "check_if": (
+                    "is_active_param_set_to",
+                    "audio_effects.eq_preset",
+                    preset,
+                ),
+                "is_choice": True,
+            }
+            for name, preset in EQUALIZER_ITEMS
+        },
+        "Equalizer - Custom": {
+            "title": translate("Equalizer", "Custom…"),
+            "keymap_title": translate("Actions", "Custom Equalizer"),
+            "icon": "empty",
+            "show_if": "is_active_has_audio",
+            "enable_if": ("is_audio_effect_possible", "eq_preset"),
+            "func": "open_equalizer",
+            "check_if": (
+                "is_active_param_set_to",
+                "audio_effects.eq_preset",
+                EQ_CUSTOM,
+            ),
+            "is_choice": True,
         },
         "Audio Volume - Mute / Unmute": {
             "title": (
@@ -1687,6 +2035,17 @@ ACTIONS = MappingProxyType(
             "check_if": ("is_all_videos_param_set_to", "is_dir_recursive", False),
             "is_choice": True,
             "show_if": "is_any_videos_local_file",
+        },
+        **{
+            f"Play From Folder {name} [ALL]": {
+                "title": title,
+                "icon": "empty",
+                "func": ("all", "set_folder_kinds", kinds),
+                "check_if": ("is_all_videos_param_set_to", "folder_kinds", kinds),
+                "is_choice": True,
+                "show_if": "is_any_videos_local_file",
+            }
+            for name, kinds, title in _ALL_FOLDER_KINDS_ITEMS
         },
         "0% [ALL]": {
             "title": "0%",
@@ -2015,6 +2374,28 @@ ACTIONS = MappingProxyType(
             "func": "all_set_list_fail_wait",
             "show_if": "is_any_videos_list_cell",
         },
+        **{
+            f"{name} [ALL]": {
+                "title": choices.picture_times()[seconds],
+                "icon": "empty",
+                "show_if": "is_any_videos_still",
+                "func": ("all", "set_picture_time", seconds),
+                "check_if": (
+                    "is_all_videos_param_set_to",
+                    "picture_time_sec",
+                    seconds,
+                ),
+                "is_choice": True,
+            }
+            for name, seconds in _PICTURE_TIME_ITEMS
+        },
+        "Show Pictures For Other [ALL]": {
+            "title": translate("Show Pictures For", "Other…"),
+            "keymap_title": translate("Show Pictures For", "Set Time"),
+            "icon": "empty",
+            "show_if": "is_any_videos_still",
+            "func": "all_set_picture_time",
+        },
         "When Finished Pause [ALL]": {
             "title": translate("When Finished", "Pause At Start"),
             "icon": "pause",
@@ -2074,6 +2455,17 @@ ACTIONS = MappingProxyType(
             "icon": "zoom-reset",
             "func": ("all", "scale_reset"),
             "show_if": "is_any_videos_have_video",
+        },
+        **{
+            f"Picture Scaling {scaling.name.title()} [ALL]": {
+                "title": title,
+                "icon": "empty",
+                "func": ("all", "set_picture_scaling", scaling),
+                "check_if": ("is_all_videos_param_set_to", "picture_scaling", scaling),
+                "is_choice": True,
+                "show_if": "is_any_videos_picture",
+            }
+            for scaling, title in choices.picture_scalings().items()
         },
         "Zoom to Cursor On [ALL]": {
             "title": translate("Actions", "On"),
@@ -2349,6 +2741,20 @@ ACTIONS = MappingProxyType(
             "func": ("all", "set_transform", VideoTransform.NONE),
             "show_if": "is_any_videos_have_video",
         },
+        "Video Parameters [ALL]": {
+            #: menu item: opens the window with the video's settings
+            "title": translate("Actions", "Parameters"),
+            "icon": "video-parameters",
+            "func": "open_video_parameters_all",
+            "show_if": "is_any_videos_have_video",
+        },
+        "Reset Picture [ALL]": {
+            "title": translate("Actions", "Reset Picture"),
+            "icon": "reset",
+            "func": "reset_all_pictures",
+            "show_if": "is_any_videos_have_video",
+            "enable_if": "is_any_picture_changed",
+        },
         "Take Screenshot [ALL]": {
             "title": translate("Actions", "Take Screenshot"),
             "key": "Shift+Alt+S",
@@ -2431,6 +2837,91 @@ ACTIONS = MappingProxyType(
             "icon": "empty",
             "func": ("all", "audio_delay_reset"),
             "show_if": "is_any_videos_have_audio",
+        },
+        **{
+            f"{name} [ALL]": {
+                "title": choices.volume_maximums()[percent],
+                "icon": "empty",
+                "show_if": "is_any_videos_have_audio",
+                "func": ("all", "set_volume_max", percent),
+                "check_if": ("is_all_videos_param_set_to", "volume_max", percent),
+                "is_choice": True,
+            }
+            for name, percent in _VOLUME_MAX_ITEMS
+        },
+        **{
+            f"{name} [ALL]": {
+                "title": choices.levellings()[levelling],
+                "icon": "empty",
+                "show_if": "is_any_videos_have_audio",
+                "enable_if": ("is_all_audio_effect_possible", "levelling"),
+                "func": ("all", "set_levelling", levelling),
+                "check_if": (
+                    "is_all_videos_param_set_to",
+                    "audio_effects.levelling",
+                    levelling,
+                ),
+                "is_choice": True,
+            }
+            for name, levelling in LEVELLING_ITEMS
+        },
+        "Night Mode On [ALL]": {
+            #: a switch turned on
+            "title": translate("Video Parameters", "On", "switch"),
+            "icon": "empty",
+            "show_if": "is_any_videos_have_audio",
+            "enable_if": ("is_all_audio_effect_possible", "is_night_mode"),
+            "func": ("all", "set_night_mode", True),
+            "check_if": (
+                "is_all_videos_param_set_to",
+                "audio_effects.is_night_mode",
+                True,
+            ),
+            "is_choice": True,
+        },
+        "Night Mode Off [ALL]": {
+            #: a switch turned off
+            "title": translate("Video Parameters", "Off", "switch"),
+            "icon": "empty",
+            "show_if": "is_any_videos_have_audio",
+            "enable_if": ("is_all_audio_effect_possible", "is_night_mode"),
+            "func": ("all", "set_night_mode", False),
+            "check_if": (
+                "is_all_videos_param_set_to",
+                "audio_effects.is_night_mode",
+                False,
+            ),
+            "is_choice": True,
+        },
+        **{
+            f"{name} [ALL]": {
+                "title": eq_presets()[preset],
+                "icon": "empty",
+                "show_if": "is_any_videos_have_audio",
+                "enable_if": ("is_all_audio_effect_possible", "eq_preset"),
+                "func": ("all", "set_eq_preset", preset),
+                "check_if": (
+                    "is_all_videos_param_set_to",
+                    "audio_effects.eq_preset",
+                    preset,
+                ),
+                "is_choice": True,
+            }
+            for name, preset in EQUALIZER_ITEMS
+        },
+        "Equalizer - Custom [ALL]": {
+            "title": translate("Equalizer", "Custom…"),
+            "keymap_title": translate("Actions", "Custom Equalizer"),
+            "icon": "empty",
+            "show_if": "is_any_videos_have_audio",
+            "enable_if": ("is_all_audio_effect_possible", "eq_preset"),
+            "func": "open_equalizer_all",
+            "check_if": (
+                "is_all_videos_param_set_to",
+                "audio_effects.eq_preset",
+                EQ_CUSTOM,
+            ),
+            "is_choice": True,
         },
         "Audio Volume - Increase [ALL]": {
             "title": translate("Audio Volume", "Increase Volume"),
@@ -2521,6 +3012,19 @@ ACTIONS = MappingProxyType(
             "check_if": ("is_seek_sync_mode_set_to", SeekSyncMode.TIMECODE),
             "is_choice": True,
         },
+        "Line Up Here": {
+            #: in the Sync menu: what every video shows now is the same moment
+            "title": translate("Sync", "Line Up Here"),
+            "icon": "sync-line-up",
+            "func": "line_up_offsets",
+            "enable_if": "is_line_up_possible",
+        },
+        "Clear Offsets": {
+            "title": translate("Sync", "Clear Sync Offsets"),
+            "icon": "sync-clear-offsets",
+            "func": "clear_offsets",
+            "enable_if": "has_offsets",
+        },
         "Sync Zoom and Position": {
             "title": translate("Sync", "Zoom and Position"),
             "icon": "zoom",
@@ -2528,7 +3032,8 @@ ACTIONS = MappingProxyType(
             "check_if": "is_view_sync",
         },
         "Sync Play / Pause": {
-            "title": translate("Sync", "Play / Pause"),
+            # as in the Parameters window's Jump card
+            "title": translate("Video Parameters", "Play / Pause"),
             "icon": "play-pause",
             "func": "toggle_pause_sync",
             "check_if": "is_pause_sync",
@@ -2736,6 +3241,18 @@ ACTIONS = MappingProxyType(
                 "show_if": "is_grid_free",
             }
             for crop, title in choices.tile_crops().items()
+        },
+        "Ask Before Auto-Arranging": {
+            # asked before all tiles are arranged anew to make room for new
+            # videos, where that loses tiles placed by hand, or for the tiles
+            # Make Room moves
+            "title": translate(
+                "Ask Before Auto-Arranging", "Ask Before Auto-Arranging"
+            ),
+            "icon": "empty",
+            "func": "toggle_tile_ask_arrange",
+            "check_if": "is_tile_ask_arrange",
+            "show_if": "is_grid_free",
         },
         **{
             f"Pull to Edge {pull.name.title()}": {
@@ -3311,11 +3828,29 @@ ACTIONS = MappingProxyType(
             "func": "toggle_disable_mouse_wheel_events",
             "check_if": "is_disable_mouse_wheel_events",
         },
+        **{
+            name: {
+                "title": choices.overlay_shows()[show],
+                "icon": "empty",
+                "func": ("set_overlay_show", show),
+                "check_if": ("is_overlay_show_set_to", show),
+                "is_choice": True,
+            }
+            for name, show in _OVERLAY_SHOW_ITEMS
+        },
+        # Show overlay's Never and Always as they were before it, kept for
+        # the keys they may have; not in the menu
         "Disable Overlay": {
             "title": translate("Playlist Settings", "Disable Overlay"),
             "icon": "empty",
             "func": "toggle_disable_overlay",
             "check_if": "is_disable_overlay",
+        },
+        "Hide Overlay After Timeout": {
+            "title": translate("Playlist Settings", "Hide overlay after timeout"),
+            "icon": "empty",
+            "func": "toggle_overlay_hide_on_timeout",
+            "check_if": "is_overlay_hide_on_timeout",
         },
         "Pause Background Videos": {
             "title": translate(
@@ -3332,9 +3867,7 @@ ACTIONS = MappingProxyType(
             "check_if": "is_pause_minimized",
         },
         "Show Overlay Border": {
-            "title": translate(
-                "Playlist Settings", "Show overlay border for active video"
-            ),
+            "title": translate("Playlist Settings", "Border on active video"),
             "icon": "empty",
             "func": "toggle_show_overlay_border",
             "check_if": "is_show_overlay_border",
@@ -3344,12 +3877,6 @@ ACTIONS = MappingProxyType(
             "icon": "empty",
             "func": "toggle_show_grid_lines",
             "check_if": "is_show_grid_lines",
-        },
-        "Hide Overlay After Timeout": {
-            "title": translate("Playlist Settings", "Hide overlay after timeout"),
-            "icon": "empty",
-            "func": "toggle_overlay_hide_on_timeout",
-            "check_if": "is_overlay_hide_on_timeout",
         },
         # Program
         "Fullscreen": {

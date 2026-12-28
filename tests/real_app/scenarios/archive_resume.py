@@ -14,7 +14,7 @@ from gridplayer.models.playlist import Playlist
 from gridplayer.models.video import Video
 from gridplayer.params.static import VideoInitialState
 
-SETTINGS = {"playlist/overlay_hide_on_timeout": False}
+SETTINGS = {"playlist/overlay_show": "always"}
 
 
 def scenario(d):

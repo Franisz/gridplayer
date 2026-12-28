@@ -7,9 +7,13 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 from PyQt6.QtCore import QSettings
 
+from gridplayer.models.audio_effects import EQ_OFF, Levelling
 from gridplayer.models.browser_cookie_source import BrowserCookieSource
 from gridplayer.models.grid_templates import OwnGridTemplates
 from gridplayer.models.keymap_overrides import KeymapOverrides
+from gridplayer.models.overlay_marks import OverlayMarks
+from gridplayer.models.overlay_parts import OverlayParts
+from gridplayer.models.overlay_rules import overlay_from_legacy
 from gridplayer.models.recent_list import (
     RecentList,
     RecentListPlaylists,
@@ -35,6 +39,7 @@ from gridplayer.params.static import (
     DeleteMode,
     DisplayServer,
     DropAction,
+    FolderKinds,
     GLLineFix,
     GridMode,
     HWCropBorderOffset,
@@ -46,6 +51,9 @@ from gridplayer.params.static import (
     MpvOutput,
     MpvPictureQuality,
     NetworkRetryMode,
+    OverlayMark,
+    OverlayShow,
+    PictureScaling,
     ProxyMode,
     ScreenshotFormat,
     SeekPrecision,
@@ -53,12 +61,14 @@ from gridplayer.params.static import (
     SponsorBlockMode,
     StripMode,
     StripSide,
+    SubtitleOutline,
     SubtitleTrackMode,
     TileOverlap,
     TilePull,
     TileResize,
     TileSnap,
     UnsavedChangesMode,
+    UpdateInterval,
     URLResolver,
     VideoAnchor,
     VideoCellViewMode,
@@ -69,9 +79,9 @@ from gridplayer.params.static import (
     VideoEndAction,
     VideoInitialState,
     VideoTransform,
+    YtdlpChannel,
 )
 from gridplayer.params.subtitle_encodings import DEFAULT_ENCODING
-from gridplayer.params.subtitle_style import SUBTITLE_STYLE_DEFAULTS
 from gridplayer.utils.app_dir import get_app_data_dir
 from gridplayer.utils.log_config import DISABLED
 
@@ -109,6 +119,7 @@ _default_settings = {
     # the note that the player is still running, shown the first time it
     # is closed to the tray
     "player/tray_note_shown": False,
+    "player/equalizer_bands_shown": False,
     "player/language": get_system_language(),
     "player/color_scheme": ColorScheme.SYSTEM,
     "player/keymap": KeymapOverrides({}),
@@ -117,6 +128,14 @@ _default_settings = {
     "player/recent_list_enabled": True,
     "player/recent_list_max_size": 10,
     "player/reopen_last_playlist": False,
+    # asking GitHub whether a newer version is out: only if asked to
+    "player/update_check": False,
+    "player/update_check_interval": UpdateInterval.WEEKLY,
+    "player/update_check_dev": False,
+    # when GitHub last answered, in seconds since the epoch
+    "player/update_last_check": 0.0,
+    # the version the user said not to be told of again
+    "player/update_skipped": "",
     "player/list_max_mb": 512,
     # empty means the screenshots folder in the app data folder, worked out
     # when a screenshot is taken so it follows a portable or moved data dir
@@ -178,6 +197,10 @@ _default_settings = {
     # in Mosaic, a tile moved by hand is locked once let go of (one sized
     # by hand is, whatever this says)
     "playlist/tile_auto_lock": False,
+    # in Free Tiles and Mosaic, asked before all the tiles are arranged
+    # anew to make room for new videos, where that loses tiles placed by
+    # hand, or for the tiles Make Room moves
+    "playlist/tile_ask_arrange": True,
     # what is behind the videos, around and between the cells and on those
     # with no picture: the colour scheme's, or the colour below
     "playlist/background": Background.THEME,
@@ -217,7 +240,6 @@ _default_settings = {
     "playlist/list_update": ListUpdate.ON_LOAD,
     "playlist/disable_mouse_click_events": False,
     "playlist/disable_mouse_wheel_events": False,
-    "playlist/disable_overlay": False,
     "playlist/pause_background_videos": True,
     # in Single Mode, the other videos in a strip beside the one shown big
     "playlist/single_mode_strip": StripMode.OFF,
@@ -230,16 +252,46 @@ _default_settings = {
     # the line between two cells shown when the pointer is on it, not only
     # once pressed to move it
     "playlist/show_grid_lines": True,
-    "playlist/overlay_hide_on_timeout": True,
+    "playlist/overlay_show": OverlayShow.POINTER,
+    "playlist/overlay_delayed": True,
+    # how long the pointer stays on a cell before its overlay shows, in s
+    "playlist/overlay_delay": 0.3,
     "playlist/overlay_timeout": 3,
+    # not hidden after it while the pointer rests on the controls, until a
+    # click
+    "playlist/overlay_keep_pointed": True,
+    "playlist/overlay_fade": True,
+    "playlist/overlay_on_load": False,
     "playlist/overlay_on_keys": True,
+    # what stays with the controls gone: a line for where it is, and marks
+    # for what is unusual about it
+    "playlist/overlay_line": False,
+    "playlist/overlay_marks": False,
+    # which marks: those that change what is seen or heard, unnoticed
+    "playlist/overlay_marks_shown": OverlayMarks(
+        frozenset(
+            {
+                OverlayMark.PAUSED,
+                OverlayMark.SOUND_ON,
+                OverlayMark.LOUD,
+                OverlayMark.ZOOMED,
+                OverlayMark.SYNC_OFFSET,
+            }
+        )
+    ),
+    # how much of the picture the boxes' fill hides, in percent
+    "playlist/overlay_opacity": 70,
+    # the parts it shows over a video: all of them
+    "playlist/overlay_parts": OverlayParts(),
     "video_defaults/cell_view_mode": VideoCellViewMode.FILL,
     "video_defaults/aspect_ratio": "",
     "video_defaults/transform": VideoTransform.NONE,
     "video_defaults/deinterlace": VideoDeinterlace.AUTO,
     "video_defaults/deinterlace_mode": VideoDeinterlaceMode.AUTO,
     "video_defaults/end_action": VideoEndAction.LOOP_FILE,
+    "video_defaults/picture_time": 5,
     "video_defaults/dir_recursive": False,
+    "video_defaults/folder_kinds": FolderKinds.SAME,
     "video_defaults/list_end_action": ListEndAction.START_OVER,
     "video_defaults/list_fail_action": ListFailAction.PLAY_NEXT,
     "video_defaults/list_fail_wait": 2,
@@ -257,7 +309,12 @@ _default_settings = {
     "video_defaults/rate": 1.0,
     "video_defaults/scale": 1.0,
     "video_defaults/zoom_to_cursor": False,
+    "video_defaults/picture_scaling": PictureScaling.SMOOTH,
     "video_defaults/volume": 1.0,
+    "video_defaults/volume_max": 100,
+    "video_defaults/audio_levelling": Levelling.OFF,
+    "video_defaults/night_mode": False,
+    "video_defaults/equalizer": EQ_OFF,
     "video_defaults/color": "#ffffff",
     "video_defaults/crop": VideoCrop(0, 0, 0, 0),
     "video_defaults/crop_ratio": "",
@@ -268,9 +325,18 @@ _default_settings = {
     "video_defaults/network_retry_mode": NetworkRetryMode.TIMES,
     "video_defaults/network_retry_times": 3,
     "video_defaults/auto_reload_timer": 0,
-    # what subtitles look like, which VLC settles per process rather
-    # than per video; see gridplayer.params.subtitle_style
-    **SUBTITLE_STYLE_DEFAULTS,
+    # how text subtitles look, VLC's own; see models/subtitle_style.py
+    "video_defaults/subtitle_font": "",
+    "video_defaults/subtitle_size": 100,
+    "video_defaults/subtitle_color": "#ffffff",
+    "video_defaults/subtitle_bold": False,
+    "video_defaults/subtitle_margin": 0,
+    "video_defaults/subtitle_outline": SubtitleOutline.NORMAL,
+    "video_defaults/subtitle_outline_color": "#000000",
+    "video_defaults/subtitle_shadow": True,
+    "video_defaults/subtitle_shadow_color": "#000000",
+    "video_defaults/subtitle_background": False,
+    "video_defaults/subtitle_background_color": "#000000",
     "misc/mouse_hide": True,
     "misc/mouse_hide_timeout": 5,
     "misc/vlc_options": "",
@@ -280,7 +346,6 @@ _default_settings = {
     "logging/log_limit": False,
     "logging/log_limit_size": 10,
     "logging/log_limit_backups": 1,
-    "internal/opaque_hw_overlay": False,
     "internal/fake_overlay_invisibility": False,
     "internal/force_native_drag_events": False,
     "internal/hw_crop_border_offset": HWCropBorderOffset.AUTO,
@@ -291,6 +356,10 @@ _default_settings = {
     # empty means look in the usual places, which is most of them.
     # See gridplayer.utils.js_runtime for what those are and why
     "streaming/js_runtime_path": "",
+    "streaming/ytdlp_update": False,
+    "streaming/ytdlp_update_interval": UpdateInterval.WEEKLY,
+    "streaming/ytdlp_channel": YtdlpChannel.STABLE,
+    "streaming/ytdlp_update_last_check": 0.0,
     # Off until asked for: every YouTube video played would otherwise be
     # looked up on a server that is neither YouTube nor ours. Only sponsors
     # are skipped out of the box, as in the extension; the plugs and the
@@ -373,6 +442,18 @@ class _Settings:
             "player/show_overlay_border": "playlist/show_overlay_border",
             "misc/overlay_hide": "playlist/overlay_hide_on_timeout",
             "misc/overlay_timeout": "playlist/overlay_timeout",
+            # 0.6.0's subtitle style, for every video; now New Videos'
+            "subtitles/font": "video_defaults/subtitle_font",
+            "subtitles/size_scale": "video_defaults/subtitle_size",
+            "subtitles/color": "video_defaults/subtitle_color",
+            "subtitles/bold": "video_defaults/subtitle_bold",
+            "subtitles/margin": "video_defaults/subtitle_margin",
+            "subtitles/outline": "video_defaults/subtitle_outline",
+            "subtitles/outline_color": "video_defaults/subtitle_outline_color",
+            "subtitles/shadow": "video_defaults/subtitle_shadow",
+            "subtitles/shadow_color": "video_defaults/subtitle_shadow_color",
+            "subtitles/background": "video_defaults/subtitle_background",
+            "subtitles/background_color": "video_defaults/subtitle_background_color",
         }
         for old_key, new_key in renames.items():
             if self.settings.contains(old_key) and not self.settings.contains(new_key):
@@ -380,6 +461,11 @@ class _Settings:
             if self.settings.contains(old_key):
                 self.settings.remove(old_key)
 
+        # gone with nothing in their place: the opaque overlay, for X11 with
+        # no compositor
+        self.settings.remove("internal/opaque_hw_overlay")
+
+        self._migrate_overlay_show()
         self._migrate_track_changes_flag()
         self._migrate_paused_to_initial_state()
         self._migrate_repeat_to_end_action()
@@ -415,6 +501,27 @@ class _Settings:
                 self.set(new_key, anchored)
 
         self.settings.remove(old_key)
+
+    def _migrate_overlay_show(self):
+        """Disable overlay and Hide overlay after timeout, now Show
+        overlay's Never and Always. One that had it disabled keeps the
+        cells as clean: no border either, unless set."""
+
+        old_keys = ("playlist/disable_overlay", "playlist/overlay_hide_on_timeout")
+        is_disabled, is_hidden_on_timeout = (
+            self.settings.value(key, type=bool) if self.settings.contains(key) else None
+            for key in old_keys
+        )
+
+        if not self.settings.contains("playlist/overlay_show"):
+            settings = overlay_from_legacy(is_disabled, is_hidden_on_timeout)
+            for name, value in settings.items():
+                key = f"playlist/{name}"
+                if not self.settings.contains(key):
+                    self.settings.setValue(key, getattr(value, "value", value))
+
+        for key in old_keys:
+            self.settings.remove(key)
 
     def _migrate_track_changes_flag(self):
         """Legacy bool "warn about unsaved changes" flag → close mode enum."""

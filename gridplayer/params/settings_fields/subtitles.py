@@ -1,3 +1,4 @@
+from gridplayer.models.subtitle_style import MARGIN_MAX, MARGIN_MIN, SIZE_MAX, SIZE_MIN
 from gridplayer.params.settings_fields import choices
 from gridplayer.params.settings_fields.kinds import (
     CheckboxField,
@@ -20,15 +21,15 @@ _OUTLINE_DRAWN = (
 
 SUBTITLE_STYLE_FIELDS: tuple[SettingField, ...] = (
     ComboField(
-        settings_key="subtitles/font",
+        settings_key="video_defaults/subtitle_font",
         label=translate("SettingsDialog", "Font"),
         choices=choices.font_families,
     ),
     SpinField(
-        settings_key="subtitles/size_scale",
+        settings_key="video_defaults/subtitle_size",
         label=translate("SettingsDialog", "Size"),
-        minimum=10,
-        maximum=500,
+        minimum=SIZE_MIN,
+        maximum=SIZE_MAX,
         suffix="%",
         tooltip=translate(
             "SettingsDialog",
@@ -36,15 +37,15 @@ SUBTITLE_STYLE_FIELDS: tuple[SettingField, ...] = (
         ),
     ),
     ColorField(
-        settings_key="subtitles/color",
+        settings_key="video_defaults/subtitle_color",
         label=translate("SettingsDialog", "Color"),
     ),
     CheckboxField(
-        settings_key="subtitles/bold",
+        settings_key="video_defaults/subtitle_bold",
         label=translate("SettingsDialog", "Bold"),
     ),
     ComboField(
-        settings_key="subtitles/outline",
+        settings_key="video_defaults/subtitle_outline",
         label=translate("SettingsDialog", "Outline"),
         choices=choices.subtitle_outlines,
         buttons=True,
@@ -54,21 +55,21 @@ SUBTITLE_STYLE_FIELDS: tuple[SettingField, ...] = (
         ),
     ),
     ColorField(
-        settings_key="subtitles/outline_color",
+        settings_key="video_defaults/subtitle_outline_color",
         label=translate("SettingsDialog", "Color"),
-        enabled_when=When("subtitles/outline", _OUTLINE_DRAWN),
+        enabled_when=When("video_defaults/subtitle_outline", _OUTLINE_DRAWN),
     ),
     CheckboxField(
-        settings_key="subtitles/shadow",
+        settings_key="video_defaults/subtitle_shadow",
         label=translate("SettingsDialog", "Shadow"),
     ),
     ColorField(
-        settings_key="subtitles/shadow_color",
+        settings_key="video_defaults/subtitle_shadow_color",
         label=translate("SettingsDialog", "Color"),
-        enabled_when=When("subtitles/shadow"),
+        enabled_when=When("video_defaults/subtitle_shadow"),
     ),
     CheckboxField(
-        settings_key="subtitles/background",
+        settings_key="video_defaults/subtitle_background",
         label=translate("SettingsDialog", "Background box"),
         tooltip=translate(
             "SettingsDialog",
@@ -76,15 +77,15 @@ SUBTITLE_STYLE_FIELDS: tuple[SettingField, ...] = (
         ),
     ),
     ColorField(
-        settings_key="subtitles/background_color",
+        settings_key="video_defaults/subtitle_background_color",
         label=translate("SettingsDialog", "Color"),
-        enabled_when=When("subtitles/background"),
+        enabled_when=When("video_defaults/subtitle_background"),
     ),
     SpinField(
-        settings_key="subtitles/margin",
+        settings_key="video_defaults/subtitle_margin",
         label=translate("SettingsDialog", "Raise from bottom"),
-        minimum=0,
-        maximum=500,
+        minimum=MARGIN_MIN,
+        maximum=MARGIN_MAX,
         special_text=translate("SettingsDialog", "Default"),
         suffix=translate("SettingsDialog", "px"),
         tooltip=translate(

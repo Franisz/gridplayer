@@ -363,13 +363,17 @@ class GridManager(ManagerBase):
             "toggle_tile_animate": self.toggle_tile_animate,
             "is_tile_auto_lock": self.is_tile_auto_lock,
             "toggle_tile_auto_lock": self.toggle_tile_auto_lock,
+            "is_tile_ask_arrange": self.is_tile_ask_arrange,
+            "toggle_tile_ask_arrange": self.toggle_tile_ask_arrange,
             "has_locked_tiles": self.has_locked_tiles,
             "unlock_all_tiles": self.cmd_unlock_all_tiles,
             "free_tile_landing": self.free_tile_landing,
             "is_tiles_stacked": self.is_tiles_stacked,
             "is_tile_stackable": self.is_tile_stackable,
+            "are_tiles_stackable": self.are_tiles_stackable,
             "stack_tile": self.cmd_stack_tile,
             "stack_free_tile": self.stack_free_tile,
+            "stack_free_tiles": self.stack_free_tiles,
             "is_tile_lockable": self.is_tile_lockable,
             "is_tile_locked": self.is_tile_locked,
             "lock_tile": self.cmd_lock_tile,
@@ -953,27 +957,85 @@ class GridManager(ManagerBase):
 
     def _is_room_for(self, count: int) -> bool:
         """In Free Tiles, whether there is room for so many videos more, or
-        all of them are to be arranged anew to make some."""
+        all of them are to be arranged anew to make some. Asked only where
+        that loses tiles placed by hand, as the playlist says: in Mosaic, or
+        as Arrange left them, it loses nothing but locked tiles with no room
+        left around them."""
 
-        if not self._is_free or not self._free.tiles:
+        if not self._is_free or not self._free.tiles or not self.is_tile_ask_arrange():
             return True
 
-        tiles = self._free.filled(*self._area_size())
-        if not tiles.add([f"new {index}" for index in range(count)]):
+        new = [f"new {index}" for index in range(count)]
+        if self._is_kept_arranged:
+            if self._keeps_locked_tiles(new):
+                return True
+        elif not self._free.filled(*self._area_size()).add(new):
             return True
 
         return self._ask_to_arrange(
             translate("Dialog - Free Tiles", "No room for the new videos.")
         )
 
+    def _keeps_locked_tiles(self, new: list[str]) -> bool:
+        """Whether all tiles arranged anew with these new videos, of the
+        usual shape as theirs is not known yet, leave the locked tiles
+        where they are: there is room left around them, in Mosaic once
+        they give a little as they would (see _arranged)."""
+
+        locked = self._locked()
+        if not locked:
+            return True
+
+        width, height = self._area_size()
+        rects = self._free.filled(width, height).rects(width, height)
+        if self._is_mosaic:
+            rects.update(self._free.home_rects(locked, width, height))
+        walls = {i: rect for i, rect in rects.items() if i in locked}
+        ids, at, shapes, crop = self._to_arrange(walls, rects, width, height)
+        is_reordered = self._flow.is_reordered
+
+        if self._is_mosaic:
+            arranged = arrange_giving(
+                width,
+                height,
+                walls,
+                ids + new,
+                at,
+                shapes,
+                crop,
+                is_reordered,
+                gives=self._gives_of(walls),
+            )
+        else:
+            arranged = arrange_around(
+                width,
+                height,
+                list(walls.values()),
+                ids + new,
+                at,
+                shapes,
+                crop,
+                is_reordered,
+            )
+        return arranged is not None
+
     def _ask_to_arrange(self, text: str) -> bool:
-        return QCustomMessageBox.confirm(
+        """Whether to arrange all tiles anew. Don't ask again, ticked as
+        they are arranged, is for this playlist and those after it."""
+
+        is_arranged, is_checked = QCustomMessageBox.confirm_with_check(
             self.parent(),
             translate("Dialog - Free Tiles", "Free Tiles", "Header"),
             text,
             translate("Dialog - Free Tiles", "Arrange"),
             info=translate("Dialog - Free Tiles", "Arrange all videos to make room?"),
+            check=translate("Dialog - Free Tiles", "Don't ask again"),
         )
+
+        if is_arranged and is_checked:
+            PlaylistSettings().set_from_now_on("playlist/tile_ask_arrange", False)
+
+        return is_arranged
 
     def _clip_videos(self, videos, is_replace=False):
         cap = self._layout.free_capacity()
@@ -1694,12 +1756,6 @@ class GridManager(ManagerBase):
         How much it gave is kept while it is where it was put. The locked
         tiles' boxes too, as given."""
 
-        homes = {i: self._free.homes.get(i) for i in walls}
-        gives = {
-            i: scale
-            for i, (home, scale) in self._gives.items()
-            if i in walls and home == homes[i]
-        }
         found = arrange_giving(
             width,
             height,
@@ -1707,14 +1763,25 @@ class GridManager(ManagerBase):
             *self._to_arrange(walls, rects, width, height),
             is_reordered,
             cache,
-            gives,
+            self._gives_of(walls),
             is_kept,
         )
         if found is None:
             return None
         boxes, given, scales = found
-        self._gives = {i: (homes[i], scale) for i, scale in scales.items()}
+        self._gives = {
+            i: (self._free.homes.get(i), scale) for i, scale in scales.items()
+        }
         return {**boxes, **_as_boxes(given, width, height)}
+
+    def _gives_of(self, walls: Mapping[str, Rect]) -> dict[str, float]:
+        # how much each locked tile gave the last time, while it is where
+        # it was put then
+        return {
+            i: scale
+            for i, (home, scale) in self._gives.items()
+            if i in walls and home == self._free.homes.get(i)
+        }
 
     def _locked_rects(self, rects: Mapping[str, Rect]) -> dict[str, Rect]:
         # in Mosaic, a locked tile held is moved by hand, not in the way
@@ -2223,6 +2290,14 @@ class GridManager(ManagerBase):
     def toggle_tile_auto_lock(self) -> None:
         PlaylistSettings().set("playlist/tile_auto_lock", not self.is_tile_auto_lock())
 
+    def is_tile_ask_arrange(self) -> bool:
+        return PlaylistSettings().get("playlist/tile_ask_arrange")
+
+    def toggle_tile_ask_arrange(self) -> None:
+        PlaylistSettings().set(
+            "playlist/tile_ask_arrange", not self.is_tile_ask_arrange()
+        )
+
     def is_tile_overlap_on(self) -> bool:
         return self.tile_overlap() == TileOverlap.ON
 
@@ -2248,6 +2323,26 @@ class GridManager(ManagerBase):
         if where == "front":
             return self._free.is_under(video_id)
         return self._free.is_over(video_id)
+
+    def are_tiles_stackable(self, where: str, video_ids) -> bool:
+        """Whether one of these videos' tiles is under a tile not of theirs,
+        to be put in front ("front"), or over one, to be put behind
+        ("back"): one over the other alone, they stay as they are."""
+
+        return self._stackable_tiles(video_ids, where == "front") != []
+
+    def _stackable_tiles(self, video_ids, is_front: bool) -> list[str]:
+        """These videos' tiles, back to front, where one of them is under a
+        tile not of theirs (is_front), or over one; else none."""
+
+        wanted = {self._active_tile(video_id) for video_id in video_ids} - {None}
+        order = [video_id for video_id in self._free.tiles if video_id in wanted]
+
+        tiles = self._free
+        test = tiles.is_under if is_front else tiles.is_over
+        if any(test(video_id, wanted) for video_id in order):
+            return order
+        return []
 
     def _active_tile(self, video_id: str | None = None) -> str | None:
         """A video, the active one by default, with a tile to move or size
@@ -2275,6 +2370,21 @@ class GridManager(ManagerBase):
 
         with self._undoable():
             tiles.stack(video_id, is_front)
+        self._grid.invalidate()
+
+    def stack_free_tiles(self, video_ids, is_front: bool) -> None:
+        """Tiles put in front of the others, or behind them, as one change,
+        kept in their own order: raised from the back one on, or lowered
+        from the front one on. Only where one of them is under a tile not
+        of theirs, or over one (see are_tiles_stackable)."""
+
+        order = self._stackable_tiles(video_ids, is_front)
+        if not order:
+            return
+
+        with self._undoable():
+            for video_id in order if is_front else reversed(order):
+                self._free.stack(video_id, is_front)
         self._grid.invalidate()
 
     def is_tile_lockable(self) -> bool:
@@ -2389,7 +2499,8 @@ class GridManager(ManagerBase):
     def cmd_make_room(self) -> None:
         """The tiles the active video's is over, or under, set aside: each
         made smaller in its own place, or put where there is room (see
-        FreeTiles.make_room). With too little room, asks to arrange them all."""
+        FreeTiles.make_room). With too little room, all of them arranged,
+        asked first as the playlist says."""
 
         if not self.is_tile_room_makeable():
             return
@@ -2404,7 +2515,7 @@ class GridManager(ManagerBase):
             self._grid.invalidate()
             return
 
-        if self._ask_to_arrange(
+        if not self.is_tile_ask_arrange() or self._ask_to_arrange(
             translate("Dialog - Free Tiles", "No room for the tiles it covers.")
         ):
             self.cmd_arrange_tiles()

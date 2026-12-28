@@ -3,10 +3,10 @@ from PyQt6.QtCore import pyqtSignal
 
 from gridplayer.dialogs.messagebox import QCustomMessageBox
 from gridplayer.dialogs.settings import SettingsDialog
+from gridplayer.models.overlay_rules import OVERLAY_SETTINGS
 from gridplayer.params import env
 from gridplayer.params.settings_bindings import GRID_STATE_ATTR
 from gridplayer.params.sponsorblock import SPONSORBLOCK_SETTINGS
-from gridplayer.params.subtitle_style import SUBTITLE_STYLE_SETTINGS
 from gridplayer.params.theme import apply_theme
 from gridplayer.player.managers.background import BACKGROUND_SETTINGS
 from gridplayer.player.managers.base import ManagerBase
@@ -31,25 +31,21 @@ class SettingsManager(ManagerBase):
     set_log_level_mpv = pyqtSignal(int)
     set_mpv_skip_frames = pyqtSignal(bool)
     set_mpv_picture_quality = pyqtSignal(object)  # MpvPictureQuality
-    subtitle_style_changed = pyqtSignal()
     set_recent_list_enabled = pyqtSignal(bool)
     keymap_changed = pyqtSignal(object)  # KeymapOverrides
     set_disable_mouse_click_events = pyqtSignal(bool)
     set_disable_mouse_wheel_events = pyqtSignal(bool)
-    set_disable_overlay = pyqtSignal(bool)
     set_pause_background_videos = pyqtSignal(bool)
     set_single_mode_strip = pyqtSignal(object)  # StripMode
     set_single_mode_strip_side = pyqtSignal(object)  # StripSide
     set_single_mode_crop = pyqtSignal(int)
     set_pause_minimized = pyqtSignal(bool)
-    set_show_overlay_border = pyqtSignal(bool)
-    set_overlay_hide_on_timeout = pyqtSignal(bool)
-    set_overlay_timeout = pyqtSignal(int)
     set_subtitle_encoding = pyqtSignal(str)
     set_bookmarks_shared = pyqtSignal(bool)
     sponsorblock_changed = pyqtSignal()
     tray_settings_changed = pyqtSignal()
     background_changed = pyqtSignal()
+    overlay_changed = pyqtSignal()
 
     @property
     def commands(self):
@@ -121,15 +117,11 @@ class SettingsManager(ManagerBase):
             "player/keymap": self.keymap_changed,
             "playlist/disable_mouse_click_events": self.set_disable_mouse_click_events,
             "playlist/disable_mouse_wheel_events": self.set_disable_mouse_wheel_events,
-            "playlist/disable_overlay": self.set_disable_overlay,
             "playlist/pause_background_videos": self.set_pause_background_videos,
             "playlist/single_mode_strip": self.set_single_mode_strip,
             "playlist/single_mode_strip_side": self.set_single_mode_strip_side,
             "playlist/single_mode_crop": self.set_single_mode_crop,
             "playlist/pause_minimized": self.set_pause_minimized,
-            "playlist/show_overlay_border": self.set_show_overlay_border,
-            "playlist/overlay_hide_on_timeout": self.set_overlay_hide_on_timeout,
-            "playlist/overlay_timeout": self.set_overlay_timeout,
             "video_defaults/subtitle_encoding": self.set_subtitle_encoding,
             "playlist/bookmarks_shared": self.set_bookmarks_shared,
         }
@@ -145,9 +137,6 @@ class SettingsManager(ManagerBase):
                 continue
             checks[c].emit(Settings().get(c))
 
-        if self._setting_changes(previous_settings, SUBTITLE_STYLE_SETTINGS):
-            self.subtitle_style_changed.emit()
-
         # one signal for the lot: the videos read what they need themselves
         if self._setting_changes(previous_settings, SPONSORBLOCK_SETTINGS):
             self.sponsorblock_changed.emit()
@@ -158,6 +147,9 @@ class SettingsManager(ManagerBase):
         # what the playlist doesn't pick itself; read where it is put
         if self._setting_changes(previous_settings, BACKGROUND_SETTINGS):
             self.background_changed.emit()
+
+        if self._setting_changes(previous_settings, OVERLAY_SETTINGS):
+            self.overlay_changed.emit()
 
         if self._is_setting_changed(previous_settings, "player/color_scheme"):
             apply_theme()
@@ -188,18 +180,9 @@ class SettingsManager(ManagerBase):
             "player/video_driver_players",
             # Copy and Direct: what's open is made again for the new one
             "player/mpv_output",
-            "internal/opaque_hw_overlay",
             "internal/fake_overlay_invisibility",
             "misc/vlc_options",
         }
-
-        # with no video open, that only lets go of any VLC process left waiting
-        videos = list(self._ctx.video_blocks)
-
-        if not videos or any(
-            video.driver_class.must_reload_for_subtitle_style for video in videos
-        ):
-            checks.update(SUBTITLE_STYLE_SETTINGS)
 
         return self._setting_changes(previous_settings, checks)
 

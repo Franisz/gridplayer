@@ -7,6 +7,7 @@ does comes through command(), which never waits.
 
 import collections
 import dataclasses
+import hashlib
 import logging
 import os
 import re
@@ -24,9 +25,17 @@ from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QImage
 
 from gridplayer.models.audio_device import AudioDevice, resolve_device_id
+from gridplayer.models.audio_effects import AudioEffects
 from gridplayer.models.chapter import Chapter
 from gridplayer.models.subtitle_selection import SubtitleExternal, track_of_file
+from gridplayer.models.subtitle_style import SubtitleStyle, put_style, style_of
+from gridplayer.models.video_picture import VideoPicture
 from gridplayer.mpv_player import abilities
+from gridplayer.mpv_player.audio_effects import (
+    effect_filters,
+    eq_commands,
+    unavailable_effects,
+)
 from gridplayer.mpv_player.conf import (
     ConfLine,
     Skip,
@@ -40,6 +49,11 @@ from gridplayer.mpv_player.deinterlace import (
     makes_field_pictures,
     unavailable_modes,
 )
+from gridplayer.mpv_player.picture import (
+    lavfi_filter,
+    shader,
+)
+from gridplayer.mpv_player.picture import properties as picture_props
 from gridplayer.mpv_player.quality import FAST, high_options, is_high
 from gridplayer.mpv_player.subtitles import (
     SubtitleView,
@@ -48,7 +62,9 @@ from gridplayer.mpv_player.subtitles import (
     subtitle_options,
 )
 from gridplayer.params import env
+from gridplayer.params.extensions import is_picture_name
 from gridplayer.params.static import (
+    VOLUME_MAXIMUMS,
     AudioChannelMode,
     MpvPictureQuality,
     VideoDeinterlace,
@@ -59,6 +75,7 @@ from gridplayer.utils.app_dir import get_app_cache_dir
 from gridplayer.utils.glibc_malloc import give_back_freed_memory
 from gridplayer.utils.log_config import DISABLED
 from gridplayer.utils.media_libs import find_libvlc
+from gridplayer.utils.misc import is_url, name_of
 from gridplayer.utils.qt import MILLISECONDS, translate
 from gridplayer.utils.video_memory import room as video_memory_room
 from gridplayer.vlc_player.static import (
@@ -290,6 +307,56 @@ def _flip_shader_file(flip: tuple[bool, bool]) -> str | None:
     return str(path)
 
 
+_EFFECTS_SHADER_PREFIX = "mpv_effects_"
+_EFFECTS_SHADER_KEPT_S = 24 * 60 * 60
+# those written in this run: each cell with a slider moved asks for the same
+_effects_shaders_written: set[Path] = set()
+
+
+def _effects_shader_file(picture: VideoPicture) -> str | None:
+    """Where the shader of the picture's effects is, None for none. mpv reads
+    a file once and keeps it, so each shader is a file of its own, named by
+    what's in it: a slider moved makes a few. Those not written for a day go
+    as the first is written in a run."""
+
+    text = shader(picture)
+
+    if text is None:
+        return None
+
+    digest = hashlib.sha1(text.encode("ascii")).hexdigest()[:12]
+    folder = get_app_cache_dir()
+    path = folder / f"{_EFFECTS_SHADER_PREFIX}{digest}.hook"
+
+    # another copy of the player may have cleared it as old
+    if path in _effects_shaders_written and path.exists():
+        return str(path)
+
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        _clear_old_effects_shaders(folder)
+        path.write_text(text, encoding="ascii")
+    except OSError:
+        _log.exception("Could not write the shader for the picture's effects")
+        return None
+
+    _effects_shaders_written.add(path)
+
+    return str(path)
+
+
+@cache
+def _clear_old_effects_shaders(folder: Path) -> None:
+    """Once a run."""
+
+    too_old = time.time() - _EFFECTS_SHADER_KEPT_S
+
+    for path in folder.glob(f"{_EFFECTS_SHADER_PREFIX}*.hook"):
+        with suppress(OSError):
+            if path.stat().st_mtime < too_old:
+                path.unlink()
+
+
 def _screenshot_image(result) -> QImage | None:
     """screenshot-raw's picture, its own copy, as mpv gives it: blue, green, red and
     a byte left out, which is Qt's RGB32 on a little endian CPU."""
@@ -350,8 +417,13 @@ def _placing_options(placed: WindowPicture, dims: tuple[int, int]) -> dict[str, 
     }
 
 
-def audio_chain(mode: AudioChannelMode, track_channels: int) -> dict:
-    """The options that make a channel mode out of a track with this many channels."""
+def audio_chain(
+    mode: AudioChannelMode,
+    track_channels: int,
+    effects: AudioEffects | None = None,
+) -> dict:
+    """The options that make a channel mode out of a track with this many channels,
+    and the sound's effects after it."""
 
     audio_filter = ""
 
@@ -366,6 +438,10 @@ def audio_chain(mode: AudioChannelMode, track_channels: int) -> dict:
 
     is_one_channel = track_channels == 1
     is_left_to_mpv = mode == AudioChannelMode.UNSET and not is_one_channel
+
+    if effects is not None:
+        chain = [audio_filter] if audio_filter else []
+        audio_filter = ",".join(chain + effect_filters(effects, abilities.known()))
 
     return {
         "audio-swresample-o": _ONE_CHANNEL_UP if is_one_channel else "",
@@ -574,7 +650,6 @@ class MpvPlayer(QObject):
         media_input: MediaInput,
         hwdec,
         wake_renderer,
-        subtitle_style: dict,
         skip_frames: bool = False,
         picture_quality: MpvPictureQuality = MpvPictureQuality.FAST,
         direct_rendering: bool = True,
@@ -611,7 +686,16 @@ class MpvPlayer(QObject):
         self._is_decoder_due = cpu_when_low and hwdec != "no"
         # room on the GPU given to it, until its decoder has it
         self._memory_claim: object | None = None
-        self._picture_filters = {"turn": "", "flip": ""}
+        # the picture as mpv was last told it, for what changed
+        self._picture_sent = media_input.video.picture
+        # the software renderer's: see _TURN_FILTERS, and picture.py for adjust's
+        self._picture_filters = {
+            "adjust": self._adjust_filter(media_input.video.picture)
+            if is_software
+            else "",
+            "turn": "",
+            "flip": "",
+        }
         self._shown_video_track: VideoTrack | None = None
         # degrees clockwise the turn filter turns the picture by, after what
         # video-params says of it
@@ -632,10 +716,18 @@ class MpvPlayer(QObject):
         self._is_output_wanted = True
         self._is_output_up = False
         self._wake_renderer = wake_renderer
-        self._subtitle_style = subtitle_style
         self._subtitle_view = SubtitleView()
         self._subtitle_options = {}
         self._flip_in_mpv: tuple[bool, bool] | None = None
+        # our user shaders, by what they do, and the list as mpv was last told
+        # it: see _send_shaders
+        self._shader_files: dict[str, str | None] = {
+            "effects": None
+            if is_software
+            else _effects_shader_file(media_input.video.picture),
+            "flip": None,
+        }
+        self._shaders_sent: tuple[str, ...] = ()
         # where all of the picture goes in its own window, see set_window_picture
         self._window_picture: WindowPicture | None = None
         self._window_options: dict[str, str] = {}
@@ -666,6 +758,12 @@ class MpvPlayer(QObject):
         self._time_reads = QTimer(self)
         self._time_reads.setInterval(TIME_REPORT_MS)
         self._time_reads.timeout.connect(self._read_time)
+        # What a restart asks: where it landed, and whether its frames are
+        # interlaced. See _AskedOneAtATime
+        self._landing_asks = _AskedOneAtATime(
+            lambda on_read: self._ask_time(on_read=on_read)
+        )
+        self._frame_asks = _AskedOneAtATime(self._ask_frame_interlaced)
         # a seek to a key frame forwards, as (from, exactly), once mpv has it: see
         # seek_key_frame. Counted, so only the last one made is.
         self._forward_seek: tuple[float, float] | None = None
@@ -687,6 +785,7 @@ class MpvPlayer(QObject):
         self._audio_devices: tuple[AudioDevice, ...] = ()
         self.has_restarted = False
         self._channel_mode = media_input.video.audio_channel_mode
+        self._effects = media_input.video.audio_effects
         # of the track being heard, 0 for none or not saying
         self._heard_channels = 0
         self._audio_chain = audio_chain(AudioChannelMode.UNSET, 0)
@@ -781,7 +880,13 @@ class MpvPlayer(QObject):
             "keep_open": "always",
             # the only pause that's not asked for, and it would be kept with the video
             "keep_open_pause": False,
+            # a picture stays: the cell says when to move on, see
+            # video_block_still.py
+            "image_display_duration": "inf",
             "mute": True,
+            # mpv refuses a volume past 130% otherwise: as far as a video's
+            # maximum may go
+            "volume_max": max(VOLUME_MAXIMUMS),
             "osd_level": 0,
             "demuxer_max_bytes": "32MiB",
             "demuxer_max_back_bytes": "16MiB",
@@ -866,6 +971,16 @@ class MpvPlayer(QObject):
             options["video_rotate"] = "no"
         elif video.transform in _TURNS:
             options["video_rotate"] = _TURNS[video.transform]
+
+        # the software renderer's are filters, sent with the turn
+        if not self._is_software:
+            options.update(
+                {
+                    name: value
+                    for name, value in picture_props(video.picture).items()
+                    if value
+                }
+            )
 
         # a random start is only known with the length: see _pick_random_start
         if video.current_position and not media_input.is_live:
@@ -976,6 +1091,9 @@ class MpvPlayer(QObject):
         self._apply_deinterlace()
         self._apply_conf()
 
+        if self._shader_files["effects"] is not None:
+            self._send_shaders()
+
         stream_audio = self.media_input.stream_audio
         audio_file = self.media_input.selected_audio_slave
 
@@ -1013,10 +1131,21 @@ class MpvPlayer(QObject):
         with self._telling:
             self.mpv.command_async("stop")
 
-    def command(self, *args, **kwargs) -> None:
+    def command(self, *args, **kwargs) -> bool:
+        """Whether it was sent: not closing, nor with mpv's queue full, which a
+        flood of its own events can fill."""
+
         with self._telling:
-            if not self._is_closing:
+            if self._is_closing:
+                return False
+
+            try:
                 self.mpv.command_async(*args, **kwargs)
+            except MemoryError:
+                self._log.warning(f"mpv took no more commands: {args[0]} not sent")
+                return False
+
+            return True
 
     def set_option(self, name: str, value) -> None:
         # mpv.conf's own, but for the decoder, which deinterlacing needs its way
@@ -1245,8 +1374,21 @@ class MpvPlayer(QObject):
             self.output_due.emit(self)
 
     def _set_video_track(self, track_id: int, track: VideoTrack | None) -> None:
+        was_off = self._shown_video_track is None
         self._shown_video_track = track
         self.set_option("vid", _track_option(track_id))
+
+        # Back on while paused, mpv draws a black picture and nothing after it
+        # (Hardware MPV, 2 times in 4): asked to go where it is, it shows its
+        # frame. A paused live stream isn't held, so has none to show.
+        if (
+            was_off
+            and track is not None
+            and self.is_paused
+            and self._is_media_read
+            and not self.media_input.is_live
+        ):
+            self.command("seek", 0, "relative+exact")
 
     def add_audio_file(self, uri: str) -> None:
         self._keep_for_reopening("audio-files", uri)
@@ -1284,6 +1426,29 @@ class MpvPlayer(QObject):
 
         self._apply_audio_chain()
 
+    def set_audio_effects(self, effects: AudioEffects) -> None:
+        """The equalizer's bands and preamp changed where they are, the rest
+        with the chain set anew."""
+
+        was, self._effects = self._effects, effects
+        if effects == was:
+            return
+
+        commands = eq_commands(was, effects)
+        if commands is None or "eq_preset" in unavailable_effects(abilities.known()):
+            self._apply_audio_chain()
+            return
+
+        # mpv's af keeps the bands it was set with (_audio_chain): set anew
+        # as the sound starts over (a track, a file), they're heard there too
+        for command in commands:
+            self.command(*command, callback=self._on_eq_command)
+
+    def _on_eq_command(self, error, _result) -> None:
+        # a chain mpv hasn't made yet takes none: set anew, with them
+        if error:
+            self._apply_audio_chain()
+
     def _apply_audio_chain(self) -> None:
         for option, value in self._audio_chain_changes():
             self.set_option(option, value)
@@ -1292,7 +1457,7 @@ class MpvPlayer(QObject):
         """Only what changed: it's asked on every load, and telling mpv starts the
         sound over."""
 
-        chain = audio_chain(self._channel_mode, self._heard_channels)
+        chain = audio_chain(self._channel_mode, self._heard_channels, self._effects)
         changes = [
             (option, value)
             for option, value in chain.items()
@@ -1317,21 +1482,83 @@ class MpvPlayer(QObject):
 
             return flip is not None
 
-        if flip is None:
-            self.command("change-list", "glsl-shaders", "clr", "")
-            self._flip_in_mpv = None
+        shader = None if flip is None else _flip_shader_file(flip)
+
+        if flip is not None and shader is None:
             return False
 
-        shader = _flip_shader_file(flip)
-
-        if shader is None:
-            return False
-
-        self.command("change-list", "glsl-shaders", "clr", "")
-        self.command("change-list", "glsl-shaders", "append", shader)
         self._flip_in_mpv = flip
+        self._shader_files["flip"] = shader
+        self._send_shaders()
 
-        return True
+        return flip is not None
+
+    def set_transform(self, transform: VideoTransform) -> None:
+        """A turn as it plays: video-rotate, or the software renderer's filter.
+        The flips are the frame's (see video_frame_mpv._FLIPS)."""
+
+        self.media_input.video.transform = transform
+
+        if self._is_software:
+            with self._telling:
+                was_turn = self._turn
+                self._turn_by(self._shown_video_track)
+                self._send_filters()
+
+                # video-params, before the filters, says nothing of it: see
+                # _on_video_params
+                if self._dims is not None and (self._turn - was_turn) % 180:
+                    self._dims = self._dims[::-1]
+                    self._place_picture()
+            return
+
+        self.set_option("video-rotate", _TURNS.get(transform, 0))
+
+    def set_picture(self, picture: VideoPicture) -> None:
+        self.media_input.video.picture = picture
+
+        was_sent = self._picture_sent
+        self._picture_sent = picture
+
+        if self._is_software:
+            with self._telling:
+                self._picture_filters["adjust"] = self._adjust_filter(picture)
+                self._send_filters()
+            return
+
+        sent = picture_props(was_sent)
+        for name, value in picture_props(picture).items():
+            if value != sent[name]:
+                self.set_option(name, value)
+
+        if shader(picture) != shader(was_sent):
+            self._shader_files["effects"] = _effects_shader_file(picture)
+            self._send_shaders()
+
+    def _send_shaders(self) -> None:
+        """Ours, after any of mpv.conf's: the effects', on the picture as it
+        is, then the flip's, on what's drawn. Ours are taken out and put
+        back in that order; mpv.conf's are left as they are."""
+
+        shaders = tuple(path for path in self._shader_files.values() if path)
+
+        if shaders == self._shaders_sent:
+            return
+
+        for path in self._shaders_sent:
+            self.command("change-list", "glsl-shaders", "remove", path)
+        for path in shaders:
+            self.command("change-list", "glsl-shaders", "append", path)
+
+        self._shaders_sent = shaders
+
+    @staticmethod
+    def _adjust_filter(picture: VideoPicture) -> str:
+        found = abilities.known()
+
+        return lavfi_filter(
+            picture, found.has_filters if found is not None else lambda _names: True
+        )
 
     def take_screenshot(self, on_taken) -> None:
         """The picture mpv has on show, at its own size, turned and flipped as it's
@@ -1376,8 +1603,10 @@ class MpvPlayer(QObject):
 
         self._window_options.update(options)
 
-    def set_subtitle_style(self, style: dict) -> None:
-        self._subtitle_style = style
+    def set_subtitle_style(self, style: SubtitleStyle) -> None:
+        """Live, the line on screen too."""
+
+        put_style(self.media_input.video, style)
 
         self._apply_subtitle_options()
 
@@ -1394,7 +1623,9 @@ class MpvPlayer(QObject):
         got is then only that one left out."""
 
         options = subtitle_options(
-            self._subtitle_style, self._subtitle_view, self._subtitle_limits
+            style_of(self.media_input.video),
+            self._subtitle_view,
+            self._subtitle_limits,
         )
 
         for option, value in options.items():
@@ -1553,13 +1784,18 @@ class MpvPlayer(QObject):
         ):
             return
 
-        self.command(
+        self._frame_asks.ask()
+
+    def _ask_frame_interlaced(self, on_read) -> bool:
+        return self.command(
             "expand-text",
             "${=video-frame-info/interlaced}",
-            callback=self._on_frame_read,
+            callback=partial(self._on_frame_read, on_read),
         )
 
-    def _on_frame_read(self, _error, frame_says) -> None:
+    def _on_frame_read(self, on_read, _error, frame_says) -> None:
+        on_read()
+
         if frame_says == "yes":
             self._is_interlaced = True
 
@@ -1686,7 +1922,7 @@ class MpvPlayer(QObject):
                 if self._step_seek is not None and self._step_taken == self._step_seek:
                     self._on_step_landed()
                 elif not self.is_paused:
-                    self._ask_time()
+                    self._landing_asks.ask()
                 self._check_forward_seek()
                 # the frame a deinterlacer coming off leaves, paused or not
                 self._check_frames_interlaced()
@@ -2006,15 +2242,22 @@ class MpvPlayer(QObject):
         if self._is_media_read and not self.is_paused:
             self._ask_time(is_seek_landed=False)
 
-    def _ask_time(self, is_seek_landed: bool = True, is_step: bool = False) -> None:
+    def _ask_time(
+        self, is_seek_landed: bool = True, is_step: bool = False, on_read=None
+    ) -> bool:
         # the time, or nothing while there's none
-        self.command(
+        return self.command(
             "expand-text",
             "${=time-pos:}",
-            callback=partial(self._on_time_read, is_seek_landed, is_step),
+            callback=partial(self._on_time_read, is_seek_landed, is_step, on_read),
         )
 
-    def _on_time_read(self, is_seek_landed: bool, is_step: bool, error, text) -> None:
+    def _on_time_read(
+        self, is_seek_landed: bool, is_step: bool, on_read, error, text
+    ) -> None:
+        if on_read is not None:
+            on_read()
+
         try:
             seconds = float(text) if error is None and text else None
         except ValueError:
@@ -2264,6 +2507,14 @@ class MpvPlayer(QObject):
         if duration and not self.media_input.is_live:
             media.length = int(duration * 1000)
 
+        # no length either, but not live: a camera's MJPEG feed may be marked
+        # an image too
+        if not self.media_input.is_live and _is_still(
+            self.mpv.track_list or [], media, self.media_input.uri, duration
+        ):
+            media.length = 0
+            media.is_still = True
+
         media.audio_devices = self._audio_devices
         media.chapters = _chapters(self.mpv.chapter_list)
 
@@ -2351,6 +2602,44 @@ def devices_of_first_output(listed, outputs=None) -> tuple[AudioDevice, ...]:
     )
 
 
+class _AskedOneAtATime:
+    """What each restart asks mpv: one ask out at a time, and one more once
+    it's answered if restarts came meanwhile. A stream gone bad has mpv seek
+    and restart thousands of times a second, and an ask for each filled its
+    queue, till it took no more commands.
+
+    send(on_read) sends the ask, its answer calling on_read first; it says
+    whether it was sent. Asked from mpv's event thread and the GUI's: sent
+    outside the lock, as sending takes the player's own."""
+
+    def __init__(self, send) -> None:
+        self._send = send
+        self._lock = threading.Lock()
+        self._is_out = False
+        self._is_wanted_again = False
+
+    def ask(self) -> None:
+        with self._lock:
+            if self._is_out:
+                self._is_wanted_again = True
+                return
+
+            self._is_out = True
+            self._is_wanted_again = False
+
+        if not self._send(self._on_read):
+            with self._lock:
+                self._is_out = False
+
+    def _on_read(self) -> None:
+        with self._lock:
+            self._is_out = False
+            is_wanted_again = self._is_wanted_again
+
+        if is_wanted_again:
+            self.ask()
+
+
 def _mpv_log_level(log_level: int) -> str:
     """What mpv's asked to say for an app's log level: its errors at least, kept for
     a failure."""
@@ -2414,6 +2703,30 @@ def _track_sar(track: dict) -> tuple[int, int] | None:
     sar = Fraction(par).limit_denominator(1000)
 
     return sar.numerator, sar.denominator
+
+
+def _is_still(track_list, media: Media, uri: str, duration) -> bool:
+    """A still picture, not a video: its one picture mpv marks an image (not a
+    song's cover, which isn't listed), with no sound; a link only if named a
+    picture, a camera's MJPEG feed not marked live being marked an image too.
+    Or a picture file with no length at all, as the AppImage's libmpv opens a
+    HEIC unmarked."""
+
+    if media.audio_tracks or len(media.video_tracks) != 1:
+        return False
+
+    pictures = [
+        track
+        for track in track_list
+        if track.get("type") == "video" and not track.get("albumart")
+    ]
+
+    name = name_of(uri)
+
+    if pictures and pictures[0].get("image"):
+        return not is_url(uri) or is_picture_name(name)
+
+    return not duration and is_picture_name(name)
 
 
 def _video_track(track: dict) -> VideoTrack:

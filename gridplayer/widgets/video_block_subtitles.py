@@ -35,6 +35,7 @@ from gridplayer.models.subtitle_selection import (
 from gridplayer.models.subtitle_selection import (
     track_of_file as subtitle_track_of_file,
 )
+from gridplayer.models.subtitle_style import SubtitleStyle, put_style, style_of
 from gridplayer.models.video import default_subtitle_selection
 from gridplayer.mpv_player import abilities
 from gridplayer.params.extensions import SUPPORTED_SUBTITLE_EXT
@@ -256,6 +257,22 @@ class SubtitleControl(VideoBlockPart):
         return bool(self._own) or bool(self._block.video_params.external_subtitles)
 
     @property
+    def is_site_only(self) -> bool:
+        """Whether its only subtitles are the site's: UTF-8, which both
+        players read as UTF-8 whatever is set, forced sets on MPV included
+        (tried on both), so no encoding to set."""
+
+        return bool(self._site_offers) and not self.has_files_or_tracks_of_its_own
+
+    @property
+    def can_translate(self) -> bool:
+        """Whether the site translates its subtitles into other languages."""
+
+        return any(
+            offer.kind == SiteSubtitleKind.TRANSLATED for offer in self._site_offers
+        )
+
+    @property
     def site_showing(self) -> SubtitleSite | None:
         """Which of the site's subtitles is on screen, if one is."""
 
@@ -344,13 +361,14 @@ class SubtitleControl(VideoBlockPart):
         return sorted(choices, key=lambda choice: choice[1].casefold())
 
     @only_initialized
-    def translations_dialog(self) -> None:
-        """Pick the language to have the automatic captions translated into."""
+    def translations_dialog(self, parent=None) -> None:
+        """Pick the language to have the automatic captions translated into,
+        in a dialog over the parent: the player's window, else."""
 
         language = PickTranslationDialog.get_language(
             self.translation_choices,
             current=self.picked_translation,
-            parent=self._block.parent(),
+            parent=parent or self._block.parent(),
         )
 
         if language is not None:
@@ -363,25 +381,33 @@ class SubtitleControl(VideoBlockPart):
         Not nudged into view, here nor once its track is in: what it would
         seek back to is the start, or where a reload picked up, with nothing
         much missed of either. Unless it was picked by hand as it loaded.
+
+        The delay and the style set while it loaded (pasted, undone) are sent
+        again, as the sound's: the player took what it had as it started.
         """
 
         self._is_shown_quietly = not self._is_picked_by_hand
         self._is_picked_by_hand = False
 
         self._ask_for_site_wanted()
-        self._show_site_if_wanted()
+        self._show_file_if_wanted()
+
+        params = self._block.video_params
+        self.set_delay(params.subtitle_delay_ms, is_silent=True)
+        self._block.video_driver.set_subtitle_style(style_of(params))
 
     def tracks_changed(self) -> None:
-        """A track turned up: the site's subtitle asked for, perhaps."""
+        """A track turned up: the file or the site's subtitle asked for, perhaps."""
 
-        self._show_site_if_wanted()
+        self._show_file_if_wanted()
 
-    def _show_site_if_wanted(self) -> None:
-        """Put the site's subtitle on screen, where it is the one called for.
+    def _show_file_if_wanted(self) -> None:
+        """Put a file's subtitle on screen, where it is the one called for.
 
-        Only the block knows which file is the site's. The player was told
-        the pick as it loaded, and has gone by that copy of it since: it
-        took the file's track for one nobody asked for.
+        Only the block knows which file is the site's. And the player was
+        told the pick as it loaded: one in a process of its own has gone by
+        that copy since, and took the track of a file picked later, or the
+        site's, for one nobody asked for.
         """
 
         if not self._block.is_video_initialized:
@@ -398,7 +424,7 @@ class SubtitleControl(VideoBlockPart):
             self._block.video_params.subtitle_selection, SubtitleSite
         )
 
-        if wanted not in self._site_track_ids() and not is_site_pick:
+        if wanted not in self.external_tracks and not is_site_pick:
             return
 
         self._block.video_driver.set_subtitle_track(wanted)
@@ -928,23 +954,25 @@ class SubtitleControl(VideoBlockPart):
         return language_name(track.language) or track.language
 
     @only_local_file
-    def add_external_dialog(self) -> None:
-        """Pick subtitle files to show over this video."""
+    def add_external_dialog(self, parent=None) -> None:
+        """Pick subtitle files to show over this video, in a dialog over the
+        parent: the player's window, else."""
 
+        parent = parent or self._block.parent()
         file_names, _ = QFileDialog.getOpenFileNames(
-            self._block.parent(),
+            parent,
             translate(
                 "Dialog - Add external subtitles", "Add External Subtitles", "Header"
             ),
             str(self._block.video_params.uri.parent),
-            _files_filter(self._is_readable),
+            _files_filter(self.is_readable),
         )
 
         picked = [Path(file_name) for file_name in file_names]
-        unreadable = [path for path in picked if not self._is_readable(path)]
+        unreadable = [path for path in picked if not self.is_readable(path)]
 
         if unreadable:
-            self._tell_unreadable(unreadable)
+            self._tell_unreadable(unreadable, parent)
 
         self.add_external([path for path in picked if path not in unreadable])
 
@@ -957,9 +985,9 @@ class SubtitleControl(VideoBlockPart):
         if offer.ext in MPV_UNREADABLE_SITE_FORMATS:
             return False
 
-        return self._is_readable(Path(f"subtitles.{offer.ext}"))
+        return self.is_readable(Path(f"subtitles.{offer.ext}"))
 
-    def _is_readable(self, file_path: Path) -> bool:
+    def is_readable(self, file_path: Path) -> bool:
         """Whether the player can read this file's format: an MPV with a small
         FFmpeg can't read some (MPVKit's, on macOS). See mpv_player/abilities.py."""
 
@@ -970,7 +998,7 @@ class SubtitleControl(VideoBlockPart):
 
         return known is None or known.reads_subtitle_file(file_path)
 
-    def _tell_unreadable(self, file_paths) -> None:
+    def _tell_unreadable(self, file_paths, parent) -> None:
         names = "\n".join(path.name for path in file_paths)
         info = translate(
             "Dialog - Add external subtitles",
@@ -978,7 +1006,7 @@ class SubtitleControl(VideoBlockPart):
         )
 
         QCustomMessageBox.warning(
-            self._block.parent(),
+            parent,
             "GridPlayer",
             translate(
                 "Dialog - Add external subtitles",
@@ -1051,6 +1079,10 @@ class SubtitleControl(VideoBlockPart):
         if not self._block.is_video_initialized:
             # part way through a load, which will open them with the video
             return
+
+        # picked by hand: put in view once its track is in, whatever the load
+        # before left this at
+        self._is_shown_quietly = False
 
         for file_path in self._files_to_attach:
             if file_path in self._attached_files:
@@ -1197,6 +1229,27 @@ class SubtitleControl(VideoBlockPart):
             self._block.info_change.emit(
                 f"Subtitle delay: {subtitle_delay_txt(delay_ms)}"
             )
+
+    @property
+    def style(self) -> SubtitleStyle:
+        return style_of(self._block.video_params)
+
+    def set_style(self, style: SubtitleStyle) -> None:
+        """How its text subtitles look. Kept on a video not playing, for
+        its load to set."""
+
+        if style == self.style:
+            return
+
+        put_style(self._block.video_params, style)
+
+        self.send_style()
+
+    def send_style(self) -> None:
+        """Its style to its player, one playing."""
+
+        if self._block.is_video_initialized:
+            self._block.video_driver.set_subtitle_style(self.style)
 
     @only_initialized
     def delay_increase(self):
