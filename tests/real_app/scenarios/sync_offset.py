@@ -141,10 +141,17 @@ def scenario(d):
         "held at its end, played there",
         timeout=6,
     )
+    d.wait_until(
+        lambda: follow.video_params.is_paused and 19_000 < follow.time < 20_000,
+        "the player confirms it is paused on its last frame",
+        timeout=6,
+    )
     d.pump(0.8)
     d.check(
         "on its last frame, not looped",
-        follow.video_params.is_paused and follow.time > 19_000,
+        follow.sync.hold == SyncHold.ENDED
+        and follow.video_params.is_paused
+        and 19_000 < follow.time < 20_000,
         d.state(follow),
     )
     lead.manual_seek("seek", 12_000)
